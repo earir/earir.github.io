@@ -20,11 +20,11 @@
   nav a:hover { color:var(--accent); border-color:var(--accent); }
   section { padding:44px 0 8px; }
   h2 { font-size:15px; letter-spacing:2px; color:var(--accent); text-transform:uppercase; margin-bottom:20px; }
-  .topics { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; }
-  .topic { border:1px solid rgba(255,255,255,.55); border-radius:14px; padding:20px; background:rgba(255,255,255,.58); backdrop-filter:blur(8px); }
-  .topic .icon { font-size:26px; }
-  .topic h3 { font-size:17px; margin:10px 0 6px; }
-  .topic p { color:var(--muted); font-size:14.5px; }
+  .topics { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:10px; }
+  .topic { border:1px solid rgba(255,255,255,.55); border-radius:12px; padding:12px 16px; background:rgba(255,255,255,.58); display:flex; align-items:center; gap:14px; backdrop-filter:blur(8px); }
+  .topic .icon { font-size:22px; flex:0 0 auto; width:44px; height:44px; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.65); border-radius:10px; }
+  .topic h3 { font-size:16px; margin:0 0 2px; }
+  .topic p { color:#374151; font-size:13.5px; line-height:1.55; }
   .post { display:flex; justify-content:space-between; gap:18px; padding:16px 0; border-bottom:1px solid var(--line); text-decoration:none; color:var(--ink); }
   .post:hover .post-title { color:var(--accent); }
   .post-title { font-size:17.5px; font-weight:600; }
@@ -71,10 +71,10 @@
   <section id="topics">
     <h2>主题</h2>
     <div class="topics">
-      <div class="topic"><div class="icon">🗄️</div><h3>飞牛 NAS</h3><p>照片、影音、文件放回自己家里，部署与踩坑记录。</p></div>
-      <div class="topic"><div class="icon">🤖</div><h3>本地 AI</h3><p>Mac 与 NAS 各跑本地模型，Hermes 智能体实战。</p></div>
-      <div class="topic"><div class="icon">🧰</div><h3>开源工具清单</h3><p>亲测好用的 GitHub 开源应用，按场景整理成清单。</p></div>
-      <div class="topic"><div class="icon">📝</div><h3>折腾笔记</h3><p>家庭服务器玩法、自动化、远程访问与备份。</p></div>
+      <div class="topic"><div class="icon">🗄️</div><div><h3>飞牛 NAS</h3><p>照片、影音、文件放回自己家里，部署与踩坑记录。</p></div></div>
+      <div class="topic"><div class="icon">🤖</div><div><h3>本地 AI</h3><p>Mac 与 NAS 各跑本地模型，Hermes 智能体实战。</p></div></div>
+      <div class="topic"><div class="icon">🧰</div><div><h3>开源工具清单</h3><p>亲测好用的 GitHub 开源应用，按场景整理成清单。</p></div></div>
+      <div class="topic"><div class="icon">📝</div><div><h3>折腾笔记</h3><p>家庭服务器玩法、自动化、远程访问与备份。</p></div></div>
     </div>
   </section>
 
