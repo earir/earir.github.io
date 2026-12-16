@@ -4,86 +4,89 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>earir · 家庭实验室</title>
-<meta name="description" content="earir 的家庭实验室：NAS、HomeLab、本地 AI 与自托管折腾记录。">
+<meta name="description" content="earir 的家庭实验室：飞牛 NAS、HomeLab、本地 AI 与自托管开源工具的实测记录。">
 <style>
+  :root { --ink:#1a1d21; --muted:#6b7280; --accent:#0e7490; --line:#e5e7eb; --bg:#fbfbf9; }
   * { margin:0; padding:0; box-sizing:border-box; }
-  body {
-    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: linear-gradient(160deg, #0f172a 0%, #1e293b 55%, #0b3b4f 100%);
-    color: #e2e8f0; min-height: 100vh;
-    display: flex; flex-direction: column; align-items: center;
-    padding: 64px 20px 40px;
-  }
-  .avatar {
-    width: 96px; height: 96px; border-radius: 50%;
-    background: linear-gradient(135deg, #38bdf8, #818cf8);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 44px; font-weight: 700; color: #0f172a;
-    box-shadow: 0 12px 40px rgba(56,189,248,.35);
-  }
-  h1 { margin-top: 24px; font-size: 40px; letter-spacing: 1px; }
-  .tagline { margin-top: 10px; color: #94a3b8; font-size: 17px; text-align: center; line-height: 1.7; }
-  .cards {
-    margin-top: 48px; display: grid; gap: 16px;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    width: 100%; max-width: 880px;
-  }
-  .card {
-    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
-    border-radius: 16px; padding: 24px; backdrop-filter: blur(6px);
-    transition: transform .2s, border-color .2s;
-  }
-  .card:hover { transform: translateY(-4px); border-color: rgba(56,189,248,.5); }
-  .card .icon { font-size: 30px; }
-  .card h2 { font-size: 19px; margin: 12px 0 8px; }
-  .card p { color: #94a3b8; font-size: 14.5px; line-height: 1.7; }
-  .links { margin-top: 44px; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
-  .links a {
-    color: #e2e8f0; text-decoration: none; font-size: 15px;
-    border: 1px solid rgba(255,255,255,.25); border-radius: 999px;
-    padding: 10px 22px; transition: background .2s, border-color .2s;
-  }
-  .links a:hover { background: rgba(56,189,248,.18); border-color: #38bdf8; }
-  footer { margin-top: auto; padding-top: 56px; color: #64748b; font-size: 13px; text-align: center; line-height: 1.8; }
+  body { font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--ink); line-height:1.75; }
+  .wrap { max-width:760px; margin:0 auto; padding:0 24px; }
+  header { padding:72px 0 40px; border-bottom:1px solid var(--line); }
+  .logo { width:64px; height:64px; border-radius:18px; background:var(--accent); color:#fff;
+          display:flex; align-items:center; justify-content:center; font-size:34px; font-weight:700; }
+  h1 { font-size:42px; margin-top:22px; letter-spacing:.5px; }
+  .tagline { color:var(--muted); font-size:18px; margin-top:8px; }
+  nav { margin-top:26px; display:flex; gap:22px; flex-wrap:wrap; font-size:15.5px; }
+  nav a { color:var(--ink); text-decoration:none; border-bottom:2px solid transparent; padding-bottom:2px; }
+  nav a:hover { color:var(--accent); border-color:var(--accent); }
+  section { padding:44px 0 8px; }
+  h2 { font-size:15px; letter-spacing:2px; color:var(--accent); text-transform:uppercase; margin-bottom:20px; }
+  .topics { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; }
+  .topic { border:1px solid var(--line); border-radius:14px; padding:20px; background:#fff; }
+  .topic .icon { font-size:26px; }
+  .topic h3 { font-size:17px; margin:10px 0 6px; }
+  .topic p { color:var(--muted); font-size:14.5px; }
+  .post { display:flex; justify-content:space-between; gap:18px; padding:16px 0; border-bottom:1px solid var(--line); text-decoration:none; color:var(--ink); }
+  .post:hover .post-title { color:var(--accent); }
+  .post-title { font-size:17.5px; font-weight:600; }
+  .post-desc { color:var(--muted); font-size:14.5px; margin-top:2px; }
+  .post-date { color:var(--muted); font-size:13.5px; white-space:nowrap; padding-top:4px; }
+  .about p { color:#374151; font-size:16px; margin-bottom:14px; }
+  footer { margin-top:56px; padding:28px 0 44px; border-top:1px solid var(--line); color:var(--muted); font-size:13.5px; }
+  footer a { color:var(--muted); }
 </style>
 </head>
 <body>
-  <div class="avatar">e</div>
-  <h1>earir</h1>
-  <p class="tagline">欢迎来到我的家庭实验室<br>NAS · HomeLab · 本地 AI · 自托管折腾记录</p>
+<div class="wrap">
+  <header>
+    <div class="logo">e</div>
+    <h1>earir</h1>
+    <p class="tagline">家庭实验室 · 飞牛 NAS / HomeLab / 本地 AI / 自托管开源工具实测</p>
+    <nav>
+      <a href="#topics">主题</a>
+      <a href="#posts">文章</a>
+      <a href="#about">关于</a>
+      <a href="https://github.com/earir" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </header>
 
-  <div class="cards">
-    <div class="card">
-      <div class="icon">🗄️</div>
-      <h2>飞牛 NAS</h2>
-      <p>照片、影音、文件全部放在自己家里，数据自己做主。</p>
+  <section id="topics">
+    <h2>主题</h2>
+    <div class="topics">
+      <div class="topic"><div class="icon">🗄️</div><h3>飞牛 NAS</h3><p>照片、影音、文件放回自己家里，部署与踩坑记录。</p></div>
+      <div class="topic"><div class="icon">🤖</div><h3>本地 AI</h3><p>Mac 与 NAS 各跑本地模型，Hermes 智能体实战。</p></div>
+      <div class="topic"><div class="icon">🧰</div><h3>开源工具清单</h3><p>亲测好用的 GitHub 开源应用，按场景整理成清单。</p></div>
+      <div class="topic"><div class="icon">📝</div><h3>折腾笔记</h3><p>家庭服务器玩法、自动化、远程访问与备份。</p></div>
     </div>
-    <div class="card">
-      <div class="icon">🤖</div>
-      <h2>本地 AI</h2>
-      <p>Mac 与 NAS 各跑一个本地模型，Hermes 智能体 24 小时待命。</p>
-    </div>
-    <div class="card">
-      <div class="icon">🛠️</div>
-      <h2>开源工具</h2>
-      <p>每天发现一个好用的 GitHub 开源应用，亲测后分享。</p>
-    </div>
-    <div class="card">
-      <div class="icon">📝</div>
-      <h2>折腾笔记</h2>
-      <p>部署教程、踩坑记录、家庭服务器玩法，慢慢更新。</p>
-    </div>
-  </div>
+  </section>
 
-  <div class="links">
-    <a href="https://github.com/earir" target="_blank" rel="noopener">GitHub</a>
-    <a href="#" target="_blank" rel="noopener">X / Twitter</a>
-    <a href="mailto:hello@earir.com">联系我</a>
-  </div>
+  <section id="posts">
+    <h2>最新文章</h2>
+    <a class="post" href="#">
+      <div><div class="post-title">飞牛 NAS 三个必装开源应用</div>
+      <div class="post-desc">Immich 管照片、Jellyfin 看影音、Syncthing 同步文件。</div></div>
+      <div class="post-date">2026-12-17</div>
+    </a>
+    <a class="post" href="#">
+      <div><div class="post-title">Mac + NAS 双 Hermes：本地 AI 家庭助手</div>
+      <div class="post-desc">两台机器各跑一个智能体，记忆选择性同步，飞书远程指挥。</div></div>
+      <div class="post-date">2026-12-17</div>
+    </a>
+    <a class="post" href="#">
+      <div><div class="post-title">本地大模型怎么选：9B 够用吗</div>
+      <div class="post-desc">MLX 4bit 实测，内存占用、速度与工具调用稳定性。</div></div>
+      <div class="post-date">2026-12-17</div>
+    </a>
+  </section>
+
+  <section id="about" class="about">
+    <h2>关于</h2>
+    <p>我是 earir，喜欢把数据和服务放在自己家里：一台飞牛 NAS、一台 Mac mini，加上本地跑的大模型，组成一个不依赖云端的家庭实验室。</p>
+    <p>这里记录真实的部署过程和踩坑经验，只写自己装过、用过的东西。</p>
+  </section>
 
   <footer>
-    © 2026 earir · earir.com<br>
-    本站由 Cloudflare Pages 托管，源码在 GitHub
+    © 2026 earir · earir.com · 源码在 <a href="https://github.com/earir/earir.github.io" target="_blank" rel="noopener">GitHub</a>，由 Cloudflare Pages 托管
   </footer>
+</div>
 </body>
 </html>
