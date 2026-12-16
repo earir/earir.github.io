@@ -109,5 +109,34 @@
     }
   });
 </script>
+
+<style>
+#disc{position:fixed;right:22px;bottom:22px;width:56px;height:56px;border-radius:50%;border:none;cursor:pointer;z-index:100;
+ background:radial-gradient(circle,#111 28%,#333 29%,#111 62%,#444 63%,#111 100%);color:#fff;font-size:20px;
+ box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
+#disc.spin{animation:spin 3.5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#nowplaying{position:fixed;right:88px;bottom:36px;z-index:100;background:rgba(255,255,255,.72);backdrop-filter:blur(8px);
+ padding:6px 14px;border-radius:999px;font-size:13px;color:#1f2937;display:none}
+</style>
+<button id="disc" title="背景音乐">♪</button><div id="nowplaying"></div>
+<script>
+(function(){
+ const tracks=[
+  {t:'Laid Back Guitars · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Laid%20Back%20Guitars.mp3'},
+  {t:'Meditation Impromptu 01 · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Meditation%20Impromptu%2001.mp3'},
+  {t:'Gymnopedie No 1 · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gymnopedie%20No%201.mp3'}
+ ];
+ const audio=new Audio(); audio.volume=.55; let i=0,started=false;
+ const disc=document.getElementById('disc'),np=document.getElementById('nowplaying');
+ function play(){ audio.src=tracks[i].u; audio.play().then(()=>{started=true;disc.classList.add('spin');np.style.display='block';np.textContent='♪ '+tracks[i].t;}).catch(()=>{}); }
+ audio.addEventListener('ended',()=>{i=(i+1)%tracks.length;play();});
+ disc.addEventListener('click',e=>{e.stopPropagation();
+   if(!started){play();}
+   else if(audio.paused){audio.play();disc.classList.add('spin');}
+   else{audio.pause();disc.classList.remove('spin');}});
+ addEventListener('pointerdown',function once(){ if(!started) play(); removeEventListener('pointerdown',once); });
+})();
+</script>
 </body>
 </html>
