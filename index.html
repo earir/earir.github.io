@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>earir · 家庭实验室</title>
+<meta name="description" content="earir 的家庭实验室：NAS、HomeLab、本地 AI 与自托管折腾记录。">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(160deg, #0f172a 0%, #1e293b 55%, #0b3b4f 100%);
+    color: #e2e8f0; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 64px 20px 40px;
+  }
+  .avatar {
+    width: 96px; height: 96px; border-radius: 50%;
+    background: linear-gradient(135deg, #38bdf8, #818cf8);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 44px; font-weight: 700; color: #0f172a;
+    box-shadow: 0 12px 40px rgba(56,189,248,.35);
+  }
+  h1 { margin-top: 24px; font-size: 40px; letter-spacing: 1px; }
+  .tagline { margin-top: 10px; color: #94a3b8; font-size: 17px; text-align: center; line-height: 1.7; }
+  .cards {
+    margin-top: 48px; display: grid; gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    width: 100%; max-width: 880px;
+  }
+  .card {
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+    border-radius: 16px; padding: 24px; backdrop-filter: blur(6px);
+    transition: transform .2s, border-color .2s;
+  }
+  .card:hover { transform: translateY(-4px); border-color: rgba(56,189,248,.5); }
+  .card .icon { font-size: 30px; }
+  .card h2 { font-size: 19px; margin: 12px 0 8px; }
+  .card p { color: #94a3b8; font-size: 14.5px; line-height: 1.7; }
+  .links { margin-top: 44px; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .links a {
+    color: #e2e8f0; text-decoration: none; font-size: 15px;
+    border: 1px solid rgba(255,255,255,.25); border-radius: 999px;
+    padding: 10px 22px; transition: background .2s, border-color .2s;
+  }
+  .links a:hover { background: rgba(56,189,248,.18); border-color: #38bdf8; }
+  footer { margin-top: auto; padding-top: 56px; color: #64748b; font-size: 13px; text-align: center; line-height: 1.8; }
+</style>
+</head>
+<body>
+  <div class="avatar">e</div>
+  <h1>earir</h1>
+  <p class="tagline">欢迎来到我的家庭实验室<br>NAS · HomeLab · 本地 AI · 自托管折腾记录</p>
+
+  <div class="cards">
+    <div class="card">
+      <div class="icon">🗄️</div>
+      <h2>飞牛 NAS</h2>
+      <p>照片、影音、文件全部放在自己家里，数据自己做主。</p>
+    </div>
+    <div class="card">
+      <div class="icon">🤖</div>
+      <h2>本地 AI</h2>
+      <p>Mac 与 NAS 各跑一个本地模型，Hermes 智能体 24 小时待命。</p>
+    </div>
+    <div class="card">
+      <div class="icon">🛠️</div>
+      <h2>开源工具</h2>
+      <p>每天发现一个好用的 GitHub 开源应用，亲测后分享。</p>
+    </div>
+    <div class="card">
+      <div class="icon">📝</div>
+      <h2>折腾笔记</h2>
+      <p>部署教程、踩坑记录、家庭服务器玩法，慢慢更新。</p>
+    </div>
+  </div>
+
+  <div class="links">
+    <a href="https://github.com/earir" target="_blank" rel="noopener">GitHub</a>
+    <a href="#" target="_blank" rel="noopener">X / Twitter</a>
+    <a href="mailto:hello@earir.com">联系我</a>
+  </div>
+
+  <footer>
+    © 2026 earir · earir.com<br>
+    本站由 Cloudflare Pages 托管，源码在 GitHub
+  </footer>
+</body>
+</html>
