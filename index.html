@@ -48,6 +48,20 @@
     background:linear-gradient(transparent, rgba(0,0,0,.55)); font-size:15px; }
   footer { margin-top:56px; padding:28px 0 44px; border-top:1px solid var(--line); color:var(--muted); font-size:13.5px; }
   footer a { color:var(--muted); }
+
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
+  .reveal.in{opacity:1;transform:none}
+  h1{font-size:64px!important;line-height:1.08}
+  .marquee{overflow:hidden;white-space:nowrap;margin:26px 0 4px;border-radius:999px;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);padding:9px 0}
+  .marquee span{display:inline-block;padding-left:100%;animation:mq 26s linear infinite;font-size:14.5px;color:#1f2937}
+  @keyframes mq{to{transform:translateX(-100%)}}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+  .stat{background:rgba(255,255,255,.58);backdrop-filter:blur(8px);border-radius:14px;padding:16px 8px;text-align:center}
+  .stat b{font-size:28px;color:var(--accent)} .stat div{font-size:13px;color:#374151}
+  .note{font-family:"Bradley Hand","PingFang SC",cursive;color:#b45309;transform:rotate(-2deg);display:inline-block;margin-left:10px;font-size:15px}
+  .post{transition:transform .25s,background .25s;border-radius:12px;padding-left:12px;padding-right:12px}
+  .post:hover{transform:translateX(6px);background:rgba(255,255,255,.55)}
+  .topic{transition:transform .25s} .topic:hover{transform:translateY(-4px) scale(1.015)}
 </style>
 </head>
 <body>
@@ -56,7 +70,7 @@
   <header><div class="headcard">
     <div class="logo">e</div>
     <h1>梦想启航</h1>
-    <p class="tagline">家庭实验室 · 飞牛 NAS / HomeLab / 本地 AI / 自托管开源工具实测</p>
+    <p class="tagline">家庭实验室 <span class="note">← 梦想从这里启航 ✦</span><br> · 飞牛 NAS / HomeLab / 本地 AI / 自托管开源工具实测</p>
     <nav>
       <a href="#topics">主题</a>
       <a href="#posts">文章</a>
@@ -68,7 +82,15 @@
 
   
 
-  <section id="topics">
+
+  <div class="marquee"><span>🗄️ 飞牛 NAS · 🤖 本地 AI · 🧰 开源工具 · 📝 折腾笔记 · 🌿 生活 · 🎵 背景音乐随机播放 · ✨ 点一下页面有撒花 · 双击唱片切歌 · 梦想启航，慢慢来比较快 ✦</span></div>
+  <div class="stats reveal">
+    <div class="stat"><b data-n="5">0</b><div>主题分类</div></div>
+    <div class="stat"><b data-n="5">0</b><div>已发布文章</div></div>
+    <div class="stat"><b data-n="20">0</b><div>温馨背景图</div></div>
+    <div class="stat"><b data-n="7">0</b><div>背景音乐</div></div>
+  </div>
+  <section id="topics" class="reveal">
     <h2>主题</h2>
     <div class="topics">
       <a class="topic" href="/nas/" style="text-decoration:none;color:inherit"><div class="icon">🗄️</div><div><h3>飞牛 NAS</h3><p>照片、影音、文件放回自己家里，部署与踩坑记录。</p></div></a>
@@ -79,7 +101,7 @@
     </div>
   </section>
 
-  <section id="posts">
+  <section id="posts" class="reveal">
     <h2>最新文章</h2>
     <a class="post" href="/posts/nas-3-apps.html">
       <div><div class="post-title">飞牛 NAS 三个必装开源应用</div>
@@ -108,7 +130,7 @@
     </a>
   </section>
 
-  <section id="about" class="about">
+  <section id="about" class="about reveal">
     <h2>关于</h2>
     <p>我是 earir，喜欢把数据和服务放在自己家里：一台飞牛 NAS、一台 Mac mini，加上本地跑的大模型，组成一个不依赖云端的家庭实验室。</p>
     <p>这里记录真实的部署过程和踩坑经验，只写自己装过、用过的东西。</p>
@@ -196,6 +218,13 @@
    },280);});
  addEventListener('pointerdown',function once(){ if(!started) play(); removeEventListener('pointerdown',once); });
 })();
+</script>
+
+<script>
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');
+   e.target.querySelectorAll('b[data-n]').forEach(b=>{const n=+b.dataset.n;let c=0;const t=setInterval(()=>{c++;b.textContent=c;if(c>=n)clearInterval(t);},70);});
+ }}),{threshold:.15});
+ document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 </script>
 </body>
 </html>
