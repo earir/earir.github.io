@@ -131,10 +131,10 @@
   {t:'Gymnopedie No 3 · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gymnopedie%20No%203.mp3'},
   {t:'Prelude in C · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Prelude%20in%20C%20-%20BWV%20846.mp3'}
  ];
- const audio=new Audio(); audio.volume=.55; let i=0,started=false;
+ const audio=new Audio(); audio.volume=.55; let i=parseInt(localStorage.getItem('bgm_i')||'0'),started=false;
  const disc=document.getElementById('disc'),np=document.getElementById('nowplaying');
- function play(){ audio.src=tracks[i].u; audio.play().then(()=>{started=true;disc.classList.add('spin');np.style.display='block';np.textContent='♪ '+tracks[i].t;}).catch(()=>{}); }
- audio.addEventListener('ended',()=>{i=(i+1)%tracks.length;play();});
+ function play(){ localStorage.setItem('bgm_i',i); audio.src=tracks[i].u; const t=parseFloat(localStorage.getItem('bgm_t')||'0'); if(t>1) audio.addEventListener('loadedmetadata',function h(){audio.currentTime=t;audio.removeEventListener('loadedmetadata',h);}); audio.play().then(()=>{started=true;disc.classList.add('spin');np.style.display='block';np.textContent='♪ '+tracks[i].t;}).catch(()=>{}); }
+ setInterval(()=>{if(started&&!audio.paused)localStorage.setItem('bgm_t',audio.currentTime);},1000); audio.addEventListener('ended',()=>{i=(i+1)%tracks.length;play();});
  disc.addEventListener('click',e=>{e.stopPropagation();
    if(!started){play();}
    else if(audio.paused){audio.play();disc.classList.add('spin');}
