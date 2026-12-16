@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>本地大模型怎么选：9B 够用吗 · 梦想启航</title>
+<style>
+  :root { --ink:#1a1d21; --muted:#6b7280; --accent:#0e7490; --line:#e5e7eb; --bg:#fbfbf9; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--ink); line-height:1.75; }
+  .wrap { max-width:760px; margin:0 auto; padding:0 24px; }
+  header { padding:48px 0 36px; border-bottom:1px solid var(--line); }
+  .logo { width:64px; height:64px; border-radius:18px; background:var(--accent); color:#fff;
+          display:flex; align-items:center; justify-content:center; font-size:34px; font-weight:700; }
+  h1 { text-shadow:0 2px 14px rgba(255,255,255,.85); font-size:42px; margin-top:22px; letter-spacing:.5px; }
+  .tagline { color:#1f2937; font-weight:600; text-shadow:0 1px 10px rgba(255,255,255,.9),0 0 22px rgba(255,255,255,.8); font-size:18px; margin-top:8px; }
+  nav { margin-top:26px; display:flex; gap:22px; flex-wrap:wrap; font-size:15.5px; }
+  nav a { font-weight:600; text-shadow:0 1px 8px rgba(255,255,255,.9); color:var(--ink); text-decoration:none; border-bottom:2px solid transparent; padding-bottom:2px; }
+  nav a:hover { color:var(--accent); border-color:var(--accent); }
+  section { padding:44px 0 8px; }
+  h2 { font-size:15px; letter-spacing:2px; color:var(--accent); text-transform:uppercase; margin-bottom:20px; }
+  .topics { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:10px; }
+  .topic { border:1px solid rgba(255,255,255,.55); border-radius:12px; padding:12px 16px; background:rgba(255,255,255,.58); display:flex; align-items:center; gap:14px; backdrop-filter:blur(8px); }
+  .topic .icon { font-size:22px; flex:0 0 auto; width:44px; height:44px; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.65); border-radius:10px; }
+  .topic h3 { font-size:16px; margin:0 0 2px; }
+  .topic p { color:#374151; font-size:13.5px; line-height:1.55; }
+  .post { display:flex; justify-content:space-between; gap:18px; padding:16px 0; border-bottom:1px solid var(--line); text-decoration:none; color:var(--ink); }
+  .post:hover .post-title { color:var(--accent); }
+  .post-title { font-size:17.5px; font-weight:600; }
+  .post-desc { color:var(--muted); font-size:14.5px; margin-top:2px; }
+  .post-date { color:var(--muted); font-size:13.5px; white-space:nowrap; padding-top:4px; }
+  .about p { color:#374151; font-size:16px; margin-bottom:14px; }
+
+
+  #bg { position:fixed; inset:0; z-index:-2; overflow:hidden; }
+  #bg img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity 2s ease; }
+  #bg img.on { opacity:1; }
+  #veil { position:fixed; inset:0; z-index:-1; background:rgba(251,251,249,.08); backdrop-filter:blur(2px); }
+  .spark { position:fixed; pointer-events:none; z-index:99; border-radius:50%; }
+
+  .headcard { background:rgba(255,255,255,.62); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.6);
+    border-radius:20px; padding:34px 34px 30px; box-shadow:0 10px 36px rgba(0,0,0,.12); }
+  .hero { position:relative; height:52vh; min-height:340px; border-radius:20px; overflow:hidden; margin-top:28px; }
+  .hero img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity 1.6s ease; }
+  .hero img.on { opacity:1; }
+  .hero .cap { position:absolute; left:0; right:0; bottom:0; padding:42px 26px 20px; color:#fff;
+    background:linear-gradient(transparent, rgba(0,0,0,.55)); font-size:15px; }
+  footer { margin-top:56px; padding:28px 0 44px; border-top:1px solid var(--line); color:var(--muted); font-size:13.5px; }
+  footer a { color:var(--muted); }
+
+  .pagecard { background:rgba(255,255,255,.66); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.6);
+    border-radius:20px; padding:34px; box-shadow:0 10px 36px rgba(0,0,0,.12); margin:36px 0 48px; }
+  .pagecard h1 { font-size:32px; margin:0 0 6px; }
+  .pagecard .date { color:var(--muted); font-size:14px; margin-bottom:22px; }
+  .pagecard p { margin-bottom:16px; font-size:16.5px; color:#1f2937; }
+  .pagecard h2 { font-size:20px; letter-spacing:0; text-transform:none; color:var(--ink); margin:26px 0 10px; }
+  .back { display:inline-block; margin-top:36px; font-weight:600; color:var(--ink); text-decoration:none;
+    background:rgba(255,255,255,.66); padding:8px 18px; border-radius:999px; backdrop-filter:blur(8px); }
+</style>
+</head>
+<body>
+<div id="bg"><img src="https://images.pexels.com/photos/2103864/pexels-photo-2103864.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/355563/pexels-photo-355563.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/417074/pexels-photo-417074.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/247600/pexels-photo-247600.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/106399/pexels-photo-106399.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/259600/pexels-photo-259600.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/1396122/pexels-photo-1396122.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/323780/pexels-photo-323780.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/186077/pexels-photo-186077.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/1080721/pexels-photo-1080721.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/1454806/pexels-photo-1454806.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/276724/pexels-photo-276724.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/2089698/pexels-photo-2089698.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/2983101/pexels-photo-2983101.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/210604/pexels-photo-210604.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/2102416/pexels-photo-2102416.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/2724749/pexels-photo-2724749.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/32230881/pexels-photo-32230881.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""></div><div id="veil"></div>
+<div class="wrap">
+  <a class="back" href="/">← 返回首页</a>
+  <div class="pagecard"><h1>本地大模型怎么选：9B 够用吗</h1><div class="date">2026-12-17 · earir</div>
+<p>Mac 上跑本地大模型，9B 参数 4bit 量化是目前的甜点位：文件约 5.7GB，运行内存 7–8GB，速度快，中文和工具调用都稳。</p>
+<h2>为什么不选更大的</h2><p>14B 提升有限，27B 要 17GB 内存，日常开着 Docker 和浏览器根本挤不出来。够用、流畅、常驻，比偶尔跑个大的更实用。</p>
+<h2>结论</h2><p>日常智能体、股票分析、短视频文案，9B 全包了。等内存便宜了再升级。</p></div>
+  <footer>© 2026 earir · earir.com · 梦想启航</footer>
+</div>
+<script>
+  const bg=[...document.querySelectorAll('#bg img')]; let cur=0;
+  if(bg.length){ bg[0].classList.add('on');
+    setInterval(()=>{ bg[cur].classList.remove('on'); cur=(cur+1)%bg.length; bg[cur].classList.add('on'); },7000); }
+  const colors=['#0e7490','#38bdf8','#f59e0b','#f472b6','#34d399','#a78bfa'];
+  let last=0;
+  addEventListener('pointermove',e=>{
+    const now=Date.now(); if(now-last<12) return; last=now;
+    for(let i=0;i<6;i++){
+      const d=document.createElement('div'); d.className='spark';
+      const size=2+Math.random()*4;
+      d.style.width=d.style.height=size+'px';
+      d.style.left=e.clientX+'px'; d.style.top=e.clientY+'px';
+      d.style.background=colors[Math.floor(Math.random()*colors.length)];
+      document.body.appendChild(d);
+      const dx=(Math.random()-.5)*140, dy=60+Math.random()*140, rot=(Math.random()-.5)*360;
+      d.animate([
+        {transform:'translate(-50%,-50%) rotate(0deg)',opacity:1},
+        {transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(${rot}deg)`,opacity:0}
+      ],{duration:1600+Math.random()*1200,easing:'cubic-bezier(.2,.8,.4,1)'}).onfinish=()=>d.remove();
+    }
+  });
+
+  addEventListener('pointerdown',e=>{
+    for(let i=0;i<36;i++){
+      const d=document.createElement('div'); d.className='spark';
+      const size=3+Math.random()*6;
+      d.style.width=d.style.height=size+'px';
+      d.style.left=e.clientX+'px'; d.style.top=e.clientY+'px';
+      d.style.background=colors[Math.floor(Math.random()*colors.length)];
+      if(Math.random()<.4) d.style.borderRadius='2px';
+      document.body.appendChild(d);
+      const ang=Math.random()*Math.PI*2, dist=60+Math.random()*160;
+      const dx=Math.cos(ang)*dist, dy=Math.sin(ang)*dist+70, rot=(Math.random()-.5)*720;
+      d.animate([
+        {transform:'translate(-50%,-50%) rotate(0deg)',opacity:1},
+        {transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(${rot}deg)`,opacity:0}
+      ],{duration:1100+Math.random()*900,easing:'cubic-bezier(.15,.8,.4,1)'}).onfinish=()=>d.remove();
+    }
+  });
+</script>
+</body>
+</html>
