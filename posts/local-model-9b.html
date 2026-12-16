@@ -116,10 +116,10 @@
  box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
 #disc.spin{animation:spin 3.5s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-#nextbtn,#shufflebtn{position:fixed;bottom:30px;width:40px;height:40px;border-radius:50%;border:none;cursor:pointer;z-index:100;background:rgba(255,255,255,.72);backdrop-filter:blur(8px);font-size:16px;box-shadow:0 6px 18px rgba(0,0,0,.25)}#nextbtn{right:88px}#shufflebtn{right:136px}#shufflebtn.on{background:#0e7490;color:#fff}#nowplaying{position:fixed;right:186px;bottom:36px;z-index:100;background:rgba(255,255,255,.72);backdrop-filter:blur(8px);
+#nextbtn,#shufflebtn{position:fixed;bottom:30px;width:40px;height:40px;border-radius:50%;border:none;cursor:pointer;z-index:100;background:rgba(255,255,255,.72);backdrop-filter:blur(8px);font-size:16px;box-shadow:0 6px 18px rgba(0,0,0,.25)}#nextbtn{right:88px}#shufflebtn{right:136px}#shufflebtn.on{background:#0e7490;color:#fff}#nowplaying{position:fixed;right:88px;bottom:36px;z-index:100;background:rgba(255,255,255,.72);backdrop-filter:blur(8px);
  padding:6px 14px;border-radius:999px;font-size:13px;color:#1f2937;display:none}
 </style>
-<button id="disc" title="播放/暂停">♪</button><button id="nextbtn" title="下一首">⏭</button><button id="shufflebtn" title="随机播放">🔀</button><div id="nowplaying"></div>
+<button id="disc" title="播放/暂停">♪</button><div id="nowplaying"></div>
 <script>
 (function(){
  const tracks=[
@@ -131,14 +131,18 @@
   {t:'Gymnopedie No 3 · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gymnopedie%20No%203.mp3'},
   {t:'Prelude in C · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Prelude%20in%20C%20-%20BWV%20846.mp3'}
  ];
- const audio=new Audio(); audio.volume=.55; let i=parseInt(localStorage.getItem('bgm_i')||'0'),started=false;
+ const audio=new Audio(); audio.volume=.55; let i=Math.floor(Math.random()*7),started=false;
  const disc=document.getElementById('disc'),np=document.getElementById('nowplaying');
  function play(){ localStorage.setItem('bgm_i',i); audio.src=tracks[i].u; const t=parseFloat(localStorage.getItem('bgm_t')||'0'); if(t>1) audio.addEventListener('loadedmetadata',function h(){audio.currentTime=t;audio.removeEventListener('loadedmetadata',h);}); audio.play().then(()=>{started=true;disc.classList.add('spin');np.style.display='block';np.textContent='♪ '+tracks[i].t;}).catch(()=>{}); }
- setInterval(()=>{if(started&&!audio.paused)localStorage.setItem('bgm_t',audio.currentTime);},1000); let shuffle=localStorage.getItem('bgm_shuffle')==='1'; const sb=document.getElementById('shufflebtn'); if(shuffle)sb.classList.add('on'); function next(){ i=shuffle?Math.floor(Math.random()*tracks.length):(i+1)%tracks.length; localStorage.setItem('bgm_t','0'); play(); } audio.addEventListener('ended',next); document.getElementById('nextbtn').addEventListener('click',e=>{e.stopPropagation();next();}); sb.addEventListener('click',e=>{e.stopPropagation();shuffle=!shuffle;localStorage.setItem('bgm_shuffle',shuffle?'1':'0');sb.classList.toggle('on',shuffle); if(!started)play();});
+ setInterval(()=>{if(started&&!audio.paused)localStorage.setItem('bgm_t',audio.currentTime);},1000); function next(){ let n; do{n=Math.floor(Math.random()*tracks.length);}while(n===i); i=n; localStorage.setItem('bgm_t','0'); play(); } audio.addEventListener('ended',next);
+ let clickTimer=null;
  disc.addEventListener('click',e=>{e.stopPropagation();
-   if(!started){play();}
-   else if(audio.paused){audio.play();disc.classList.add('spin');}
-   else{audio.pause();disc.classList.remove('spin');}});
+   if(clickTimer){clearTimeout(clickTimer);clickTimer=null;next();return;}
+   clickTimer=setTimeout(()=>{clickTimer=null;
+     if(!started){play();}
+     else if(audio.paused){audio.play();disc.classList.add('spin');}
+     else{audio.pause();disc.classList.remove('spin');}
+   },280);});
  addEventListener('pointerdown',function once(){ if(!started) play(); removeEventListener('pointerdown',once); });
 })();
 </script>
