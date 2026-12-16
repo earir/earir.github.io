@@ -112,19 +112,19 @@
   const colors=['#0e7490','#38bdf8','#f59e0b','#f472b6','#34d399','#a78bfa'];
   let last=0;
   addEventListener('pointermove',e=>{
-    const now=Date.now(); if(now-last<24) return; last=now;
-    for(let i=0;i<3;i++){
+    const now=Date.now(); if(now-last<12) return; last=now;
+    for(let i=0;i<6;i++){
       const d=document.createElement('div'); d.className='spark';
-      const size=4+Math.random()*7;
+      const size=2+Math.random()*4;
       d.style.width=d.style.height=size+'px';
       d.style.left=e.clientX+'px'; d.style.top=e.clientY+'px';
       d.style.background=colors[Math.floor(Math.random()*colors.length)];
       document.body.appendChild(d);
-      const dx=(Math.random()-.5)*90, dy=30+Math.random()*80, rot=(Math.random()-.5)*360;
+      const dx=(Math.random()-.5)*140, dy=60+Math.random()*140, rot=(Math.random()-.5)*360;
       d.animate([
         {transform:'translate(-50%,-50%) rotate(0deg)',opacity:1},
         {transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(${rot}deg)`,opacity:0}
-      ],{duration:900+Math.random()*700,easing:'cubic-bezier(.2,.8,.4,1)'}).onfinish=()=>d.remove();
+      ],{duration:1600+Math.random()*1200,easing:'cubic-bezier(.2,.8,.4,1)'}).onfinish=()=>d.remove();
     }
   });
 </script>
