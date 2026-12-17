@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import { getCollection } from "astro:content";
+import quotes from "../data/quotes.json";
 
 // 已发布文章数与最新文章都从内容集合自动取，每日新文章后主页自动更新
 const allPosts = (await getCollection("posts"))
@@ -88,12 +89,11 @@ const mqPlaceholder = `📅 ${mqGet("month")}月${mqGet("day")}日 ${mqGet("week
  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 
 </script>
-<script is:inline>
+<script is:inline define:vars={{ quotes }}>
 // 跑马灯：实时时间 + IP 定位天气（不弹定位权限）+ 随机励志名言
 (function(){
   var el=document.getElementById('mq-text'); if(!el) return;
-  var quotes=['慢慢来，比较快','今天也要好好生活','山高路远，看世界也找自己','心有山海，静而无边','把日子过成喜欢的样子','一步一步，走向远方','保持热爱，奔赴山海','生活明朗，万物可爱','不负时光，不负自己','努力成为更好的自己','平凡日子也有光','向阳而生，逐光而行','慢品人间烟火色','认真生活，快乐工作','日子滚烫，人间可爱','以梦为马，不负韶华','眼里有光，心中有梦','脚踏实地，仰望星空','所有美好，如约而至','愿你所愿，终能实现','不慌不忙，坚定前行','把平凡过成不平凡','热爱可抵岁月漫长','未来可期，人间值得','心有暖阳，何惧风霜','轻装上阵，勇往直前','一分耕耘，一分收获','静待花开，终有回响','抬头看天，低头走路','心存美好，微笑前行'];
-  var quote=quotes[Math.floor(Math.random()*quotes.length)];
+    var quote=quotes[Math.floor(Math.random()*quotes.length)];
   var weather=''; // 天气段，拿到才填，失败就省略
   function timePart(){
     var d=new Date(), wk=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][d.getDay()];
