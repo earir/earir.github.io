@@ -9,7 +9,6 @@ source: "https://www.instagram.com/p/Dg5ltxrDUNM/"
 
 最近社交平台上冬日家居图又火了起来：一张沙发、一盏暖灯、几条毯子，点赞数轻轻松松破百。大家喜欢的其实不是豪华装修，而是那种「一进门就想窝进去」的感觉。好消息是，这种感觉不用重装，靠五个小调整就能凑齐，而且顺带还能让屋子真的暖和一点。
 
-![暖色调的客厅沙发一角](https://images.pexels.com/photos/1643384/pexels-photo-1643384.jpeg?auto=compress&cs=tinysrgb&w=1200)
 
 ## 一、先把光调暖
 

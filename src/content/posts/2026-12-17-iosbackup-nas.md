@@ -9,7 +9,6 @@ source: "https://github.com/razeencheng/iosbackup"
 
 iPhone 用久了，照片、聊天记录、App 数据越攒越多，iCloud 免费的 5GB 早就不够，升级套餐又是一笔年年要交的租金。最近 NAS 圈里有个开源项目火了起来，思路很直接：家里既然有台 24 小时开机的 NAS，为什么不让手机把备份存到自己的硬盘上？它就是 iosbackup。
 
-![iosbackup 项目预览图](https://opengraph.githubassets.com/1/razeencheng/iosbackup)
 
 ## 它解决什么问题
 
