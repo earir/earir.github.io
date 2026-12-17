@@ -122,7 +122,8 @@ const mqPlaceholder = `📅 ${mqGet("month")}月${mqGet("day")}日 ${mqGet("week
     var cached=sessionStorage.getItem('mq-weather');
     if(cached){ weather=cached; render(); return; }
   }catch(e){}
-  fetchJson('https://ipapi.co/json/')
+  fetchJson('https://api.ip.sb/geoip')
+    .catch(function(){ return fetchJson('https://ipapi.co/json/'); })
     .then(function(loc){
       if(!loc||loc.latitude==null||loc.longitude==null)throw new Error('no location');
       var url='https://api.open-meteo.com/v1/forecast?latitude='+loc.latitude+'&longitude='+loc.longitude+'&current=temperature_2m,weather_code&timezone=auto';
@@ -131,7 +132,8 @@ const mqPlaceholder = `📅 ${mqGet("month")}月${mqGet("day")}日 ${mqGet("week
     .then(function(res){
       var cur=res.w&&res.w.current; if(!cur)throw new Error('no weather');
       var desc=wxText(cur.weather_code); if(!desc)throw new Error('unknown code');
-      var city=res.loc.city?res.loc.city+' ':'';
+      var cityMap={Beijing:'北京',Shanghai:'上海',Guangzhou:'广州',Shenzhen:'深圳',Chengdu:'成都',Hangzhou:'杭州',Wuhan:'武汉',"Xi'an":'西安',Nanjing:'南京',Chongqing:'重庆',Tianjin:'天津',Suzhou:'苏州',Changsha:'长沙',Zhengzhou:'郑州',Qingdao:'青岛',Dalian:'大连',Xiamen:'厦门',Kunming:'昆明',Harbin:'哈尔滨',Shenyang:'沈阳',Jinan:'济南',Fuzhou:'福州',Hefei:'合肥',Taiyuan:'太原',Shijiazhuang:'石家庄',Nanchang:'南昌',Guiyang:'贵阳',Nanning:'南宁',Lanzhou:'兰州',Urumqi:'乌鲁木齐',Hohhot:'呼和浩特',Changchun:'长春',Wenzhou:'温州',Ningbo:'宁波',Dongguan:'东莞',Foshan:'佛山',Hongkong:'香港','Hong Kong':'香港',Taipei:'台北',Macau:'澳门'};
+      var city=res.loc.city?((cityMap[res.loc.city]||res.loc.city)+' '):'';
       weather=desc.split(' ')[0]+' '+city+Math.round(cur.temperature_2m)+'°C '+desc.split(' ')[1];
       try{sessionStorage.setItem('mq-weather',weather);}catch(e){}
       render();
