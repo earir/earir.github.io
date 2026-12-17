@@ -1,6 +1,6 @@
 ---
 title: "番茄金针菇肥牛：15 分钟一锅端，冬天晚餐就靠它"
-date: 2026-12-17
+date: 2026-12-17T22:30:00+08:00
 description: "番茄炒出浓汤底，金针菇和肥牛卷下锅烫熟就行，酸甜暖胃，新手也不会翻车。"
 category: life
 image: "https://images.pexels.com/photos/29479438/pexels-photo-29479438.jpeg?auto=compress&cs=tinysrgb&w=1200"

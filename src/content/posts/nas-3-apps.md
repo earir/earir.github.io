@@ -1,6 +1,6 @@
 ---
 title: "飞牛 NAS 三个必装开源应用"
-date: 2026-12-17
+date: 2026-12-17T09:00:00+08:00
 description: "Immich 管照片、Jellyfin 看影音、Syncthing 同步文件。"
 category: nas
 ---

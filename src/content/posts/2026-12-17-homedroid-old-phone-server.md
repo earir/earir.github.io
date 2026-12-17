@@ -1,6 +1,6 @@
 ---
 title: "Homedroid：抽屉里的旧安卓手机，装个 App 就变家庭服务器"
-date: 2026-12-17
+date: 2026-12-17T22:31:00+08:00
 description: "不用 root、不用刷机，旧手机一键变 NAS + Jellyfin + 照片备份，近期在 GitHub 涨星很快，已有 3889 star。"
 category: tools
 image: "https://opengraph.githubassets.com/1/sudiptacmd/homedroid"

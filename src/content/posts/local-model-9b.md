@@ -1,6 +1,6 @@
 ---
 title: "本地大模型怎么选：9B 够用吗"
-date: 2026-12-17
+date: 2026-12-17T09:02:00+08:00
 description: "MLX 4bit 实测，内存、速度与工具调用。"
 category: ai
 ---

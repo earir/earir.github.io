@@ -1,6 +1,6 @@
 ---
 title: "iosbackup：让 iPhone 自动备份到自家 NAS，不再交 iCloud 租金"
-date: 2026-12-17
+date: 2026-12-17T20:23:00+08:00
 description: "连上家里 Wi-Fi 就自动整机备份到 NAS 的开源工具，近期在 NAS 圈走红，已有 693 star。"
 category: tools
 image: "https://opengraph.githubassets.com/1/razeencheng/iosbackup"

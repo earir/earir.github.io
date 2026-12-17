@@ -1,6 +1,6 @@
 ---
 title: "Mac + NAS 双 Hermes：本地 AI 家庭助手"
-date: 2026-12-17
+date: 2026-12-17T09:01:00+08:00
 description: "两台机器各跑一个智能体，记忆选择性同步。"
 category: ai
 ---

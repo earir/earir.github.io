@@ -1,6 +1,6 @@
 ---
 title: "本地 AI 五件套：不用云端也能玩转大模型"
-date: 2026-12-17
+date: 2026-12-17T09:04:00+08:00
 description: "llama.cpp、ComfyUI、AnythingLLM、Dify、n8n。"
 category: tools
 ---

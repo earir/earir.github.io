@@ -1,6 +1,6 @@
 ---
 title: "NAS 家庭管家五件套：装完幸福感拉满"
-date: 2026-12-17
+date: 2026-12-17T09:03:00+08:00
 description: "Home Assistant、AdGuard Home、Uptime Kuma、Memos、Actual Budget。"
 category: tools
 ---
