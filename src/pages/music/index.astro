@@ -1,0 +1,68 @@
+---
+import Layout from "../../layouts/Layout.astro";
+
+// 与 Layout 背景音乐播放器相同的 7 首曲目
+const tracks = [
+  { title: "Laid Back Guitars", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Laid%20Back%20Guitars.mp3" },
+  { title: "Meditation Impromptu 01", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Meditation%20Impromptu%2001.mp3" },
+  { title: "Gymnopedie No 1", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gymnopedie%20No%201.mp3" },
+  { title: "Windswept", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Windswept.mp3" },
+  { title: "Meditation Impromptu 02", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Meditation%20Impromptu%2002.mp3" },
+  { title: "Gymnopedie No 3", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gymnopedie%20No%203.mp3" },
+  { title: "Prelude in C", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Prelude%20in%20C%20-%20BWV%20846.mp3" },
+];
+---
+<Layout title="🎵 背景音乐 · 梦想启航">
+<style is:global>
+  .track { display:flex; align-items:center; gap:16px; padding:14px 0; border-bottom:1px solid var(--line); }
+  .track .playbtn { flex:none; width:46px; height:46px; border-radius:50%; border:none; cursor:pointer;
+    background:var(--accent); color:#fff; font-size:17px; box-shadow:0 6px 16px rgba(14,116,144,.35);
+    transition:transform .2s; }
+  .track .playbtn:hover { transform:scale(1.08); }
+  .track .tname { font-size:17px; font-weight:600; }
+  .track .tauthor { color:var(--muted); font-size:14px; }
+</style>
+<a class="back" href="/">← 返回首页</a>
+  <div class="pagecard">
+    <h1>🎵 背景音乐</h1>
+    <p>网站背景音乐歌单，共 7 首，点按钮试听。右下角的碟片是随机播放：点一下播放/暂停，双击切到下一首。</p>
+    {tracks.map((track) => (
+      <div class="track">
+        <button class="playbtn" aria-label={`播放 ${track.title}`}>▶</button>
+        <div>
+          <div class="tname">{track.title}</div>
+          <div class="tauthor">Kevin MacLeod</div>
+        </div>
+        <audio preload="none" src={track.url}></audio>
+      </div>
+    ))}
+    <p style="margin-top:20px">曲目作者 Kevin MacLeod，CC-BY 授权，来源 <a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>。</p>
+  </div>
+<script is:inline>
+  // 试听播放：同一时间只播一首；播放时暂停右下角背景音乐碟片
+  const rows = [...document.querySelectorAll('.track')];
+  function pauseDisc() {
+    const disc = document.getElementById('disc');
+    if (disc && disc.classList.contains('spin')) disc.click();
+  }
+  rows.forEach((row) => {
+    const btn = row.querySelector('.playbtn');
+    const audio = row.querySelector('audio');
+    btn.addEventListener('click', () => {
+      if (audio.paused) {
+        rows.forEach((r) => {
+          const a = r.querySelector('audio');
+          if (a !== audio && !a.paused) { a.pause(); r.querySelector('.playbtn').textContent = '▶'; }
+        });
+        audio.play().then(() => { btn.textContent = '⏸'; }).catch(() => {});
+        pauseDisc();
+        setTimeout(pauseDisc, 450);
+      } else {
+        audio.pause();
+        btn.textContent = '▶';
+      }
+    });
+    audio.addEventListener('ended', () => { btn.textContent = '▶'; });
+  });
+</script>
+</Layout>

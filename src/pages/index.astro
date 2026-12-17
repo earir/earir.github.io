@@ -1,5 +1,11 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { getCollection } from "astro:content";
+
+// 已发布文章数与最新文章都从内容集合自动取，每日新文章后主页自动更新
+const allPosts = (await getCollection("posts"))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const latestPosts = allPosts.slice(0, 5);
 const footerHtml = "© 2026 earir · earir.com · 源码在 <a href=\"https://github.com/earir/earir.github.io\" target=\"_blank\" rel=\"noopener\">GitHub</a>，由 Cloudflare Pages 托管";
 ---
 <Layout title="梦想启航 · earir 家庭实验室" footerHtml={footerHtml}>
@@ -13,6 +19,8 @@ const footerHtml = "© 2026 earir · earir.com · 源码在 <a href=\"https://gi
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
   .stat{background:rgba(255,255,255,.58);backdrop-filter:blur(8px);border-radius:14px;padding:16px 8px;text-align:center}
   .stat b{font-size:28px;color:var(--accent)} .stat div{font-size:13px;color:#374151}
+  a.stat{display:block;text-decoration:none;color:inherit;cursor:pointer;transition:transform .25s,box-shadow .25s}
+  a.stat:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(0,0,0,.14)}
   .note{font-family:"Bradley Hand","PingFang SC",cursive;color:#b45309;transform:rotate(-2deg);display:inline-block;margin-left:10px;font-size:15px}
   .post{transition:transform .25s,background .25s;border-radius:12px;padding-left:12px;padding-right:12px}
   .post:hover{transform:translateX(6px);background:rgba(255,255,255,.55)}
@@ -36,10 +44,10 @@ const footerHtml = "© 2026 earir · earir.com · 源码在 <a href=\"https://gi
 
   <div class="marquee"><span>🗄️ 飞牛 NAS · 🤖 本地 AI · 🧰 开源工具 · 📝 折腾笔记 · 🌿 生活 · 🎵 背景音乐随机播放 · ✨ 点一下页面有撒花 · 双击唱片切歌 · 梦想启航，慢慢来比较快 ✦</span></div>
   <div class="stats reveal">
-    <div class="stat"><b data-n="5">0</b><div>主题分类</div></div>
-    <div class="stat"><b data-n="5">0</b><div>已发布文章</div></div>
-    <div class="stat"><b data-n="20">0</b><div>温馨背景图</div></div>
-    <div class="stat"><b data-n="7">0</b><div>背景音乐</div></div>
+    <a class="stat" href="#topics"><b data-n="7">0</b><div>主题分类</div></a>
+    <a class="stat" href="/posts/"><b data-n={allPosts.length}>0</b><div>已发布文章</div></a>
+    <a class="stat" href="/backgrounds/"><b data-n="20">0</b><div>温馨背景图</div></a>
+    <a class="stat" href="/music/"><b data-n="7">0</b><div>背景音乐</div></a>
   </div>
   <section id="topics" class="reveal">
     <h2>主题</h2>
@@ -54,31 +62,13 @@ const footerHtml = "© 2026 earir · earir.com · 源码在 <a href=\"https://gi
 
   <section id="posts" class="reveal">
     <h2>最新文章</h2>
-    <a class="post" href="/posts/nas-3-apps.html">
-      <div><div class="post-title">飞牛 NAS 三个必装开源应用</div>
-      <div class="post-desc">Immich 管照片、Jellyfin 看影音、Syncthing 同步文件。</div></div>
-      <div class="post-date">2026-12-17</div>
-    </a>
-    <a class="post" href="/posts/dual-hermes.html">
-      <div><div class="post-title">Mac + NAS 双 Hermes：本地 AI 家庭助手</div>
-      <div class="post-desc">两台机器各跑一个智能体，记忆选择性同步，飞书远程指挥。</div></div>
-      <div class="post-date">2026-12-17</div>
-    </a>
-    <a class="post" href="/posts/local-model-9b.html">
-      <div><div class="post-title">本地大模型怎么选：9B 够用吗</div>
-      <div class="post-desc">MLX 4bit 实测，内存占用、速度与工具调用稳定性。</div></div>
-      <div class="post-date">2026-12-17</div>
-    </a>
-    <a class="post" href="/posts/nas-home-apps.html">
-      <div><div class="post-title">NAS 家庭管家五件套</div>
-      <div class="post-desc">智能家居、去广告、监控、笔记、记账，一台 NAS 全包。</div></div>
-      <div class="post-date">2026-12-17</div>
-    </a>
-    <a class="post" href="/posts/local-ai-tools.html">
-      <div><div class="post-title">本地 AI 五件套</div>
-      <div class="post-desc">不用云端，自己电脑跑大模型的全套开源工具。</div></div>
-      <div class="post-date">2026-12-17</div>
-    </a>
+    {latestPosts.map((post) => (
+      <a class="post" href={`/posts/${post.id}.html`}>
+        <div><div class="post-title">{post.data.title}</div>
+        {post.data.description && <div class="post-desc">{post.data.description}</div>}</div>
+        <div class="post-date">{post.data.date.toISOString().slice(0, 10)}</div>
+      </a>
+    ))}
   </section>
 
   <section id="about" class="about reveal">

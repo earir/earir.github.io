@@ -1,0 +1,38 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { getCollection } from "astro:content";
+
+// 全部文章：按日期倒序自动列出（每日更新自动上新）
+const allPosts = (await getCollection("posts"))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const categoryNames = {
+  life: "生活",
+  tools: "开源工具",
+  nas: "飞牛NAS",
+  ai: "本地AI",
+  notes: "折腾笔记",
+};
+---
+<Layout title="📚 全部文章 · 梦想启航">
+<style is:global>
+  .post .thumb { width:112px; height:72px; object-fit:cover; border-radius:12px; flex:none; }
+  .post .post-main { flex:1; min-width:0; }
+  .post .cat { display:inline-block; font-size:12px; color:var(--accent); background:rgba(14,116,144,.1);
+    border-radius:999px; padding:1px 10px; margin-left:8px; vertical-align:2px; }
+</style>
+<a class="back" href="/">← 返回首页</a>
+  <div class="pagecard">
+    <h1>📚 全部文章</h1>
+    <p>共 {allPosts.length} 篇，每天更新生活与开源工具各一篇。</p>
+    {allPosts.map((post) => (
+      <a class="post" href={`/posts/${post.id}.html`}>
+        {post.data.image && <img class="thumb" src={post.data.image} alt={post.data.title} />}
+        <div class="post-main">
+          <div class="post-title">{post.data.title}<span class="cat">{categoryNames[post.data.category]}</span></div>
+          {post.data.description && <div class="post-desc">{post.data.description}</div>}
+        </div>
+        <div class="post-date">{post.data.date.toISOString().slice(0, 10)}</div>
+      </a>
+    ))}
+  </div>
+</Layout>
