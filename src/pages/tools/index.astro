@@ -1,0 +1,30 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { getCollection } from "astro:content";
+
+// 文章列表：category=tools 的文章，按日期倒序自动列出（每日更新自动上新）
+const toolPosts = (await getCollection("posts", ({ data }) => data.category === "tools"))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+<Layout title="🧰 开源工具 · 梦想启航">
+<style is:global>
+  .post .thumb { width:112px; height:72px; object-fit:cover; border-radius:12px; flex:none; }
+  .post .post-main { flex:1; min-width:0; }
+</style>
+<a class="back" href="/">← 返回首页</a>
+  <div class="pagecard">
+    <h1>🧰 开源工具</h1>
+    <p>亲测好用的 GitHub 开源应用，每天更新一篇讲解，带图看懂再装。</p>
+    <h2>文章</h2>
+    {toolPosts.map((post) => (
+      <a class="post" href={`/posts/${post.id}.html`}>
+        {post.data.image && <img class="thumb" src={post.data.image} alt={post.data.title} />}
+        <div class="post-main">
+          <div class="post-title">{post.data.title}</div>
+          {post.data.description && <div class="post-desc">{post.data.description}</div>}
+        </div>
+        <div class="post-date">{post.data.date.toISOString().slice(0, 10)}</div>
+      </a>
+    ))}
+  </div>
+</Layout>

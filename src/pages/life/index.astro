@@ -1,0 +1,34 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { getCollection } from "astro:content";
+
+// 每日更新：category=life 的文章，按日期倒序自动列出
+const lifePosts = (await getCollection("posts", ({ data }) => data.category === "life"))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+<Layout title="🌿 生活 · 梦想启航">
+<style is:global>
+
+.moments{padding:8px 0 0}.moments h2{font-size:20px;letter-spacing:0;text-transform:none;color:var(--ink)}
+.moments .posts{display:grid;gap:18px}
+.moment{display:block;background:rgba(255,255,255,.66);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.6);border-radius:18px;padding:16px;text-decoration:none;color:var(--ink);box-shadow:0 8px 28px rgba(0,0,0,.10);transition:transform .25s}
+.moment:hover{transform:translateY(-3px)}
+.moment img{height:260px;object-fit:cover}
+.moment .t{font-size:18px;font-weight:700;margin:2px 0 4px}
+.moment p{color:#374151;font-size:15px;margin:0}
+
+</style>
+<a class="back" href="/">← 返回首页</a>
+  <div class="pagecard"><h1>🌿 生活</h1><p>日常、美食、旅行与小确幸，慢下来记录。</p>{lifePosts.length > 0 && (
+  <section class="moments"><h2>🗓️ 每日更新</h2><div class="posts">
+    {lifePosts.map((post) => (
+      <a class="moment" href={`/posts/${post.id}.html`}>
+        {post.data.image && <img src={post.data.image} alt={post.data.title} style="width:100%;border-radius:14px;margin-bottom:10px" />}
+        <div class="t">{post.data.title}</div>
+        {post.data.description && <p>{post.data.description}</p>}
+        <p style="color:#6b7280;font-size:13px;margin-top:6px">{post.data.date.toISOString().slice(0, 10)}</p>
+      </a>
+    ))}
+  </div></section>
+)}<section class="moments"><h2>💛 触动心灵的瞬间</h2><div class="posts"><a class="moment" href="https://www.facebook.com/albertdrosphotography/posts/pfbid0rtjVwKiZKcQxeFoVe8md61AmV2DJgFT62bt2h1AM2KEYpGXw6Szt8zC3WjY7Njpsl" target="_blank" rel="noopener"><img src="https://images.pexels.com/photos/355563/pexels-photo-355563.jpeg?auto=compress&cs=tinysrgb&w=900" alt="粉橙晚霞下的孤树" style="width:100%;border-radius:14px;margin-bottom:10px"><div class="t">粉橙晚霞下的孤树</div><p>一棵树站在草甸中央，晚霞把天染成粉橙色。孤独，但不孤单——它有整片天空陪着。</p></a><a class="moment" href="https://www.instagram.com/p/Db_N8FEIryZ/" target="_blank" rel="noopener"><img src="https://images.pexels.com/photos/2103864/pexels-photo-2103864.jpeg?auto=compress&cs=tinysrgb&w=900" alt="湖畔小屋的黄昏" style="width:100%;border-radius:14px;margin-bottom:10px"><div class="t">湖畔小屋的黄昏</div><p>日落时分，湖边小屋亮起灯。所谓幸福，不过是有人等你回家，窗里有光。</p></a><a class="moment" href="https://www.instagram.com/p/DUbUMM0Drzd/" target="_blank" rel="noopener"><img src="https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg?auto=compress&cs=tinysrgb&w=900" alt="雪夜窗边的客厅" style="width:100%;border-radius:14px;margin-bottom:10px"><div class="t">雪夜窗边的客厅</div><p>窗外大雪，屋内暖光。冬天最治愈的，是和家人围坐在一起的安静。</p></a><a class="moment" href="https://www.facebook.com/crilearnchinese/posts/pfbid0jqXFhTSq3PfxrLR9T3TPbkfrFBbeyuHHCusQRsEyusiNF7RC6D827ck8bpCGhkNAl" target="_blank" rel="noopener"><img src="https://images.pexels.com/photos/247600/pexels-photo-247600.jpeg?auto=compress&cs=tinysrgb&w=900" alt="九寨沟的秋色" style="width:100%;border-radius:14px;margin-bottom:10px"><div class="t">九寨沟的秋色</div><p>碧水倒映彩林，美得不真实。有些风景，是大自然写给人类的情书。</p></a><a class="moment" href="https://www.facebook.com/cwgroup/posts/pfbid0RBuXGhq89aqtMdRGJJSe3QJc1Bs52ishGqFB8zCfjLnELPTXiZRfqx4mrw93chaLl" target="_blank" rel="noopener"><img src="https://images.pexels.com/photos/2089698/pexels-photo-2089698.jpeg?auto=compress&cs=tinysrgb&w=900" alt="慢慢来，比较快" style="width:100%;border-radius:14px;margin-bottom:10px"><div class="t">慢慢来，比较快</div><p>白发长者还在坚持锻炼。年龄只是数字，热爱生活的人永远年轻。</p></a></div></section></div>
+</Layout>

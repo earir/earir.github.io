@@ -1,0 +1,31 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const dateText = post.data.date.toISOString().slice(0, 10);
+---
+<Layout title={`${post.data.title} · 梦想启航`} description={post.data.description}>
+  <a class="back" href="/">← 返回首页</a>
+  <div class="pagecard">
+    <h1>{post.data.title}</h1>
+    <div class="date">{dateText} · earir</div>
+    {post.data.image && <img class="hero" src={post.data.image} alt={post.data.title} />}
+    <Content />
+    {post.data.source && <p class="source">来源：<a href={post.data.source} target="_blank" rel="noopener">{post.data.source}</a></p>}
+  </div>
+  <style is:global>
+    .pagecard .hero { width:100%; border-radius:16px; margin:0 0 20px; display:block; }
+    .pagecard .source { color:var(--muted); font-size:13.5px; margin-top:28px; word-break:break-all; }
+    .pagecard .source a { color:var(--muted); }
+  </style>
+</Layout>

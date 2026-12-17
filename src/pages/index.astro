@@ -1,0 +1,97 @@
+---
+import Layout from "../layouts/Layout.astro";
+const footerHtml = "© 2026 earir · earir.com · 源码在 <a href=\"https://github.com/earir/earir.github.io\" target=\"_blank\" rel=\"noopener\">GitHub</a>，由 Cloudflare Pages 托管";
+---
+<Layout title="梦想启航 · earir 家庭实验室" footerHtml={footerHtml}>
+<style is:global>
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
+  .reveal.in{opacity:1;transform:none}
+  h1{font-size:64px!important;line-height:1.08}
+  .marquee{overflow:hidden;white-space:nowrap;margin:26px 0 4px;border-radius:999px;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);padding:9px 0}
+  .marquee span{display:inline-block;padding-left:100%;animation:mq 26s linear infinite;font-size:14.5px;color:#1f2937}
+  @keyframes mq{to{transform:translateX(-100%)}}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+  .stat{background:rgba(255,255,255,.58);backdrop-filter:blur(8px);border-radius:14px;padding:16px 8px;text-align:center}
+  .stat b{font-size:28px;color:var(--accent)} .stat div{font-size:13px;color:#374151}
+  .note{font-family:"Bradley Hand","PingFang SC",cursive;color:#b45309;transform:rotate(-2deg);display:inline-block;margin-left:10px;font-size:15px}
+  .post{transition:transform .25s,background .25s;border-radius:12px;padding-left:12px;padding-right:12px}
+  .post:hover{transform:translateX(6px);background:rgba(255,255,255,.55)}
+  .topic{transition:transform .25s} .topic:hover{transform:translateY(-4px) scale(1.015)}
+</style>
+<header><div class="headcard">
+    <div class="logo">e</div>
+    <h1>梦想启航</h1>
+    <p class="tagline">家庭实验室 <span class="note">← 梦想从这里启航 ✦</span><br> · 飞牛 NAS / HomeLab / 本地 AI / 自托管开源工具实测</p>
+    <nav>
+      <a href="#topics">主题</a>
+      <a href="#posts">文章</a>
+      <a href="#about">关于</a>
+      <a href="https://github.com/earir" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div></header>
+
+
+  
+
+
+  <div class="marquee"><span>🗄️ 飞牛 NAS · 🤖 本地 AI · 🧰 开源工具 · 📝 折腾笔记 · 🌿 生活 · 🎵 背景音乐随机播放 · ✨ 点一下页面有撒花 · 双击唱片切歌 · 梦想启航，慢慢来比较快 ✦</span></div>
+  <div class="stats reveal">
+    <div class="stat"><b data-n="5">0</b><div>主题分类</div></div>
+    <div class="stat"><b data-n="5">0</b><div>已发布文章</div></div>
+    <div class="stat"><b data-n="20">0</b><div>温馨背景图</div></div>
+    <div class="stat"><b data-n="7">0</b><div>背景音乐</div></div>
+  </div>
+  <section id="topics" class="reveal">
+    <h2>主题</h2>
+    <div class="topics">
+      <a class="topic" href="/life/" style="text-decoration:none;color:inherit"><div class="icon">🌿</div><div><h3>生活</h3><p>日常、美食、旅行与小确幸，慢下来记录。</p></div></a><a class="topic" href="/yoga/" style="text-decoration:none;color:inherit"><div class="icon">🧘</div><div><h3>瑜伽练习</h3><p>跟练视频，舒展身体，放松呼吸。</p></div></a><a class="topic" href="/video/" style="text-decoration:none;color:inherit"><div class="icon">🎬</div><div><h3>视频</h3><p>自己做的短视频，慢慢更新。</p></div></a>
+      <a class="topic" href="/nas/" style="text-decoration:none;color:inherit"><div class="icon">🗄️</div><div><h3>飞牛 NAS</h3><p>照片、影音、文件放回自己家里，部署与踩坑记录。</p></div></a>
+      <a class="topic" href="/ai/" style="text-decoration:none;color:inherit"><div class="icon">🤖</div><div><h3>本地 AI</h3><p>Mac 与 NAS 各跑本地模型，Hermes 智能体实战。</p></div></a>
+      <a class="topic" href="/tools/" style="text-decoration:none;color:inherit"><div class="icon">🧰</div><div><h3>开源工具</h3><p>亲测好用的 GitHub 开源应用，每天更新一篇讲解。</p></div></a>
+      <a class="topic" href="/notes/" style="text-decoration:none;color:inherit"><div class="icon">📝</div><div><h3>折腾笔记</h3><p>家庭服务器玩法、自动化、远程访问与备份。</p></div></a>
+    </div>
+  </section>
+
+  <section id="posts" class="reveal">
+    <h2>最新文章</h2>
+    <a class="post" href="/posts/nas-3-apps.html">
+      <div><div class="post-title">飞牛 NAS 三个必装开源应用</div>
+      <div class="post-desc">Immich 管照片、Jellyfin 看影音、Syncthing 同步文件。</div></div>
+      <div class="post-date">2026-12-17</div>
+    </a>
+    <a class="post" href="/posts/dual-hermes.html">
+      <div><div class="post-title">Mac + NAS 双 Hermes：本地 AI 家庭助手</div>
+      <div class="post-desc">两台机器各跑一个智能体，记忆选择性同步，飞书远程指挥。</div></div>
+      <div class="post-date">2026-12-17</div>
+    </a>
+    <a class="post" href="/posts/local-model-9b.html">
+      <div><div class="post-title">本地大模型怎么选：9B 够用吗</div>
+      <div class="post-desc">MLX 4bit 实测，内存占用、速度与工具调用稳定性。</div></div>
+      <div class="post-date">2026-12-17</div>
+    </a>
+    <a class="post" href="/posts/nas-home-apps.html">
+      <div><div class="post-title">NAS 家庭管家五件套</div>
+      <div class="post-desc">智能家居、去广告、监控、笔记、记账，一台 NAS 全包。</div></div>
+      <div class="post-date">2026-12-17</div>
+    </a>
+    <a class="post" href="/posts/local-ai-tools.html">
+      <div><div class="post-title">本地 AI 五件套</div>
+      <div class="post-desc">不用云端，自己电脑跑大模型的全套开源工具。</div></div>
+      <div class="post-date">2026-12-17</div>
+    </a>
+  </section>
+
+  <section id="about" class="about reveal">
+    <h2>关于</h2>
+    <p>我是 earir，喜欢把数据和服务放在自己家里：一台飞牛 NAS、一台 Mac mini，加上本地跑的大模型，组成一个不依赖云端的家庭实验室。</p>
+    <p>这里记录真实的部署过程和踩坑经验，只写自己装过、用过的东西。</p>
+  </section>
+<script is:inline>
+
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');
+   e.target.querySelectorAll('b[data-n]').forEach(b=>{const n=+b.dataset.n;let c=0;const t=setInterval(()=>{c++;b.textContent=c;if(c>=n)clearInterval(t);},70);});
+ }}),{threshold:.15});
+ document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+</script>
+</Layout>

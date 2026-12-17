@@ -1,0 +1,16 @@
+---
+import Layout from "../../layouts/Layout.astro";
+---
+<Layout title="🎬 视频 · 梦想启航">
+<style is:global>
+
+.videos{padding:8px 0 0}.videos h2{font-size:20px;letter-spacing:0;text-transform:none;color:var(--ink)}
+.vcard{background:rgba(255,255,255,.66);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.6);border-radius:18px;padding:16px;box-shadow:0 8px 28px rgba(0,0,0,.10);text-align:center}
+.vcard video{width:min(100%,420px);max-height:80vh;border-radius:14px;background:#000}
+.vcard .t{font-size:18px;font-weight:700;margin:12px 0 4px;text-align:left}
+.vcard p{color:#374151;font-size:15px;margin:0;text-align:left}
+
+</style>
+<a class="back" href="/">← 返回首页</a>
+  <div class="pagecard"><h1>🎬 视频</h1><p>自己做的视频，存在家里的 NAS 上，慢慢更新。</p><section class="videos"><h2>🎞️ 第一条视频</h2><div class="vcard"><video controls playsinline preload="metadata" poster="https://media.earir.com/videos/first-video-poster.jpg" src="https://media.earir.com/videos/first-video-720p.mp4"></video><div class="t">飞牛 NAS 三个必装开源应用</div><p>Immich、Jellyfin、Syncthing——用 MoneyPrinterTurbo 做的第一条视频。</p></div></section></div>
+</Layout>
