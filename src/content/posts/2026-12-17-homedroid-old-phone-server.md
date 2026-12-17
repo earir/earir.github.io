@@ -9,7 +9,6 @@ source: "https://github.com/sudiptacmd/homedroid"
 
 谁家抽屉里没躺着一两台旧安卓手机？屏幕还好、电池不太行，卖二手不值钱，扔了又可惜。最近 GitHub 上有个项目专门收拾这种「电子垃圾」：Homedroid，装一个 APK，旧手机就变成一台 24 小时在线的家庭服务器。它这几天涨星很快，一天能涨一百多 star，现在已经有 3889 star、351 个 fork，今天还在更新。
 
-![Homedroid 项目预览图](https://opengraph.githubassets.com/1/sudiptacmd/homedroid)
 
 ## 它解决什么问题
 
