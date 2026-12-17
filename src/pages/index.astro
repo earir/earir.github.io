@@ -7,6 +7,10 @@ const allPosts = (await getCollection("posts"))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const latestPosts = allPosts.slice(0, 5);
 const footerHtml = "© 2026 earir · earir.com · 源码在 <a href=\"https://github.com/earir/earir.github.io\" target=\"_blank\" rel=\"noopener\">GitHub</a>，由 Cloudflare Pages 托管";
+// 跑马灯静态占位（构建时的时间），JS 运行后立刻换成访客本地实时时间+天气+随机名言
+const mqParts = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", month: "numeric", day: "numeric", weekday: "long", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
+const mqGet = (t: string) => mqParts.find((p) => p.type === t)?.value ?? "";
+const mqPlaceholder = `📅 ${mqGet("month")}月${mqGet("day")}日 ${mqGet("weekday")} ${mqGet("hour")}:${mqGet("minute")} · 💪 慢慢来，比较快 ✦`;
 ---
 <Layout title="梦想启航 · earir 家庭实验室" footerHtml={footerHtml}>
 <style is:global>
@@ -14,7 +18,7 @@ const footerHtml = "© 2026 earir · earir.com · 源码在 <a href=\"https://gi
   .reveal.in{opacity:1;transform:none}
   h1{font-size:64px!important;line-height:1.08}
   .marquee{overflow:hidden;white-space:nowrap;margin:26px 0 4px;border-radius:999px;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);padding:9px 0}
-  .marquee span{display:inline-block;padding-left:100%;animation:mq 26s linear infinite;font-size:14.5px;color:#1f2937}
+  .marquee span{display:inline-block;padding-left:100%;animation:mq 28s linear infinite;font-size:14.5px;color:#1f2937}
   @keyframes mq{to{transform:translateX(-100%)}}
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
   .stat{background:rgba(255,255,255,.58);backdrop-filter:blur(8px);border-radius:14px;padding:16px 8px;text-align:center}
@@ -42,7 +46,7 @@ const footerHtml = "© 2026 earir · earir.com · 源码在 <a href=\"https://gi
   
 
 
-  <div class="marquee"><span>🗄️ 飞牛 NAS · 🤖 本地 AI · 🧰 开源工具 · 📝 折腾笔记 · 🌿 生活 · 🎵 背景音乐随机播放 · ✨ 点一下页面有撒花 · 双击唱片切歌 · 梦想启航，慢慢来比较快 ✦</span></div>
+  <div class="marquee" role="note" aria-label="今日时间、所在地天气与一句励志名言"><span id="mq-text">{mqPlaceholder}</span></div>
   <div class="stats reveal">
     <a class="stat" href="#topics"><b data-n="7">0</b><div>主题分类</div></a>
     <a class="stat" href="/posts/"><b data-n={allPosts.length}>0</b><div>已发布文章</div></a>
@@ -83,5 +87,56 @@ const footerHtml = "© 2026 earir · earir.com · 源码在 <a href=\"https://gi
  }}),{threshold:.15});
  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 
+</script>
+<script is:inline>
+// 跑马灯：实时时间 + IP 定位天气（不弹定位权限）+ 随机励志名言
+(function(){
+  var el=document.getElementById('mq-text'); if(!el) return;
+  var quotes=['慢慢来，比较快','今天也要好好生活','山高路远，看世界也找自己','心有山海，静而无边','把日子过成喜欢的样子','一步一步，走向远方','保持热爱，奔赴山海','生活明朗，万物可爱','不负时光，不负自己','努力成为更好的自己','平凡日子也有光','向阳而生，逐光而行','慢品人间烟火色','认真生活，快乐工作','日子滚烫，人间可爱','以梦为马，不负韶华','眼里有光，心中有梦','脚踏实地，仰望星空','所有美好，如约而至','愿你所愿，终能实现','不慌不忙，坚定前行','把平凡过成不平凡','热爱可抵岁月漫长','未来可期，人间值得','心有暖阳，何惧风霜','轻装上阵，勇往直前','一分耕耘，一分收获','静待花开，终有回响','抬头看天，低头走路','心存美好，微笑前行'];
+  var quote=quotes[Math.floor(Math.random()*quotes.length)];
+  var weather=''; // 天气段，拿到才填，失败就省略
+  function timePart(){
+    var d=new Date(), wk=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][d.getDay()];
+    var hh=('0'+d.getHours()).slice(-2), mm=('0'+d.getMinutes()).slice(-2);
+    return '📅 '+(d.getMonth()+1)+'月'+d.getDate()+'日 '+wk+' '+hh+':'+mm;
+  }
+  function render(){ // 原地改文本，不重启跑马灯动画
+    el.textContent=[timePart(),weather,'💪 '+quote].filter(Boolean).join(' · ')+' ✦';
+  }
+  render();
+  setInterval(render,30000);
+  function wxText(code){
+    var m={0:'☀️ 晴',1:'🌤️ 晴间多云',2:'⛅ 多云',3:'☁️ 阴',45:'🌫️ 雾',48:'🌫️ 雾',51:'🌦️ 毛毛雨',53:'🌦️ 毛毛雨',55:'🌦️ 毛毛雨',56:'🌧️ 冻毛毛雨',57:'🌧️ 冻毛毛雨',61:'🌧️ 小雨',63:'🌧️ 中雨',65:'🌧️ 大雨',66:'🌧️ 冻雨',67:'🌧️ 冻雨',71:'❄️ 小雪',73:'❄️ 中雪',75:'❄️ 大雪',77:'❄️ 雪粒',80:'🌦️ 阵雨',81:'🌧️ 强阵雨',82:'🌧️ 暴雨',85:'❄️ 阵雪',86:'❄️ 强阵雪',95:'⛈️ 雷阵雨',96:'⛈️ 雷阵雨伴冰雹',99:'⛈️ 雷阵雨伴冰雹'};
+    return m[code]||'';
+  }
+  function fetchJson(url){
+    var ctl=('AbortController' in window)?new AbortController():null;
+    var timer=ctl?setTimeout(function(){ctl.abort();},6000):null;
+    return fetch(url,ctl?{signal:ctl.signal}:undefined).then(function(r){
+      if(timer)clearTimeout(timer);
+      if(!r.ok)throw new Error(r.status);
+      return r.json();
+    });
+  }
+  try{
+    var cached=sessionStorage.getItem('mq-weather');
+    if(cached){ weather=cached; render(); return; }
+  }catch(e){}
+  fetchJson('https://ipapi.co/json/')
+    .then(function(loc){
+      if(!loc||loc.latitude==null||loc.longitude==null)throw new Error('no location');
+      var url='https://api.open-meteo.com/v1/forecast?latitude='+loc.latitude+'&longitude='+loc.longitude+'&current=temperature_2m,weather_code&timezone=auto';
+      return fetchJson(url).then(function(w){ return {loc:loc,w:w}; });
+    })
+    .then(function(res){
+      var cur=res.w&&res.w.current; if(!cur)throw new Error('no weather');
+      var desc=wxText(cur.weather_code); if(!desc)throw new Error('unknown code');
+      var city=res.loc.city?res.loc.city+' ':'';
+      weather=desc.split(' ')[0]+' '+city+Math.round(cur.temperature_2m)+'°C '+desc.split(' ')[1];
+      try{sessionStorage.setItem('mq-weather',weather);}catch(e){}
+      render();
+    })
+    .catch(function(){ /* 天气失败：省略天气段，只显示时间+名言 */ });
+})();
 </script>
 </Layout>
