@@ -24,7 +24,8 @@ const dateText = post.data.date.toISOString().slice(0, 10);
     {post.data.source && <p class="source">来源：<a href={post.data.source} target="_blank" rel="noopener">{post.data.source}</a></p>}
   </div>
   <style is:global>
-    .pagecard .hero { width:100%; border-radius:16px; margin:0 0 20px; display:block; }
+    .pagecard img { max-width:100%; height:auto; border-radius:16px; display:block; margin:18px auto; }
+    .pagecard img.hero { width:100%; max-height:420px; object-fit:cover; margin:0 0 20px; position:static; min-height:0; }
     .pagecard .source { color:var(--muted); font-size:13.5px; margin-top:28px; word-break:break-all; }
     .pagecard .source a { color:var(--muted); }
   </style>
