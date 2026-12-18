@@ -1,16 +1,65 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+
+// 中文瑜伽跟练（B站引用播放，40–60 分钟，点封面自动播放）
+const videos = [
+  { bvid: "BV1iWNy6AEkE", title: "40分钟哈他瑜伽 · 全身训练", desc: "节奏缓慢，拉伸肩颈、放松腰背，改善体态，适合日常跟练。", dur: "约40分钟" },
+  { bvid: "BV1Bp396jEzr", title: "60分钟全身瑜伽 · 深度拉伸", desc: "无辅具、强度中等，减脂塑形、改善体态，口令慢，新手可跟。", dur: "约60分钟" },
+  { bvid: "BV1zf4y1F7mo", title: "60分钟肩颈瑜伽完整版", desc: "冥想+体式+休息术完整一堂课，缓解肩颈酸痛僵硬，建立背部力量。", dur: "约60分钟" },
+  { bvid: "BV1aP4y1K7eP", title: "60分钟阴瑜伽 · 肝胆经养护", desc: "Yue Yoga，初学者友好，拉伸侧腰与大腿内外侧，深度放松。", dur: "约60分钟" },
+  { bvid: "BV1SM7b63EcG", title: "40分钟阴瑜伽 · 开髋助眠", desc: "排毒养颜、疏通气血、深度开髋，释放压力，适合睡前练。", dur: "约40分钟" },
+];
 ---
 <Layout title="🧘 瑜伽练习 · 梦想启航">
 <style is:global>
-
 .moments{padding:8px 0 0}.moments h2{font-size:20px;letter-spacing:0;text-transform:none;color:var(--ink)}
 .moments .posts{display:grid;gap:18px}
 .moment{display:block;background:rgba(255,255,255,.66);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.6);border-radius:18px;padding:16px;color:var(--ink);box-shadow:0 8px 28px rgba(0,0,0,.10)}
 .moment .t{font-size:18px;font-weight:700;margin:10px 0 4px}
 .moment p{color:#374151;font-size:15px;margin:0}
-
+.cover{position:relative;width:100%;aspect-ratio:16/9;border:none;border-radius:14px;cursor:pointer;color:#fff;
+  background:linear-gradient(135deg,#0e7490,#38bdf8 55%,#a78bfa);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:inherit}
+.cover .play{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.92);color:#0e7490;font-size:26px;display:flex;align-items:center;justify-content:center;padding-left:5px}
+.cover .ct{font-size:17px;font-weight:700;padding:0 18px;text-align:center;text-shadow:0 1px 8px rgba(0,0,0,.25)}
+.cover .cd{font-size:13px;opacity:.92}
+.player{width:100%;aspect-ratio:16/9;border:none;border-radius:14px;background:#000}
+.src{font-size:12.5px;color:var(--muted);margin-top:6px}
+.src a{color:var(--accent)}
 </style>
 <a class="back" href="/">← 返回首页</a>
-  <div class="pagecard"><h1>🧘 瑜伽练习</h1><p>5 条跟练视频，点开就能练，慢慢来，比较快。</p><section class="moments"><h2>🎬 跟练视频</h2><div class="posts"><div class="moment"><video controls preload="none" poster="https://media.earir.com/videos/yoga-1.jpg" src="https://media.earir.com/videos/yoga-1.mp4" style="width:100%;border-radius:14px;background:#000"></video><div class="t">🧘 瑜伽跟练 1</div><p>时长 2:19</p></div><div class="moment"><video controls preload="none" poster="https://media.earir.com/videos/yoga-2.jpg" src="https://media.earir.com/videos/yoga-2.mp4" style="width:100%;border-radius:14px;background:#000"></video><div class="t">🧘 瑜伽跟练 2</div><p>时长 7:29</p></div><div class="moment"><video controls preload="none" poster="https://media.earir.com/videos/yoga-3.jpg" src="https://media.earir.com/videos/yoga-3.mp4" style="width:100%;border-radius:14px;background:#000"></video><div class="t">🧘 瑜伽跟练 3</div><p>时长 8:40</p></div><div class="moment"><video controls preload="none" poster="https://media.earir.com/videos/yoga-4.jpg" src="https://media.earir.com/videos/yoga-4.mp4" style="width:100%;border-radius:14px;background:#000"></video><div class="t">🧘 瑜伽跟练 4</div><p>时长 3:41</p></div><div class="moment"><video controls preload="none" poster="https://media.earir.com/videos/yoga-5.jpg" src="https://media.earir.com/videos/yoga-5.mp4" style="width:100%;border-radius:14px;background:#000"></video><div class="t">🧘 瑜伽跟练 5</div><p>时长 5:22</p></div></div></section></div>
+  <div class="pagecard">
+    <h1>🧘 瑜伽练习</h1>
+    <p>精选 5 套中文瑜伽跟练，每套 40–60 分钟，点封面直接播放。慢慢来，比较快。</p>
+    <section class="moments">
+      <h2>🎬 跟练视频</h2>
+      <div class="posts">
+        {videos.map((v) => (
+          <div class="moment">
+            <button class="cover" data-bvid={v.bvid} aria-label={`播放 ${v.title}`}>
+              <span class="play">▶</span>
+              <span class="ct">{v.title}</span>
+              <span class="cd">{v.dur} · 点击播放</span>
+            </button>
+            <div class="t">🧘 {v.title}</div>
+            <p>{v.desc}</p>
+            <div class="src">来源：哔哩哔哩 · <a href={`https://www.bilibili.com/video/${v.bvid}`} target="_blank" rel="noopener">在B站打开</a></div>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+<script is:inline>
+  document.querySelectorAll('.cover').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var disc = document.querySelector('#disc.spin');
+      if (disc) disc.click();
+      var iframe = document.createElement('iframe');
+      iframe.className = 'player';
+      iframe.allowFullscreen = true;
+      iframe.allow = 'autoplay; fullscreen; picture-in-picture';
+      iframe.src = 'https://player.bilibili.com/player.html?bvid=' + btn.dataset.bvid + '&autoplay=1&danmaku=0';
+      btn.replaceWith(iframe);
+    });
+  });
+</script>
 </Layout>
