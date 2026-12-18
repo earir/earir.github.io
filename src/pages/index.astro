@@ -13,7 +13,7 @@ const mqParts = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", mo
 const mqGet = (t: string) => mqParts.find((p) => p.type === t)?.value ?? "";
 const mqPlaceholder = `📅 ${mqGet("month")}月${mqGet("day")}日 ${mqGet("weekday")} ${mqGet("hour")}:${mqGet("minute")} · 💪 慢慢来，比较快 ✦`;
 ---
-<Layout title="梦想启航 · earir 家庭实验室" footerHtml={footerHtml}>
+<Layout title="治愈生活 · earir" footerHtml={footerHtml}>
 <style is:global>
   .reveal{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
   .reveal.in{opacity:1;transform:none}
