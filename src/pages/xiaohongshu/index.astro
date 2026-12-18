@@ -4,48 +4,112 @@ import data from "../../data/xiaohongshu.json";
 ---
 <Layout title="小红书预览 · 治愈生活" description="治愈生活小红书每日样稿预览">
 <a class="back" href="/">← 返回首页</a>
-<div class="pagecard">
-  <h1>📕 小红书预览</h1>
-  <p>「治愈生活」每日样稿，更新于 {data.updated}。点图片可打开原图保存，文案可整段复制。</p>
-  <div class="xhs-grid">
-    {data.posts.map((post) => (
-      <article class="xhs-card">
-        <div class="xhs-imgs">
-          {post.images.map((src) => (
-            <a href={src.replace("w=1200", "w=3840")} target="_blank" rel="noopener"><img src={src} alt={post.title} loading="lazy" /></a>
-          ))}
-        </div>
-        <div class="xhs-body">
-          <span class="xhs-col">{post.column}</span>
-          <h2>{post.title}</h2>
-          <p class="xhs-text">{post.body}</p>
-          <p class="xhs-tags">{post.tags.map((t) => `#${t}`).join(" ")}</p>
-          <button class="xhs-copy" data-copy={`${post.title}\n\n${post.body}\n\n${post.tags.map((t) => `#${t}`).join(" ")}`}>复制文案</button>
-        </div>
-      </article>
-    ))}
+<div class="xhs-head">
+  <h1>📕 治愈生活</h1>
+  <p>把日子过慢一点，精致一些 · 样稿更新于 {data.updated}</p>
+</div>
+<div class="xhs-waterfall">
+  {data.posts.map((post, i) => (
+    <article class="xhs-note" data-idx={i}>
+      <img src={post.images[0]} alt={post.title} loading="lazy" />
+      <div class="xhs-note-body">
+        <h2>{post.title}</h2>
+        <div class="xhs-note-meta"><span class="xhs-avatar">治</span><span>治愈生活</span><span class="xhs-col">{post.column}</span></div>
+      </div>
+    </article>
+  ))}
+</div>
+
+<div class="xhs-modal" id="xhsModal" hidden>
+  <button class="xhs-close" id="xhsClose">✕</button>
+  <div class="xhs-detail">
+    <div class="xhs-detail-img"><img id="xhsImg" alt="" /><div class="xhs-thumbs" id="xhsThumbs"></div></div>
+    <div class="xhs-detail-side">
+      <div class="xhs-author"><span class="xhs-avatar big">治</span><div><b>治愈生活</b><p id="xhsCol"></p></div></div>
+      <h2 id="xhsTitle"></h2>
+      <p class="xhs-text" id="xhsBody"></p>
+      <p class="xhs-tags" id="xhsTags"></p>
+      <button class="xhs-copy" id="xhsCopy">复制文案</button>
+      <div class="xhs-comments">
+        <h3>评论</h3>
+        <p class="xhs-empty">还没有评论，发布后这里会热闹起来。</p>
+      </div>
+    </div>
   </div>
 </div>
-<style>
-  .xhs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;margin-top:18px}
-  .xhs-card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.06)}
-  .xhs-imgs{display:grid;grid-template-columns:1fr 1fr;gap:2px}
-  .xhs-imgs img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
-  .xhs-body{padding:14px 16px 16px}
-  .xhs-col{font-size:12px;color:#ff2442;border:1px solid #ffd6dd;background:#fff5f6;border-radius:999px;padding:2px 10px}
-  .xhs-body h2{font-size:17px;line-height:1.45;margin:10px 0 8px}
-  .xhs-text{white-space:pre-wrap;font-size:14px;line-height:1.75;color:#333}
-  .xhs-tags{color:#3b5bdb;font-size:13px;margin-top:10px;line-height:1.7}
-  .xhs-copy{margin-top:12px;background:#ff2442;color:#fff;border:0;border-radius:999px;padding:8px 22px;font-size:14px;cursor:pointer}
-  .xhs-copy:active{opacity:.8}
-</style>
-<script is:inline>
-  document.querySelectorAll('.xhs-copy').forEach(function(b){
-    b.addEventListener('click',function(){
-      navigator.clipboard.writeText(b.dataset.copy).then(function(){
-        b.textContent='已复制 ✓'; setTimeout(function(){b.textContent='复制文案';},1600);
-      });
+
+<script define:vars={{ posts: data.posts }}>
+  const modal = document.getElementById('xhsModal');
+  let cur = null;
+  function open(i) {
+    cur = posts[i];
+    document.getElementById('xhsImg').src = cur.images[0];
+    document.getElementById('xhsCol').textContent = cur.column;
+    document.getElementById('xhsTitle').textContent = cur.title;
+    document.getElementById('xhsBody').textContent = cur.body;
+    document.getElementById('xhsTags').textContent = cur.tags.map(t => '#' + t).join(' ');
+    const thumbs = document.getElementById('xhsThumbs');
+    thumbs.innerHTML = '';
+    cur.images.forEach(src => {
+      const t = document.createElement('img');
+      t.src = src;
+      t.onclick = () => { document.getElementById('xhsImg').src = src; };
+      thumbs.appendChild(t);
+    });
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function close() { modal.hidden = true; document.body.style.overflow = ''; }
+  document.querySelectorAll('.xhs-note').forEach(n => n.addEventListener('click', () => open(+n.dataset.idx)));
+  document.getElementById('xhsClose').addEventListener('click', close);
+  modal.addEventListener('click', e => { if (e.target === modal) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  document.getElementById('xhsCopy').addEventListener('click', function () {
+    if (!cur) return;
+    navigator.clipboard.writeText(cur.title + '\n\n' + cur.body + '\n\n' + cur.tags.map(t => '#' + t).join(' ')).then(() => {
+      this.textContent = '已复制 ✓';
+      setTimeout(() => this.textContent = '复制文案', 1600);
     });
   });
 </script>
+<style>
+  .xhs-head{text-align:center;margin:10px 0 22px}
+  .xhs-head h1{font-size:26px;margin-bottom:6px}
+  .xhs-head p{color:var(--muted);font-size:14px}
+  .xhs-waterfall{columns:2;column-gap:14px}
+  @media(min-width:760px){.xhs-waterfall{columns:3}}
+  @media(min-width:1080px){.xhs-waterfall{columns:4}}
+  .xhs-note{break-inside:avoid;background:#fff;border-radius:14px;overflow:hidden;margin-bottom:14px;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,.07)}
+  .xhs-note img{width:100%;display:block}
+  .xhs-note-body{padding:10px 12px 12px}
+  .xhs-note-body h2{font-size:15px;line-height:1.5;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .xhs-note-meta{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:#666}
+  .xhs-avatar{width:20px;height:20px;border-radius:50%;background:#ff2442;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;flex:none}
+  .xhs-avatar.big{width:36px;height:36px;font-size:15px}
+  .xhs-col{margin-left:auto;color:#ff2442;font-size:11px}
+  .xhs-modal{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:99;display:flex;align-items:center;justify-content:center;padding:18px}
+  .xhs-modal[hidden]{display:none}
+  .xhs-close{position:absolute;top:16px;right:20px;background:none;border:0;color:#fff;font-size:26px;cursor:pointer;z-index:2}
+  .xhs-detail{background:#fff;border-radius:16px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);max-width:1020px;width:100%;max-height:92vh}
+  .xhs-detail-img{background:#111;display:flex;flex-direction:column}
+  .xhs-detail-img>img{width:100%;flex:1;min-height:0;object-fit:contain;background:#000}
+  .xhs-thumbs{display:flex;gap:6px;padding:8px;background:#111}
+  .xhs-thumbs img{width:52px;height:52px;object-fit:cover;border-radius:8px;cursor:pointer}
+  .xhs-detail-side{padding:20px 22px;overflow-y:auto}
+  .xhs-author{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+  .xhs-author p{font-size:12px;color:#999}
+  .xhs-detail-side h2{font-size:19px;line-height:1.5;margin-bottom:12px}
+  .xhs-text{white-space:pre-wrap;font-size:14.5px;line-height:1.85;color:#222}
+  .xhs-tags{color:#3b5bdb;font-size:13.5px;margin-top:12px;line-height:1.7}
+  .xhs-copy{margin-top:16px;background:#ff2442;color:#fff;border:0;border-radius:999px;padding:9px 26px;font-size:14px;cursor:pointer}
+  .xhs-comments{margin-top:26px;border-top:1px solid #eee;padding-top:16px}
+  .xhs-comments h3{font-size:15px;margin-bottom:10px}
+  .xhs-empty{color:#aaa;font-size:13.5px}
+  @media(max-width:720px){
+    .xhs-modal{padding:0;align-items:stretch}
+    .xhs-detail{grid-template-columns:1fr;border-radius:0;max-height:100vh;overflow-y:auto}
+    .xhs-detail-img>img{max-height:52vh}
+    .xhs-detail-side{overflow:visible}
+  }
+</style>
 </Layout>
