@@ -10,6 +10,9 @@ const toolPosts = (await getCollection("posts", ({ data }) => data.category === 
 <style is:global>
   .post .thumb { width:112px; height:72px; object-fit:cover; border-radius:12px; flex:none; }
   .post .post-main { flex:1; min-width:0; }
+  @media (max-width:640px) {
+    .post .thumb { width:100%; height:auto; aspect-ratio:16/9; }
+  }
 </style>
 <a class="back" href="/">← 返回首页</a>
   <div class="pagecard">
