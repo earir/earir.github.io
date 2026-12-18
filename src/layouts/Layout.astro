@@ -68,6 +68,16 @@ const { title, description, footerHtml = '© 2026 earir · earir.com · 梦想�
   .back { display:inline-block; margin-top:36px; font-weight:600; color:var(--ink); text-decoration:none;
     background:rgba(255,255,255,.66); padding:8px 18px; border-radius:999px; backdrop-filter:blur(8px); }
 
+  @media (max-width:640px) {
+    .wrap { padding:0 14px; }
+    .pagecard { padding:24px 18px; margin:24px 0 36px; }
+    .headcard { padding:26px 20px 22px; }
+    h1 { font-size:34px; }
+    .pagecard h1 { font-size:27px; }
+    .post { gap:12px; flex-wrap:wrap; }
+    .post-date { order:3; flex-basis:100%; padding-top:0; font-size:12.5px; }
+  }
+
 #disc{position:fixed;right:22px;bottom:22px;width:56px;height:56px;border-radius:50%;border:none;cursor:pointer;z-index:100;
  background:radial-gradient(circle,#111 28%,#333 29%,#111 62%,#444 63%,#111 100%);color:#fff;font-size:20px;
  box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
