@@ -1,0 +1,62 @@
+---
+import Layout from "../../layouts/Layout.astro";
+const meals = [
+  {
+    title: "香煎鸡胸肉配西兰花",
+    kcal: "约 420 大卡",
+    time: "15 分钟",
+    img: "https://media.earir.com/jianzhi/%E5%87%8F%E8%84%82-%E9%B8%A1%E8%83%B8%E8%82%89%E8%A5%BF%E5%85%B0%E8%8A%B1.jpg",
+    ingredients: "鸡胸肉 1 块（约 180g）、西兰花半颗、圣女果 6 颗、糙米饭小半碗；腌料：生抽 1 勺、料酒半勺、黑胡椒、蒜末少许",
+    steps: [
+      "鸡胸肉横切成两片薄片，加腌料抓匀，静置 10 分钟（赶时间可跳过）。",
+      "西兰花掰小朵，沸水加几滴油和盐，烫 1 分钟捞出。",
+      "平底锅刷薄油，中火煎鸡胸，每面 3 分钟，煎到表面金黄、筷子能轻松扎透。",
+      "鸡胸切片装盘，配西兰花、圣女果和糙米饭，撒一点黑胡椒即可。",
+    ],
+    tip: "鸡胸别煎过头，变白就关火焖 1 分钟，嫩而不柴。",
+  },
+  {
+    title: "虾仁滑蛋黄瓜碗",
+    kcal: "约 350 大卡",
+    time: "10 分钟",
+    img: "https://media.earir.com/jianzhi/%E5%87%8F%E8%84%82-%E8%99%BE%E4%BB%81%E6%BB%91%E8%9B%8B.jpg",
+    ingredients: "虾仁 10 只、鸡蛋 2 个、黄瓜半根、玉米粒一小把；调味：盐、料酒、白胡椒粉少许",
+    steps: [
+      "虾仁加料酒和白胡椒抓匀，静置 5 分钟去腥。",
+      "鸡蛋加少许盐和 2 勺清水打散（加水更嫩滑）。",
+      "热锅薄油，先下虾仁炒到变色盛出；原锅倒入蛋液，小火用铲子慢慢推，半凝固时倒回虾仁。",
+      "关火用余温焖 30 秒，盛出配黄瓜丝和玉米粒。",
+    ],
+    tip: "滑蛋全程小火，看到蛋液还有一点流动就关火，口感最嫩。",
+  },
+];
+---
+<Layout title="🥗 减脂餐 · 治愈生活" description="简单易做的减脂餐，图文做法">
+<a class="back" href="/">← 返回首页</a>
+<div class="pagecard">
+  <h1>🥗 减脂餐</h1>
+  <p>简单、容易做、吃得饱的减脂餐，步骤都在 5 步以内。</p>
+  {meals.map((m) => (
+    <article class="meal">
+      <img src={m.img} alt={m.title} loading="lazy" />
+      <div class="meal-body">
+        <h2>{m.title}</h2>
+        <p class="meal-meta">{m.kcal} · {m.time}</p>
+        <p><b>食材：</b>{m.ingredients}</p>
+        <ol>{m.steps.map((s) => <li>{s}</li>)}</ol>
+        <p class="meal-tip">小贴士：{m.tip}</p>
+      </div>
+    </article>
+  ))}
+</div>
+<style>
+  .meal{display:grid;grid-template-columns:280px 1fr;gap:20px;margin:26px 0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .meal img{width:100%;height:100%;object-fit:cover;aspect-ratio:3/4}
+  .meal-body{padding:18px 20px 18px 0}
+  .meal-body h2{margin:0 0 6px;font-size:20px}
+  .meal-meta{color:var(--accent);font-weight:600;margin-bottom:10px}
+  .meal-body ol{padding-left:20px;line-height:1.9}
+  .meal-tip{color:var(--muted);margin-top:10px}
+  @media(max-width:640px){.meal{grid-template-columns:1fr}.meal img{aspect-ratio:16/10}.meal-body{padding:0 16px 16px}}
+</style>
+</Layout>
