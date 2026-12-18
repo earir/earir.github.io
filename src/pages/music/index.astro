@@ -1,8 +1,9 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 
-// 与 Layout 背景音乐播放器相同的 7 首曲目
+// 每日推荐 1 首轻音乐，最新在最前，最多保留 15 首；与 Layout 背景音乐播放列表同步
 const tracks = [
+  { title: "Fresh Air", author: "Kevin MacLeod", date: "2026-12-18", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Fresh%20Air.mp3", desc: "今日推荐。Kevin MacLeod 的一首钢琴独奏小品，他自己说这是一次快速即兴，却意外地耐听。节奏很慢（约 44 拍/分钟），全长约 4 分 54 秒，像清晨推开窗吸进的第一口凉气。适合睡前、阅读和放空时听。来源 incompetech.com，CC-BY 4.0 授权，署名作者即可免费使用。" },
   { title: "Laid Back Guitars", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Laid%20Back%20Guitars.mp3" },
   { title: "Meditation Impromptu 01", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Meditation%20Impromptu%2001.mp3" },
   { title: "Gymnopedie No 1", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gymnopedie%20No%201.mp3" },
@@ -25,13 +26,14 @@ const tracks = [
 <a class="back" href="/">← 返回首页</a>
   <div class="pagecard">
     <h1>🎵 背景音乐</h1>
-    <p>网站背景音乐歌单，共 7 首，点按钮试听。右下角的碟片是随机播放：点一下播放/暂停，双击切到下一首。</p>
+    <p>每日推荐 1 首轻音乐，共 8 首，点按钮试听。右下角的碟片是随机播放：点一下播放/暂停，双击切到下一首。</p>
     {tracks.map((track) => (
       <div class="track">
         <button class="playbtn" aria-label={`播放 ${track.title}`}>▶</button>
         <div>
           <div class="tname">{track.title}</div>
-          <div class="tauthor">Kevin MacLeod</div>
+          <div class="tauthor">{track.author ?? "Kevin MacLeod"}{track.date ? ` · 推荐于 ${track.date}` : ""}</div>
+          {track.desc && <div class="tauthor" style="margin-top:6px;line-height:1.7">{track.desc}</div>}
         </div>
         <audio preload="none" src={track.url}></audio>
       </div>

@@ -1,45 +1,60 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 
-// 与 Layout 背景轮播相同的 20 张 Pexels 图片
+// 每日推荐 2 张，按种类分类；最新在最前，最多保留 100 张
 const images = [
-  "https://images.pexels.com/photos/2103864/pexels-photo-2103864.jpeg?auto=compress&cs=tinysrgb&w=1920",
-  "https://images.pexels.com/photos/355563/pexels-photo-355563.jpeg?auto=compress&cs=tinysrgb&w=1920",
-  "https://images.pexels.com/photos/417074/pexels-photo-417074.jpeg?auto=compress&cs=tinysrgb&w=1920",
-  "https://images.pexels.com/photos/247600/pexels-photo-247600.jpeg?auto=compress&cs=tinysrgb&w=1920",
-  "https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=1920",
-  "https://images.pexels.com/photos/106399/pexels-photo-106399.jpeg?auto=compress&cs=tinysrgb&w=1920",
-  "https://images.pexels.com/photos/259600/pexels-photo-259600.jpeg?auto=compress&cs=tinysrgb&w=1920",
-  "https://images.pexels.com/photos/1396122/pexels-photo-1396122.jpeg?auto=compress&cs=tinysrgb&w=1920",
-  "https://images.pexels.com/photos/323780/pexels-photo-323780.jpeg?auto=compress&cs=tinysrgb&w=1920",
-  "https://images.pexels.com/photos/186077/pexels-photo-186077.jpeg?auto=compress&cs=tinysrgb&w=1920",
-  "https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg?auto=compress&cs=tinysrgb&w=1920",
-  "https://images.pexels.com/photos/1080721/pexels-photo-1080721.jpeg?auto=compress&cs=tinysrgb&w=1920",
-  "https://images.pexels.com/photos/1454806/pexels-photo-1454806.jpeg?auto=compress&cs=tinysrgb&w=1920",
-  "https://images.pexels.com/photos/276724/pexels-photo-276724.jpeg?auto=compress&cs=tinysrgb&w=1920",
-  "https://images.pexels.com/photos/2089698/pexels-photo-2089698.jpeg?auto=compress&cs=tinysrgb&w=1920",
-  "https://images.pexels.com/photos/2983101/pexels-photo-2983101.jpeg?auto=compress&cs=tinysrgb&w=1920",
-  "https://images.pexels.com/photos/210604/pexels-photo-210604.jpeg?auto=compress&cs=tinysrgb&w=1920",
-  "https://images.pexels.com/photos/2102416/pexels-photo-2102416.jpeg?auto=compress&cs=tinysrgb&w=1920",
-  "https://images.pexels.com/photos/2724749/pexels-photo-2724749.jpeg?auto=compress&cs=tinysrgb&w=1920",
-  "https://images.pexels.com/photos/32230881/pexels-photo-32230881.jpeg?auto=compress&cs=tinysrgb&w=1920",
+  { id: 41326678, category: "山川湖海", title: "瑞士阿尔卑斯雪山与冰封湖泊", date: "2026-12-18" },
+  { id: 6677035, category: "星空雪夜", title: "星空下的雪山冬夜", date: "2026-12-18" },
+  { id: 2103864, category: "家居温馨", title: "温馨背景图", date: "" },
+  { id: 355563, category: "山川湖海", title: "温馨背景图", date: "" },
+  { id: 417074, category: "山川湖海", title: "温馨背景图", date: "" },
+  { id: 247600, category: "森林自然", title: "温馨背景图", date: "" },
+  { id: 1640777, category: "家居温馨", title: "温馨背景图", date: "" },
+  { id: 106399, category: "家居温馨", title: "温馨背景图", date: "" },
+  { id: 259600, category: "家居温馨", title: "温馨背景图", date: "" },
+  { id: 1396122, category: "家居温馨", title: "温馨背景图", date: "" },
+  { id: 323780, category: "家居温馨", title: "温馨背景图", date: "" },
+  { id: 186077, category: "家居温馨", title: "温馨背景图", date: "" },
+  { id: 1571460, category: "家居温馨", title: "温馨背景图", date: "" },
+  { id: 1080721, category: "家居温馨", title: "温馨背景图", date: "" },
+  { id: 1454806, category: "家居温馨", title: "温馨背景图", date: "" },
+  { id: 276724, category: "家居温馨", title: "温馨背景图", date: "" },
+  { id: 2089698, category: "家居温馨", title: "温馨背景图", date: "" },
+  { id: 2983101, category: "家居温馨", title: "温馨背景图", date: "" },
+  { id: 210604, category: "家居温馨", title: "温馨背景图", date: "" },
+  { id: 2102416, category: "家居温馨", title: "温馨背景图", date: "" },
+  { id: 2724749, category: "家居温馨", title: "温馨背景图", date: "" },
+  { id: 32230881, category: "家居温馨", title: "温馨背景图", date: "" },
 ];
+const categories = [...new Set(images.map((i) => i.category))];
+const thumb = (id) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=800`;
+const full = (id) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=3840`;
 ---
 <Layout title="🖼️ 温馨背景图 · 梦想启航">
 <style is:global>
-  .gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; margin-top:18px; }
+  .gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; margin-top:12px; }
   .gallery a { display:block; border-radius:14px; overflow:hidden; }
   .gallery img { width:100%; height:150px; object-fit:cover; display:block; transition:transform .3s; }
   .gallery a:hover img { transform:scale(1.06); }
+  .cat-title { margin-top:28px; }
+  .img-meta { font-size:13px; color:var(--muted); margin-top:6px; }
 </style>
 <a class="back" href="/">← 返回首页</a>
   <div class="pagecard">
     <h1>🖼️ 温馨背景图</h1>
-    <p>网站背景轮播的 20 张图，点任意一张在新窗口打开原图。图片来源：<a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a> 免费图库。</p>
-    <div class="gallery">
-      {images.map((src) => (
-        <a href={src} target="_blank" rel="noopener"><img src={src} alt="温馨背景图" loading="lazy" /></a>
-      ))}
-    </div>
+    <p>每日推荐 2 张 4K 高清图，按种类分类，点任意一张打开 4K 原图。图片来源：<a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a> 免费图库。</p>
+    {categories.map((cat) => (
+      <section>
+        <h2 class="cat-title">{cat}</h2>
+        <div class="gallery">
+          {images.filter((i) => i.category === cat).map((img) => (
+            <div>
+              <a href={full(img.id)} target="_blank" rel="noopener"><img src={thumb(img.id)} alt={img.title} loading="lazy" /></a>
+              <div class="img-meta">{img.title}{img.date ? ` · 推荐于 ${img.date}` : ""}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+    ))}
   </div>
 </Layout>
