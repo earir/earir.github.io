@@ -8,9 +8,10 @@ import data from "../../data/xiaohongshu.json";
   <h1>📕 治愈生活</h1>
   <p>把日子过慢一点，精致一些 · 样稿更新于 {data.updated}</p>
 </div>
+<div class="xhs-tabs"><button class="xhs-tab active" data-col="">全部</button><button class="xhs-tab" data-col="🥗 减脂餐">🥗 减脂餐</button><button class="xhs-tab" data-col="每日壁纸">每日壁纸</button><button class="xhs-tab" data-col="冬日小厨房 No.2">冬日小厨房 No.2</button><button class="xhs-tab" data-col="睡前时光">睡前时光</button></div>
 <div class="xhs-waterfall">
   {data.posts.map((post, i) => (
-    <article class="xhs-note" data-idx={i}>
+    <article class="xhs-note" data-idx={i} data-col={post.column}>
       <img src={post.images[0]} alt={post.title} loading="lazy" />
       <div class="xhs-note-body">
         <h2>{post.title}</h2>
@@ -60,6 +61,13 @@ import data from "../../data/xiaohongshu.json";
     document.body.style.overflow = 'hidden';
   }
   function close() { modal.hidden = true; document.body.style.overflow = ''; }
+  document.querySelectorAll('.xhs-tab').forEach(t => t.addEventListener('click', () => {
+    document.querySelectorAll('.xhs-tab').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    document.querySelectorAll('.xhs-note').forEach(n => {
+      n.style.display = (!t.dataset.col || n.dataset.col === t.dataset.col) ? '' : 'none';
+    });
+  }));
   document.querySelectorAll('.xhs-note').forEach(n => n.addEventListener('click', () => open(+n.dataset.idx)));
   document.getElementById('xhsClose').addEventListener('click', close);
   modal.addEventListener('click', e => { if (e.target === modal) close(); });
@@ -76,7 +84,7 @@ import data from "../../data/xiaohongshu.json";
   .xhs-head{text-align:center;margin:10px 0 22px}
   .xhs-head h1{font-size:26px;margin-bottom:6px}
   .xhs-head p{color:var(--muted);font-size:14px}
-  .xhs-waterfall{columns:2;column-gap:14px}
+  .xhs-tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:18px}.xhs-tab{border:1px solid #eee;background:#fff;border-radius:999px;padding:7px 16px;font-size:14px;cursor:pointer}.xhs-tab.active{background:#ff2442;color:#fff;border-color:#ff2442}.xhs-waterfall{columns:2;column-gap:14px}
   @media(min-width:760px){.xhs-waterfall{columns:3}}
   @media(min-width:1080px){.xhs-waterfall{columns:4}}
   .xhs-note{break-inside:avoid;background:#fff;border-radius:14px;overflow:hidden;margin-bottom:14px;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,.07)}
