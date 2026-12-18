@@ -11,7 +11,7 @@ const posts = defineCollection({
     date: z.coerce.date(),
     description: z.string().optional(),
     // 栏目：life 生活 / tools 开源工具 / nas 飞牛 NAS / ai 本地 AI / notes 折腾笔记
-    category: z.enum(['life', 'tools', 'nas', 'ai', 'notes']),
+    category: z.enum(['life', 'tools']),
     // 头图（可选，外链 URL，会显示在文章开头和栏目卡片上）
     image: z.string().url().optional(),
     // 来源链接（可选，转载/整理自网络时填，文末会标注）
