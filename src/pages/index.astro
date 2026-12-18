@@ -38,7 +38,6 @@ const mqPlaceholder = `📅 ${mqGet("month")}月${mqGet("day")}日 ${mqGet("week
     <nav>
       <a href="#topics">主题</a>
       <a href="#posts">文章</a>
-      <a href="#about">关于</a>
       <a href="https://github.com/earir" target="_blank" rel="noopener">GitHub</a>
     </nav>
   </div></header>
@@ -71,12 +70,6 @@ const mqPlaceholder = `📅 ${mqGet("month")}月${mqGet("day")}日 ${mqGet("week
         <div class="post-date">{post.data.date.toISOString().slice(0, 10)}</div>
       </a>
     ))}
-  </section>
-
-  <section id="about" class="about reveal">
-    <h2>关于</h2>
-    <p>我是 earir，喜欢把日子过慢一点、精致一些：做一顿热乎饭，布置一个舒服的角落，听一首轻音乐。</p>
-    <p>这里记录日常的美食、家居、瑜伽和治愈小物，也分享亲测好用的开源工具。</p>
   </section>
 <script is:inline>
 
