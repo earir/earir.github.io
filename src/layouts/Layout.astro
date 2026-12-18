@@ -170,5 +170,23 @@ const footerHtml = `© ${now.getFullYear()} earir · 梦想启航 · 治愈生�
 })();
 
 </script>
+
+<div id="google_translate_element" style="display:none"></div>
+<script is:inline>
+(function(){
+  var lang=(navigator.language||'zh-CN').toLowerCase();
+  if(lang.indexOf('zh-cn')===0||lang==='zh') return;
+  var target=lang.split('-')[0];
+  if(lang.indexOf('zh-tw')===0||lang.indexOf('zh-hk')===0||lang.indexOf('zh-mo')===0) target='zh-TW';
+  document.cookie='googtrans=/zh-CN/'+target+';path=/';
+  window.googleTranslateElementInit=function(){
+    new google.translate.TranslateElement({pageLanguage:'zh-CN',autoDisplay:false},'google_translate_element');
+  };
+  var sc=document.createElement('script');
+  sc.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+  document.body.appendChild(sc);
+})();
+</script>
+<style is:global>.goog-te-banner-frame{display:none!important}body{top:0!important}</style>
 </body>
 </html>
