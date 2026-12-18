@@ -7,13 +7,12 @@ import quotes from "../data/quotes.json";
 const allPosts = (await getCollection("posts"))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const latestPosts = allPosts.slice(0, 5);
-const footerHtml = "© 2026 earir · earir.com · 源码在 <a href=\"https://github.com/earir/earir.github.io\" target=\"_blank\" rel=\"noopener\">GitHub</a>，由 Cloudflare Pages 托管";
 // 跑马灯静态占位（构建时的时间），JS 运行后立刻换成访客本地实时时间+天气+随机名言
 const mqParts = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", month: "numeric", day: "numeric", weekday: "long", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
 const mqGet = (t: string) => mqParts.find((p) => p.type === t)?.value ?? "";
 const mqPlaceholder = `📅 ${mqGet("month")}月${mqGet("day")}日 ${mqGet("weekday")} ${mqGet("hour")}:${mqGet("minute")} · 💪 慢慢来，比较快 ✦`;
 ---
-<Layout title="治愈生活 · earir" footerHtml={footerHtml}>
+<Layout title="治愈生活 · earir">
 <style is:global>
   .reveal{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
   .reveal.in{opacity:1;transform:none}

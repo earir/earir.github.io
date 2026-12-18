@@ -5,7 +5,9 @@ interface Props {
   description?: string;
   footerHtml?: string;
 }
-const { title, description, footerHtml = '© 2026 earir · earir.com · 梦想启航' } = Astro.props;
+const { title, description } = Astro.props;
+const now = new Date();
+const footerHtml = `© ${now.getFullYear()} earir · 梦想启航 · 治愈生活 · ${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日`;
 ---
 <!DOCTYPE html>
 <html lang="zh-CN">
