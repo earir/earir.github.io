@@ -84,6 +84,104 @@ if age >= 18:
 `,
     expect: "天冷加衣",
   },
+  {
+    title: "第6课：循环 for",
+    intro: `<p><b>为什么需要循环？</b>假设你要把购物清单上的东西挨个打印出来，或者把 1 到 100 挨个加起来。复制粘贴一百行 print 又笨又容易错。循环就是告诉电脑：「这件事重复做，直到做完为止」。for 循环最适合「把一排东西挨个处理一遍」：列表里每个水果、字符串里每个字、一段数字范围，都能挨个走一遍。</p><p><b>写法拆开看：</b><code>for fruit in fruits:</code> 读作「对于 fruits 里的每一个 fruit」。in 是「在……里面」的意思。冒号不能漏，下一行缩进 4 格的代码就是每轮要做的事。电脑会自动把列表里的东西一个个塞进 fruit 变量：第一轮 fruit 是「苹果」，执行缩进代码；第二轮换成「香蕉」，再执行；直到列表走完，循环结束，继续往下走。</p><p><b>range() 生成一串数字。</b><code>range(5)</code> 是 0、1、2、3、4——注意从 0 开始、到 5 之前停，和列表下标、切片一个脾气：含头不含尾。<code>range(1, 6)</code> 是 1 到 5。<code>range(0, 10, 2)</code> 第三个数是步长，隔一个取一个：0、2、4、6、8。想重复做 10 次事，就写 <code>for i in range(10):</code>。</p><p><b>循环最经典的用法：累加。</b>先准备一个变量 <code>total = 0</code> 当存钱罐，循环里每轮 <code>total = total + i</code>，把新数字加进去。循环结束，罐子里就是总和。统计总价、数个数、找最大值，全是这个套路：循环外准备、循环里更新、循环后用结果。</p><p><b>逐行看示例：</b>fruits 列表三样水果，for 循环挨个打印并在前面加「我喜欢」；空一行；total 从 0 开始，range(1, 6) 依次给 1、2、3、4、5，每轮加进 total；循环结束后打印总和 15。注意最后那个 print 没有缩进，表示它在循环外，只执行一次——缩进决定代码归谁管，这里最见功力。</p><p><b>常见错误：</b>冒号漏写或写成中文冒号；循环体忘缩进，代码只执行一次或直接报错；range 以为包含最后一个数；累加变量写在循环里面，每轮被清零。遇到结果不对，先数缩进。</p>`,
+    code: `fruits = ["苹果", "香蕉", "橙子"]
+for fruit in fruits:
+    print("我喜欢" + fruit)
+
+total = 0
+for i in range(1, 6):
+    total = total + i
+print("1加到5 =", total)`,
+    exercise: "练习：用 for 循环和 range 输出 1 到 5 每个数字的平方（提示：print(i * i)），最后一行是 25。",
+    exerciseCode: `for i in range(1, 6):
+    # 在下面写你的代码
+`,
+    expect: "25",
+  },
+  {
+    title: "第7课：while 循环与 break / continue",
+    intro: `<p><b>for 和 while 的分工。</b>for 是「把一排东西走完」，次数事先知道；while 是「只要条件成立就一直做」，次数事先不知道。比如猜数字游戏：只要没猜中就继续猜；烧水：只要没开就继续烧。while 后面跟一个条件，条件为 True 就执行缩进代码，执行完再回头检查条件，还成立就再来一轮，不成立就退出。</p><p><b>while 最怕死循环。</b>如果条件永远成立，电脑就永远转下去，网页会卡住。所以循环里必须有让条件慢慢变假的动作，最常见是计数器加一：<code>n = n + 1</code>，也可以简写 <code>n += 1</code>。写 while 先问自己一句：什么在变？什么时候停？想清楚再写。</p><p><b>break：中途刹车。</b>循环走到一半，遇到 break 立刻跳出整个循环，后面的轮次不做了。比如在列表里找东西，找到了就没必要继续找。break 只跳出它所在的那层循环。</p><p><b>continue：跳过这一轮。</b>遇到 continue，本轮剩下的代码不执行，直接进入下一轮。比如打印 1 到 10 但跳过偶数：判断是偶数就 continue，只打印奇数。记住区别：break 是「全部结束」，continue 是「这一轮算了，下一轮」。</p><p><b>逐行看示例：</b>n 从 1 开始，while 条件 n 小于等于 5 成立就打印 n 并加一，n 变 6 时条件不成立，退出，打印出 1 到 5。第二个循环遍历 1 到 10，i 等于 4 时 break，所以只打印 1、2、3。第三个循环 i 是偶数（i % 2 等于 0，% 是取余数）就 continue 跳过，只打印奇数 1、3、5、7、9。</p><p><b>常见错误：</b>忘写 n += 1 造成死循环；条件写反；把 break 和 continue 用反；冒号和缩进的老问题。页面卡住多半是死循环，刷新页面重来。</p>`,
+    code: `n = 1
+while n <= 5:
+    print(n)
+    n += 1
+
+for i in range(1, 11):
+    if i == 4:
+        break
+    print("break演示", i)
+
+for i in range(1, 11):
+    if i % 2 == 0:
+        continue
+    print("奇数", i)`,
+    exercise: "练习：用 while 循环输出 10、9、8 一直到 1（倒数），最后一行是 1。",
+    exerciseCode: `n = 10
+# 在下面写 while 循环
+`,
+    expect: "1",
+  },
+  {
+    title: "第8课：字典 dict",
+    intro: `<p><b>字典是什么？</b>列表是按编号取东西，字典是按名字取东西——就像真正的字典，查一个词（键）得到它的解释（值）。写法用大括号，键和值之间用英文冒号，键值对之间用逗号：<code>person = {"name": "mg", "age": 30, "city": "北京"}</code>。取年龄写 <code>person["age"]</code>，不用记它是第几个，比列表清楚得多。存一个人的信息、一件商品的属性、一份配置，都用字典。</p><p><b>增删改查。</b>查：<code>person["name"]</code>。改：<code>person["age"] = 31</code>，键存在就是修改。加：<code>person["job"] = "工程师"</code>，键不存在就是新增——改和加是同一句写法，电脑自动判断。删：<code>del person["city"]</code>。判断某个键在不在：<code>"age" in person</code>，返回 True 或 False。</p><p><b>get() 更安全。</b>直接用方括号查一个不存在的键会报错 KeyError。用 <code>person.get("job", "未知")</code>，有就返回它的值，没有就返回你给的默认值「未知」，不报错。处理来路不明的数据时用 get() 保平安。</p><p><b>遍历字典。</b><code>for key in person:</code> 挨个拿到键；<code>person.items()</code> 同时拿键和值：<code>for k, v in person.items():</code>，每轮 k 是键、v 是值，打印出来一目了然。还有 keys() 只拿键、values() 只拿值，用法类似。</p><p><b>逐行看示例：</b>建好 person 字典；打印姓名和年龄；把年龄改成 31 并新增 job；用 get 查一个不存在的 phone，返回「未填写」；最后用 items() 遍历打印全部。运行看看，再试着加一个你自己的字段。</p><p><b>常见错误：</b>键忘加引号；冒号写成中文冒号；查不存在的键报错；把字典的大括号写成列表的方括号。键一般用字符串，别用中文标点。</p>`,
+    code: `person = {"name": "mg", "age": 30, "city": "北京"}
+print(person["name"])
+print(person["age"])
+person["age"] = 31
+person["job"] = "工程师"
+print(person.get("phone", "未填写"))
+for k, v in person.items():
+    print(k, "=", v)`,
+    exercise: "练习：创建字典 book = {\"title\": \"Python入门\", \"price\": 59}，再新增键 \"author\"，值是「张三」，最后 print 输出整个字典。",
+    exerciseCode: `book = {"title": "Python入门", "price": 59}
+# 在下面写你的代码
+`,
+    expect: "张三",
+  },
+  {
+    title: "第9课：元组 tuple 与集合 set",
+    intro: `<p><b>元组：不能改的列表。</b>写法和列表很像，只是用小括号：<code>point = (3, 5)</code>。取东西同样用下标 <code>point[0]</code>。区别是元组一旦建好就不能增删改——想改会报错。这听起来不方便，其实是保护：坐标、日期、固定配置这些不该被改动的数据，用元组装，谁都动不了。还有个细节：只有一个元素的元组要加逗号 <code>(5,)</code>，不然电脑以为是普通括号里的 5。</p><p><b>集合：自动去重的口袋。</b>用大括号但只有值没有键：<code>tags = {"音乐", "电影", "音乐"}</code>，重复的「音乐」只留一个，打印出来只有两个。集合里的东西没有顺序，不能用下标取，但判断「在不在里面」特别快：<code>"音乐" in tags</code>。加东西用 <code>tags.add("读书")</code>，删用 <code>tags.remove("电影")</code>。</p><p><b>集合最实用的本事是去重和运算。</b>把列表变成集合就自动去重：<code>set([1, 2, 2, 3, 3])</code> 得到 {1, 2, 3}，再用 list() 变回列表。两个集合还能求交集（共同部分）用 <code>&amp;</code>，并集（全部合并去重）用 <code>|</code>，差集（我有他没有）用 <code>-</code>。比如你和朋友都喜欢的电影，就是两个集合的交集。</p><p><b>四种容器小结：</b>列表 list 有序能改，装一排东西；元组 tuple 有序不能改，装固定数据；字典 dict 按名字查，装属性；集合 set 无序去重，判断存在和去重。选容器先想清楚：要不要顺序？要不要修改？按编号还是按名字查？要不要去重？</p><p><b>逐行看示例：</b>point 元组打印两个坐标；nums 列表有重复，set() 去重后打印；a、b 两个集合求交集得到共同的 2 和 3；tags 集合判断「音乐」在不在。运行看看集合打印的顺序是不是和你写的不一样——无序就是这样，别依赖它。</p><p><b>常见错误：</b>试图修改元组报错；单元素元组忘加逗号；集合用下标取东西报错；空集合不能写 {}（那是空字典），要写 set()。</p>`,
+    code: `point = (3, 5)
+print(point[0], point[1])
+
+nums = [1, 2, 2, 3, 3, 3]
+print(set(nums))
+
+a = {1, 2, 3}
+b = {2, 3, 4}
+print("交集", a & b)
+print("并集", a | b)
+
+tags = {"音乐", "电影"}
+print("音乐" in tags)`,
+    exercise: "练习：列表 colors = [\"红\", \"绿\", \"红\", \"蓝\", \"绿\"]，用 set 去重后 print 输出去重结果的个数（用 len）。",
+    exerciseCode: `colors = ["红", "绿", "红", "蓝", "绿"]
+# 在下面写你的代码
+`,
+    expect: "3",
+  },
+  {
+    title: "第10课：函数定义与参数",
+    intro: `<p><b>函数是什么？</b>把一段要反复用的代码打包，起个名字，以后喊名字就能用——就像把常用动作录成快捷键。比如「打招呼」这个动作：每次都写 print 一大串很麻烦，定义成函数 greet()，之后写一行 greet() 就搞定。print()、len()、type() 都是别人写好的函数，这一课学自己写。</p><p><b>定义写法：</b><code>def greet():</code>，def 是 define（定义）的缩写，后面跟函数名和括号，最后冒号。缩进的代码是函数体。注意：定义只是「录好」，不会自动执行；要调用才执行，调用就是写函数名加括号 <code>greet()</code>。先定义后调用，顺序不能反。</p><p><b>参数：给函数传东西进去。</b>括号里写参数名，就像留个空位：<code>def greet(name):</code>，调用时 <code>greet("mg")</code>，name 就接到「mg」。参数可以有多个，逗号隔开：<code>def add(a, b):</code>，调用 add(3, 5) 时 a 是 3、b 是 5，按顺序对号入座。参数还能给默认值：<code>def greet(name="朋友"):</code>，不传就用「朋友」，传了就用传的。有默认值的参数要放在没默认值的后面。</p><p><b>返回值 return：把结果交回来。</b>函数里算出的结果，用 return 送出来，调用处能接到：<code>result = add(3, 5)</code>，result 就是 8。没有 return 的函数只干活不交货（比如只 print）。return 一执行，函数立刻结束，后面的代码不跑。记住区别：print 是显示给人看，return 是把值交给程序继续用。</p><p><b>逐行看示例：</b>先定义 greet(name)，里面用 f-string 打印问候；定义 add(a, b) 返回两数之和；然后调用 greet 两次传不同名字；调用 add(3, 5) 把结果存进 result 再打印；最后一行直接把 add(10, 20) 放进 print 里，函数返回值直接当 print 的参数。运行后试着改名字和数字。</p><p><b>常见错误：</b>定义时漏冒号或忘缩进；调用时忘加括号（写 greet 不写 greet() 什么都不会发生）；参数个数对不上；以为 print 就是 return，结果接不到值；函数还没定义就调用。</p>`,
+    code: `def greet(name):
+    print(f"你好，{name}！")
+
+def add(a, b):
+    return a + b
+
+greet("mg")
+greet("小明")
+result = add(3, 5)
+print("3+5 =", result)
+print("10+20 =", add(10, 20))`,
+    exercise: "练习：定义函数 square(x)，返回 x 的平方；然后 print 输出 square(6) 的结果，应该是 36。",
+    exerciseCode: `# 在下面定义函数并调用
+`,
+    expect: "36",
+  },
 ];
 ---
 <Layout title="📚 每日学习 · 交互式 Python" description="边学边练：浏览器里直接运行 Python 代码">
@@ -115,7 +213,7 @@ if age >= 18:
   try { token = localStorage.getItem("learn-token") || ""; } catch (e) {}
   var cloud = false;
   function saveProgress() {
-    saveProgress();
+    try { localStorage.setItem("learn-progress-" + user, JSON.stringify(done)); } catch (e) {}
     if (cloud && token) {
       fetch("/api/progress", { method: "POST", headers: { "content-type": "application/json", "Authorization": "Bearer " + token }, body: JSON.stringify({ progress: done }) }).catch(function(){});
     }
@@ -159,14 +257,24 @@ if age >= 18:
     return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
+  function lessonName(t) { return t.replace(/^第\d+课：/, ""); }
   function renderTabs() {
     tabsEl.innerHTML = lessons.map(function (l, i) {
-      var mark = done[i] ? " ✅" : "";
-      return '<button class="lesson-tab' + (i === current ? " on" : "") + '" data-i="' + i + '">第' + (i + 1) + "课" + mark + "</button>";
+      var state = done[i] ? "done" : (i === current ? "now" : "todo");
+      var badge = done[i] ? "✅ 已完成" : (i === current ? "▶ 当前" : "未完成");
+      return '<button class="lesson-card ' + state + '" data-i="' + i + '">' +
+        '<span class="lc-num">第' + (i + 1) + '课</span>' +
+        '<span class="lc-title">' + esc(lessonName(l.title)) + '</span>' +
+        '<span class="lc-badge">' + badge + '</span></button>';
     }).join("");
-    tabsEl.querySelectorAll(".lesson-tab").forEach(function (b) {
-      b.addEventListener("click", function () { current = Number(b.dataset.i); renderTabs(); renderLesson(); });
+    tabsEl.querySelectorAll(".lesson-card").forEach(function (b) {
+      b.addEventListener("click", function () { goLesson(Number(b.dataset.i)); });
     });
+  }
+  function goLesson(i) {
+    current = i; renderTabs(); renderLesson();
+    var h = document.querySelector(".lesson-h");
+    if (h) h.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function renderLesson() {
@@ -203,10 +311,16 @@ if age >= 18:
       var text = buf.join("\n");
       if (expect) {
         if (text.indexOf(expect) !== -1) {
+          var wasCurrent = current;
           done[current] = true;
-          try { localStorage.setItem("learn-progress-" + user, JSON.stringify(done)); } catch (e) {}
+          saveProgress();
           renderTabs();
-          outEl.textContent = text + "\n\n✅ 答对了！这一课完成。";
+          if (wasCurrent < lessons.length - 1) {
+            outEl.textContent = text + "\n\n✅ 答对了！这一课完成，2 秒后自动进入下一课…";
+            setTimeout(function () { if (current === wasCurrent) goLesson(wasCurrent + 1); }, 2000);
+          } else {
+            outEl.textContent = text + "\n\n✅ 答对了！🎉 全部 " + lessons.length + " 课都完成了，太棒了！";
+          }
         } else {
           outEl.textContent = (text || "（没有输出）") + "\n\n❌ 还差一点：期望输出里包含「" + expect + "」，检查一下再试。";
         }
@@ -317,9 +431,18 @@ if age >= 18:
   .user-hello{font-size:16px;font-weight:700;margin-right:12px}
   .user-note{color:var(--muted);font-size:13.5px;margin-top:8px}
   .py-status{background:#ecfeff;border:1px solid #a5f3fc;border-radius:12px;padding:10px 14px;font-size:14.5px}
-  .lesson-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
-  .lesson-tab{padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:15px;cursor:pointer}
-  .lesson-tab.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+  .lesson-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0}
+  @media(min-width:640px){.lesson-tabs{grid-template-columns:repeat(3,1fr)}}
+  @media(min-width:960px){.lesson-tabs{grid-template-columns:repeat(5,1fr)}}
+  .lesson-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px 16px;border-radius:16px;border:2px solid var(--line);background:rgba(255,255,255,.85);cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.05);transition:transform .15s,box-shadow .15s}
+  .lesson-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.09)}
+  .lesson-card.now{border-color:var(--accent);background:#ecfeff}
+  .lesson-card.done{border-color:#a7f3d0;background:#ecfdf5}
+  .lc-num{font-size:12.5px;color:var(--muted);font-weight:700;letter-spacing:.05em}
+  .lc-title{font-size:15.5px;font-weight:700;line-height:1.4}
+  .lc-badge{font-size:12.5px;color:var(--muted)}
+  .lesson-card.done .lc-badge{color:#059669;font-weight:700}
+  .lesson-card.now .lc-badge{color:var(--accent);font-weight:700}
   .lesson-h{font-size:22px;margin:8px 0 12px}
   .lesson-intro p{font-size:16px;line-height:1.9;margin-bottom:12px}
   .lesson-intro code{background:#f3f4f6;border-radius:6px;padding:1px 6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14.5px}
