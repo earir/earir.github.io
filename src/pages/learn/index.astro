@@ -93,6 +93,7 @@ if age >= 18:
 <div class="pagecard">
   <h1>📚 每日学习</h1>
   <p>每日一课</p>
+  <div class="user-bar" id="user-bar"></div>
   <p class="py-status" id="py-status">正在加载 Python 环境…（首次约需十几秒，请稍等）</p>
   <div class="lesson-tabs" id="lesson-tabs"></div>
   <div id="lesson-box"></div>
@@ -111,8 +112,15 @@ if age >= 18:
 <script define:vars={{ lessons }} is:inline>
   var pyodide = null;
   var current = 0;
+  var user = "";
+  try { user = localStorage.getItem("learn-current-user") || ""; } catch (e) {}
   var done = {};
-  try { done = JSON.parse(localStorage.getItem("py-learn-done") || "{}"); } catch (e) { done = {}; }
+  function loadProgress() {
+    done = {};
+    if (!user) return;
+    try { done = JSON.parse(localStorage.getItem("learn-progress-" + user) || "{}"); } catch (e) { done = {}; }
+  }
+  loadProgress();
 
   var statusEl = document.getElementById("py-status");
   var tabsEl = document.getElementById("lesson-tabs");
@@ -183,7 +191,7 @@ if age >= 18:
       if (expect) {
         if (text.indexOf(expect) !== -1) {
           done[current] = true;
-          try { localStorage.setItem("py-learn-done", JSON.stringify(done)); } catch (e) {}
+          try { localStorage.setItem("learn-progress-" + user, JSON.stringify(done)); } catch (e) {}
           renderTabs();
           outEl.textContent = text + "\n\n✅ 答对了！这一课完成。";
         } else {
@@ -199,11 +207,53 @@ if age >= 18:
     }
   }
 
+  var userBar = document.getElementById("user-bar");
+  function renderUser() {
+    if (user) {
+      var count = Object.keys(done).length;
+      userBar.innerHTML = "<span class='user-hello'>👋 你好，" + esc(user) + "（已完成 " + count + " / " + lessons.length + " 课）</span>" +
+        "<button class='user-btn' id='switch-user'>切换用户</button>" +
+        "<p class='user-note'>进度保存在本机浏览器，换设备不会同步；不用密码，输入相同用户名即可继续。</p>";
+      document.getElementById("switch-user").addEventListener("click", function () {
+        user = ""; done = {};
+        try { localStorage.removeItem("learn-current-user"); } catch (e) {}
+        renderUser(); renderTabs(); renderLesson();
+      });
+      tabsEl.style.display = ""; boxEl.style.display = "";
+    } else {
+      userBar.innerHTML = "<p class='code-label'>先输入用户名进入学习：</p>" +
+        "<div class='user-form'><input class='user-input' id='user-input' placeholder='比如 mg' maxlength='20'>" +
+        "<button class='user-btn enter' id='enter-user'>进入</button></div>" +
+        "<p class='user-note'>不用注册不用密码，每个用户名单独保存学习进度（保存在本机浏览器）。</p>";
+      tabsEl.style.display = "none"; boxEl.style.display = "none";
+      function enter() {
+        var v = document.getElementById("user-input").value.trim();
+        if (!v) { alert("先输入用户名"); return; }
+        user = v;
+        try { localStorage.setItem("learn-current-user", user); } catch (e) {}
+        loadProgress(); renderUser(); renderTabs(); renderLesson();
+      }
+      document.getElementById("enter-user").addEventListener("click", enter);
+      document.getElementById("user-input").addEventListener("keydown", function (e) { if (e.key === "Enter") enter(); });
+    }
+  }
+  // refresh user bar count after completing a lesson
+  var _renderTabs = renderTabs;
+  renderTabs = function () { _renderTabs(); if (user) renderUser(); };
+
+  renderUser();
   renderTabs();
   renderLesson();
 </script>
 
 <style>
+  .user-bar{margin:14px 0}
+  .user-form{display:flex;gap:10px}
+  .user-input{flex:1;padding:14px;font-size:16px;border:1px solid var(--line);border-radius:12px;box-sizing:border-box}
+  .user-btn{padding:12px 22px;font-size:16px;font-weight:700;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
+  .user-btn.enter{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .user-hello{font-size:16px;font-weight:700;margin-right:12px}
+  .user-note{color:var(--muted);font-size:13.5px;margin-top:8px}
   .py-status{background:#ecfeff;border:1px solid #a5f3fc;border-radius:12px;padding:10px 14px;font-size:14.5px}
   .lesson-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
   .lesson-tab{padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:15px;cursor:pointer}
