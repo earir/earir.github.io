@@ -1,0 +1,25 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import data from "../../data/learn.json";
+const lessons = [...data.lessons].reverse();
+---
+<Layout title="📚 每日学习 · Python 维护 NAS" description="每天一课 Python，学写脚本维护 NAS">
+<a class="back" href="/">← 返回首页</a>
+<div class="pagecard">
+  <h1>📚 每日学习</h1>
+  <p>每天一课 Python，只学维护 NAS 用得上的：写简单脚本、远程管理。参考廖雪峰 Python 教程。</p>
+  {lessons.map((l) => (
+    <article class="lesson">
+      <h2>{l.title}</h2>
+      <p class="lesson-date">{l.date}</p>
+      <p class="lesson-body">{l.body}</p>
+    </article>
+  ))}
+</div>
+<style>
+  .lesson{margin:24px 0;padding:18px 20px;background:#fff;border:1px solid var(--line);border-radius:16px}
+  .lesson h2{font-size:19px;margin-bottom:4px}
+  .lesson-date{color:var(--muted);font-size:13px;margin-bottom:12px}
+  .lesson-body{white-space:pre-wrap;word-break:break-word;line-height:1.9;font-size:15px}
+</style>
+</Layout>
