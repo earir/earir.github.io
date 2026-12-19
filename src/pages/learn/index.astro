@@ -1,24 +1,225 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import data from "../../data/learn.json";
-const lessons = [...data.lessons].reverse();
+const daily = [...data.lessons].reverse();
+
+const lessons = [
+  {
+    title: "第1课：Python 简介与第一行代码",
+    intro: `<p>Python 是全世界最受欢迎的编程语言之一，语法接近英语，读起来像说话。它能做网站、数据分析、自动化脚本、人工智能，学一门用很多年。这一课只学一个本事：让电脑把话「说」出来。</p><p><code>print()</code> 是最常用的命令，意思是「显示出来」。括号里放文字，文字要用引号包住，比如 <code>print("你好")</code>。括号里也可以放算式，电脑会先算出结果再显示，比如 <code>print(3 + 5)</code> 显示 8。加减乘除符号是 <code>+ - * /</code>，注意乘法是星号不是 ×。</p><p>一行写一条命令，电脑从上往下依次执行。下面代码框里已经写好了示例，点「▶ 运行」看看结果，然后把里面的文字改成你自己的名字再运行一次。改代码、运行、看结果——这就是学编程的全部循环。</p>`,
+    code: `print("你好，Python！")
+print("我开始学编程了")
+print(3 + 5)
+print(100 * 24)`,
+    exercise: "练习：用 print 输出一行「我叫 mg」，再输出 2026 减 2000 的结果。",
+    exerciseCode: `# 在下面写你的代码
+`,
+    expect: "我叫 mg",
+  },
+  {
+    title: "第2课：变量与数据类型",
+    intro: `<p>变量就像一个贴了标签的盒子：把东西放进去，之后喊标签名字就能拿出来。写法是 <code>名字 = 值</code>，比如 <code>age = 30</code>，之后 <code>print(age)</code> 就显示 30。这里的等号不是「等于」，是「放进去」的意思，盒子里的东西随时可以换。</p><p>盒子里能装四种常见东西：整数（<code>30</code>）、小数叫浮点数（<code>3.14</code>）、文字叫字符串（<code>"小明"</code>，必须加引号）、对错叫布尔值（只有 <code>True</code> 和 <code>False</code> 两个，首字母大写）。用 <code>type()</code> 可以查一个东西是什么类型。</p><p>变量名只能用字母、数字和下划线，不能以数字开头，也不要用中文。起名字尽量见名知意，比如 <code>price</code>、<code>user_name</code>。</p>`,
+    code: `name = "mg"
+age = 30
+height = 1.75
+is_student = False
+
+print(name)
+print(age + 1)
+print(type(age))
+print(type(name))`,
+    exercise: "练习：创建一个变量 city，值是「北京」，再 print 输出它；然后创建一个变量 year = 2026，输出 year + 1。",
+    exerciseCode: `# 在下面写你的代码
+`,
+    expect: "北京",
+  },
+  {
+    title: "第3课：字符串操作",
+    intro: `<p>字符串就是一段文字。最常用的三个操作：拼接、格式化、数长度。</p><p>拼接用加号：<code>"你好" + "世界"</code> 得到「你好世界」。但数字不能直接和文字相加，要先用 <code>str()</code> 把数字变成文字。更方便的是 f-string：在引号前加字母 f，花括号里直接放变量，比如 <code>f"我今年{age}岁"</code>，电脑会自动把 age 的值填进去，这是现在最推荐的写法。</p><p><code>len()</code> 数一数文字有几个字符：<code>len("hello")</code> 是 5，中文一个字算一个。字符串还能重复：<code>"哈" * 3</code> 得到「哈哈哈」，做分隔线很方便。</p>`,
+    code: `name = "mg"
+age = 30
+print("你好，" + name)
+print(f"我叫{name}，今年{age}岁")
+print(len("hello"))
+print(len("你好世界"))
+print("-" * 20)`,
+    exercise: "练习：用 f-string 输出「我住在北京，今年30岁」这一整句（把城市和年龄先存进变量）。",
+    exerciseCode: `city = "北京"
+age = 30
+# 在下面用 f-string 输出
+`,
+    expect: "我住在北京，今年30岁",
+  },
+  {
+    title: "第4课：列表 list",
+    intro: `<p>列表是一个能装很多东西的盒子，用方括号写：<code>fruits = ["苹果", "香蕉", "橙子"]</code>。里面可以装文字、数字，甚至混着装。每个东西都有编号，叫下标，从 0 开始数：<code>fruits[0]</code> 是「苹果」，<code>fruits[1]</code> 是「香蕉」。最后一个也可以用 <code>fruits[-1]</code> 拿。</p><p>增删改查四招：查用下标；改直接赋值 <code>fruits[0] = "西瓜"</code>；加用 <code>fruits.append("葡萄")</code> 加到末尾；删用 <code>fruits.remove("香蕉")</code>。<code>len(fruits)</code> 数一共有几个。</p><p>切片是取一段：<code>fruits[0:2]</code> 取编号 0 和 1 两个（不含 2）。记住口诀：含头不含尾。</p>`,
+    code: `fruits = ["苹果", "香蕉", "橙子"]
+print(fruits[0])
+print(fruits[-1])
+fruits.append("葡萄")
+print(fruits)
+print(len(fruits))
+print(fruits[0:2])`,
+    exercise: "练习：创建一个列表 nums = [10, 20, 30]，用 append 加入 40，然后 print 输出整个列表。",
+    exerciseCode: `nums = [10, 20, 30]
+# 在下面写你的代码
+`,
+    expect: "[10, 20, 30, 40]",
+  },
+  {
+    title: "第5课：条件判断 if / elif / else",
+    intro: `<p>程序要会「看情况办事」，靠的就是 if 判断。写法：<code>if 条件:</code> 下面缩进的代码，条件成立才执行。注意两件事：条件后面有冒号；下面的代码要空 4 格（缩进），这是 Python 划定「哪些代码归 if 管」的方式，缩进错了就报错。</p><p>比较大小用 <code>&gt;</code>、<code>&lt;</code>、<code>&gt;=</code>、<code>&lt;=</code>；判断相等用两个等号 <code>==</code>（一个等号是赋值，别混）；不相等是 <code>!=</code>。</p><p>情况多于两种时用 <code>elif</code>（否则如果）一层层往下判断，最后 <code>else</code> 兜底。电脑从上往下找，第一个成立的执行完就跳出，后面的不再看。</p>`,
+    code: `score = 85
+if score >= 90:
+    print("优秀")
+elif score >= 60:
+    print("及格")
+else:
+    print("不及格")
+
+age = 20
+if age >= 18:
+    print("成年了")`,
+    exercise: "练习：变量 temperature = 5，如果小于 10 输出「天冷加衣」，否则输出「天气不错」。",
+    exerciseCode: `temperature = 5
+# 在下面写你的判断
+`,
+    expect: "天冷加衣",
+  },
+];
 ---
-<Layout title="📚 每日学习 · Python 维护 NAS" description="每天一课 Python，学写脚本维护 NAS">
+<Layout title="📚 每日学习 · 交互式 Python" description="边学边练：浏览器里直接运行 Python 代码">
 <a class="back" href="/">← 返回首页</a>
 <div class="pagecard">
   <h1>📚 每日学习</h1>
   <p>每日一课</p>
-  {lessons.map((l) => (
+  <p class="py-status" id="py-status">正在加载 Python 环境…（首次约需十几秒，请稍等）</p>
+  <div class="lesson-tabs" id="lesson-tabs"></div>
+  <div id="lesson-box"></div>
+
+  <h2 class="daily-title">🗓 每日课程记录</h2>
+  {daily.map((l) => (
     <article class="lesson">
-      <h2>{l.title}</h2>
+      <h3>{l.title}</h3>
       <p class="lesson-date">{l.date}</p>
       <p class="lesson-body">{l.body}</p>
     </article>
   ))}
 </div>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js" is:inline></script>
+<script define:vars={{ lessons }} is:inline>
+  var pyodide = null;
+  var current = 0;
+  var done = {};
+  try { done = JSON.parse(localStorage.getItem("py-learn-done") || "{}"); } catch (e) { done = {}; }
+
+  var statusEl = document.getElementById("py-status");
+  var tabsEl = document.getElementById("lesson-tabs");
+  var boxEl = document.getElementById("lesson-box");
+
+  var slowTimer = setTimeout(function () {
+    if (!pyodide) statusEl.textContent = "Python 环境加载较慢（网络原因），请耐心等一会儿；若超过 1 分钟没好，刷新页面重试。";
+  }, 20000);
+
+  async function initPyodide() {
+    try {
+      pyodide = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" });
+      clearTimeout(slowTimer);
+      statusEl.textContent = "✅ Python 环境已就绪，点「运行」试试吧";
+    } catch (e) {
+      clearTimeout(slowTimer);
+      statusEl.textContent = "❌ Python 环境加载失败，可能是网络问题，请刷新页面重试。";
+    }
+  }
+  initPyodide();
+
+  function esc(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function renderTabs() {
+    tabsEl.innerHTML = lessons.map(function (l, i) {
+      var mark = done[i] ? " ✅" : "";
+      return '<button class="lesson-tab' + (i === current ? " on" : "") + '" data-i="' + i + '">第' + (i + 1) + "课" + mark + "</button>";
+    }).join("");
+    tabsEl.querySelectorAll(".lesson-tab").forEach(function (b) {
+      b.addEventListener("click", function () { current = Number(b.dataset.i); renderTabs(); renderLesson(); });
+    });
+  }
+
+  function renderLesson() {
+    var l = lessons[current];
+    boxEl.innerHTML =
+      "<h2 class='lesson-h'>" + esc(l.title) + "</h2>" +
+      "<div class='lesson-intro'>" + l.intro + "</div>" +
+      "<p class='code-label'>示例代码（可以改）：</p>" +
+      "<textarea class='code-box' id='code' rows='8' spellcheck='false'>" + esc(l.code) + "</textarea>" +
+      "<button class='run-btn' id='run'>▶ 运行</button>" +
+      "<pre class='output' id='output'>输出会显示在这里</pre>" +
+      "<div class='exercise'>" +
+        "<p class='code-label'>✏️ " + esc(l.exercise) + "</p>" +
+        "<textarea class='code-box' id='ex-code' rows='6' spellcheck='false'>" + esc(l.exerciseCode) + "</textarea>" +
+        "<button class='run-btn check-btn' id='check'>检查答案</button>" +
+        "<pre class='output' id='ex-output'>写好后点「检查答案」</pre>" +
+      "</div>";
+    document.getElementById("run").addEventListener("click", function () {
+      runCode(document.getElementById("code").value, document.getElementById("output"), null);
+    });
+    document.getElementById("check").addEventListener("click", function () {
+      runCode(document.getElementById("ex-code").value, document.getElementById("ex-output"), l.expect);
+    });
+  }
+
+  async function runCode(code, outEl, expect) {
+    if (!pyodide) { outEl.textContent = "Python 环境还没加载好，请稍等几秒再点。"; return; }
+    outEl.textContent = "运行中…";
+    var buf = [];
+    pyodide.setStdout({ batched: function (s) { buf.push(s); } });
+    pyodide.setStderr({ batched: function (s) { buf.push(s); } });
+    try {
+      await pyodide.runPythonAsync(code);
+      var text = buf.join("\n");
+      if (expect) {
+        if (text.indexOf(expect) !== -1) {
+          done[current] = true;
+          try { localStorage.setItem("py-learn-done", JSON.stringify(done)); } catch (e) {}
+          renderTabs();
+          outEl.textContent = text + "\n\n✅ 答对了！这一课完成。";
+        } else {
+          outEl.textContent = (text || "（没有输出）") + "\n\n❌ 还差一点：期望输出里包含「" + expect + "」，检查一下再试。";
+        }
+      } else {
+        outEl.textContent = text || "（运行完成，没有输出。试试 print 一下）";
+      }
+    } catch (e) {
+      var msg = String(e.message || e);
+      var lines = msg.split("\n").filter(function (x) { return x.trim(); });
+      outEl.textContent = "❌ 出错了：\n" + lines.slice(-3).join("\n") + "\n\n常见原因：引号没配对、冒号漏了、缩进不对。";
+    }
+  }
+
+  renderTabs();
+  renderLesson();
+</script>
+
 <style>
+  .py-status{background:#ecfeff;border:1px solid #a5f3fc;border-radius:12px;padding:10px 14px;font-size:14.5px}
+  .lesson-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+  .lesson-tab{padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:15px;cursor:pointer}
+  .lesson-tab.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+  .lesson-h{font-size:22px;margin:8px 0 12px}
+  .lesson-intro p{font-size:16px;line-height:1.9;margin-bottom:12px}
+  .lesson-intro code{background:#f3f4f6;border-radius:6px;padding:1px 6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14.5px}
+  .code-label{font-weight:700;margin:18px 0 8px;font-size:15.5px}
+  .code-box{width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;line-height:1.6;padding:14px;border:1px solid var(--line);border-radius:12px;background:#111827;color:#e5e7eb;resize:vertical}
+  .run-btn{display:block;width:100%;margin:12px 0;padding:14px;font-size:17px;font-weight:700;border:none;border-radius:12px;background:var(--accent);color:#fff;cursor:pointer}
+  .check-btn{background:#059669}
+  .output{background:#f9fafb;border:1px solid var(--line);border-radius:12px;padding:14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word;min-height:52px}
+  .exercise{margin-top:26px;padding:18px;background:rgba(255,255,255,.75);border:1px dashed var(--accent);border-radius:16px}
+  .daily-title{margin-top:40px}
   .lesson{margin:24px 0;padding:18px 20px;background:#fff;border:1px solid var(--line);border-radius:16px}
-  .lesson h2{font-size:19px;margin-bottom:4px}
+  .lesson h3{font-size:18px;margin-bottom:4px}
   .lesson-date{color:var(--muted);font-size:13px;margin-bottom:12px}
   .lesson-body{white-space:pre-wrap;word-break:break-word;line-height:1.9;font-size:15px}
 </style>
