@@ -1,12 +1,10 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import data from "../../data/learn.json";
-const daily = [...data.lessons].reverse();
 
 const lessons = [
   {
     title: "第1课：Python 简介与第一行代码",
-    intro: `<p>Python 是全世界最受欢迎的编程语言之一，语法接近英语，读起来像说话。它能做网站、数据分析、自动化脚本、人工智能，学一门用很多年。这一课只学一个本事：让电脑把话「说」出来。</p><p><code>print()</code> 是最常用的命令，意思是「显示出来」。括号里放文字，文字要用引号包住，比如 <code>print("你好")</code>。括号里也可以放算式，电脑会先算出结果再显示，比如 <code>print(3 + 5)</code> 显示 8。加减乘除符号是 <code>+ - * /</code>，注意乘法是星号不是 ×。</p><p>一行写一条命令，电脑从上往下依次执行。下面代码框里已经写好了示例，点「▶ 运行」看看结果，然后把里面的文字改成你自己的名字再运行一次。改代码、运行、看结果——这就是学编程的全部循环。</p>`,
+    intro: `<p><b>先说 Python 是什么。</b>电脑本身不会思考，你要让它干活，得用它听得懂的语言下命令，这就是编程语言。Python 是现在全世界最受欢迎的编程语言之一，语法接近英语，读起来像说话。它能做网站、整理文件、批量改照片名字、分析股票数据、写人工智能，学一门能用很多年。咱们这个课程就是一课一课把 Python 系统学完，每课都能在网页里直接动手练。</p><p><b>这一课只学一个本事：让电脑把话「说」出来。</b>命令叫 <code>print()</code>，英文就是「打印、显示」的意思。用法像给电脑递一张纸条：<code>print("你好")</code>，电脑就在屏幕上显示「你好」。注意三件事：第一，print 是小写字母；第二，括号必须是英文括号 <code>()</code>，中文括号「（）」电脑不认识，这是新手最常见的错误；第三，文字要用英文引号包住，单引号双引号都行，但必须成对。</p><p><b>print 还能算数。</b>括号里放算式，电脑先算出结果再显示：<code>print(3 + 5)</code> 显示 8。加减乘除符号是 <code>+ - * /</code>，注意乘法是星号 <code>*</code> 不是 ×，除法是斜杠 <code>/</code> 不是 ÷。算式里的数字不用加引号，加了引号就变成文字，电脑会原样显示不计算——比如 <code>print("3+5")</code> 显示的就是「3+5」这三个字符。</p><p><b>逐行看示例代码：</b>第1行显示一句话；第2行再显示一句；第3行 <code>print(3 + 5)</code> 显示 8；第4行 <code>print(100 * 24)</code> 显示 2400。一行写一条命令，电脑从上往下依次执行，一行都不会跳。行与行之间空不空行都行，空行只是好看。</p><p><b>怎么练：</b>点下面「▶ 运行」先看结果，然后把文字改成你自己的话、把数字换一换，再运行。改代码、运行、看结果——这就是学编程的全部循环，之后每一课都是这个节奏。报错了别慌，页面会告诉你第几行错了、怎么改。</p>`,
     code: `print("你好，Python！")
 print("我开始学编程了")
 print(3 + 5)
@@ -18,7 +16,7 @@ print(100 * 24)`,
   },
   {
     title: "第2课：变量与数据类型",
-    intro: `<p>变量就像一个贴了标签的盒子：把东西放进去，之后喊标签名字就能拿出来。写法是 <code>名字 = 值</code>，比如 <code>age = 30</code>，之后 <code>print(age)</code> 就显示 30。这里的等号不是「等于」，是「放进去」的意思，盒子里的东西随时可以换。</p><p>盒子里能装四种常见东西：整数（<code>30</code>）、小数叫浮点数（<code>3.14</code>）、文字叫字符串（<code>"小明"</code>，必须加引号）、对错叫布尔值（只有 <code>True</code> 和 <code>False</code> 两个，首字母大写）。用 <code>type()</code> 可以查一个东西是什么类型。</p><p>变量名只能用字母、数字和下划线，不能以数字开头，也不要用中文。起名字尽量见名知意，比如 <code>price</code>、<code>user_name</code>。</p>`,
+    intro: `<p><b>变量是什么？</b>想象你有一排贴了标签的盒子：把东西放进盒子，之后喊标签名字就能把东西拿出来。变量就是这个盒子，标签就是变量名。写法是 <code>名字 = 值</code>，比如 <code>age = 30</code>，意思是把 30 放进叫 age 的盒子。之后写 <code>print(age)</code>，屏幕显示 30。注意：这里的等号不是数学的「等于」，是「放进去」的意思；盒子里的东西随时可以换，再写 <code>age = 31</code>，旧的就被新的盖掉了。</p><p><b>盒子里能装什么？四种常见类型。</b>一是整数，如 <code>30</code>、<code>2026</code>；二是小数，叫浮点数，如 <code>3.14</code>、<code>1.75</code>；三是文字，叫字符串，如 <code>"小明"</code>，必须加引号，不加引号电脑会以为是变量名，找不到就报错；四是对错，叫布尔值，只有 <code>True</code>（对）和 <code>False</code>（错）两个，首字母必须大写，后面学条件判断时天天用。</p><p><b>逐行看示例：</b><code>name = "mg"</code> 把文字放进 name；<code>age = 30</code> 把整数放进 age；<code>height = 1.75</code> 是小数；<code>is_student = False</code> 是布尔值。空一行后，<code>print(name)</code> 显示 mg；<code>print(age + 1)</code> 先把 age 拿出来加 1，显示 31，但 age 盒子里的值没变，还是 30；<code>print(type(age))</code> 中 type() 是查类型的工具，显示 int（整数英文缩写）；<code>print(type(name))</code> 显示 str（字符串缩写）。</p><p><b>起名字规矩：</b>只能用英文字母、数字和下划线 <code>_</code>，不能以数字开头，不要用中文，不要用空格。名字尽量见名知意：<code>price</code> 是价格，<code>user_name</code> 是用户名，两个词用下划线连。还有大小写敏感：<code>Age</code> 和 <code>age</code> 是两个不同的盒子，别写混。</p><p><b>常见错误：</b>用没定义过的变量会报 NameError，多半是拼写错了或大小写不一致；文字忘加引号也会报这个错。看到报错先检查名字对不对。</p>`,
     code: `name = "mg"
 age = 30
 height = 1.75
@@ -35,7 +33,7 @@ print(type(name))`,
   },
   {
     title: "第3课：字符串操作",
-    intro: `<p>字符串就是一段文字。最常用的三个操作：拼接、格式化、数长度。</p><p>拼接用加号：<code>"你好" + "世界"</code> 得到「你好世界」。但数字不能直接和文字相加，要先用 <code>str()</code> 把数字变成文字。更方便的是 f-string：在引号前加字母 f，花括号里直接放变量，比如 <code>f"我今年{age}岁"</code>，电脑会自动把 age 的值填进去，这是现在最推荐的写法。</p><p><code>len()</code> 数一数文字有几个字符：<code>len("hello")</code> 是 5，中文一个字算一个。字符串还能重复：<code>"哈" * 3</code> 得到「哈哈哈」，做分隔线很方便。</p>`,
+    intro: `<p><b>字符串就是一段文字</b>，用引号包住。这一课学最常用的三个操作：拼接、格式化、数长度。以后你写脚本输出报告、拼文件名，天天用这三招。</p><p><b>一、拼接：用加号把文字连起来。</b><code>"你好" + "世界"</code> 得到「你好世界」，就像把两段绳子接上。注意数字不能直接和文字相加：<code>"今年" + 30</code> 会报错，因为一个是文字一个是数字，电脑不知道怎么加。要先用 <code>str()</code> 把数字变成文字：<code>"今年" + str(30)</code> 才行。str 就是「转成字符串」的意思。</p><p><b>二、格式化：f-string，最推荐的写法。</b>在引号前加一个字母 f，文字里用花括号 <code>{}</code> 留个空，空里放变量名，电脑自动把值填进去。比如 age 是 30，<code>f"我今年{age}岁"</code> 就变成「我今年30岁」。这就像填表格：模板写好，空处自动填数。花括号里还能放算式，如 <code>f"明年{age + 1}岁"</code>。记住 f 要紧贴引号，中间不能有空格。</p><p><b>三、数长度和重复。</b><code>len()</code> 数一数有几个字符：<code>len("hello")</code> 是 5，中文一个字算一个，<code>len("你好世界")</code> 是 4。字符串还能乘数字重复：<code>"哈" * 3</code> 得到「哈哈哈」，<code>"-" * 20</code> 就是一排分隔线，写报告时很方便。</p><p><b>逐行看示例：</b>先把 name、age 存进变量；拼接那行显示「你好，mg」；f-string 那行一次填两个空；接着两个 len() 分别数英文和中文长度；最后一行打印分隔线。运行看看，再把 name 改成你的名字试试。</p><p><b>常见错误：</b>f-string 忘写 f，花括号会原样显示；花括号用了中文大括号会报错；拼接时数字忘转 str()。这三个占了字符串错误的大头。</p>`,
     code: `name = "mg"
 age = 30
 print("你好，" + name)
@@ -52,7 +50,7 @@ age = 30
   },
   {
     title: "第4课：列表 list",
-    intro: `<p>列表是一个能装很多东西的盒子，用方括号写：<code>fruits = ["苹果", "香蕉", "橙子"]</code>。里面可以装文字、数字，甚至混着装。每个东西都有编号，叫下标，从 0 开始数：<code>fruits[0]</code> 是「苹果」，<code>fruits[1]</code> 是「香蕉」。最后一个也可以用 <code>fruits[-1]</code> 拿。</p><p>增删改查四招：查用下标；改直接赋值 <code>fruits[0] = "西瓜"</code>；加用 <code>fruits.append("葡萄")</code> 加到末尾；删用 <code>fruits.remove("香蕉")</code>。<code>len(fruits)</code> 数一共有几个。</p><p>切片是取一段：<code>fruits[0:2]</code> 取编号 0 和 1 两个（不含 2）。记住口诀：含头不含尾。</p>`,
+    intro: `<p><b>列表是什么？</b>上一课的变量是一个盒子装一样东西。列表是一个大盒子，里面分了很多小格，能装一排东西：购物清单、文件名列表、股票代码，都是列表。写法用方括号，东西之间用英文逗号隔开：<code>fruits = ["苹果", "香蕉", "橙子"]</code>。里面可以装文字、数字，甚至混着装，但一般装同一种。</p><p><b>每个东西都有编号，叫下标，从 0 开始数。</b>这是新手最容易绕晕的地方：第一个是 0 号，不是 1 号。所以 <code>fruits[0]</code> 是「苹果」，<code>fruits[1]</code> 是「香蕉」，<code>fruits[2]</code> 是「橙子」。想拿最后一个不用数总数，用 <code>fruits[-1]</code>，负数从末尾往前数，-2 是倒数第二个。</p><p><b>增删改查四招。</b>查：用下标 <code>fruits[0]</code>。改：直接赋值 <code>fruits[0] = "西瓜"</code>，0 号格换成西瓜。加：<code>fruits.append("葡萄")</code>，append 是「追加」的意思，新东西加到末尾。删：<code>fruits.remove("香蕉")</code> 按内容删；或者 <code>fruits.pop()</code> 删掉最后一个。数一共有几个用 <code>len(fruits)</code>，和数字符串长度是同一个工具。</p><p><b>切片：一次取一段。</b><code>fruits[0:2]</code> 取 0 号和 1 号两个，记住口诀「含头不含尾」——冒号后面的数字不包含在内。<code>fruits[1:]</code> 是从 1 号取到最后，<code>fruits[:2]</code> 是从头取到 1 号。</p><p><b>逐行看示例：</b>建好水果列表；打印 0 号「苹果」；打印 -1 号「橙子」；append 加入「葡萄」，列表变 4 个；打印整个列表看样子；len 数出 4；最后切片取前两个。运行后自己试试改、删。</p><p><b>常见错误：</b>下标超出范围，比如列表只有 3 个却取 <code>fruits[5]</code>，会报 IndexError；逗号写成中文逗号会报错；方括号写成中文括号也不行。</p>`,
     code: `fruits = ["苹果", "香蕉", "橙子"]
 print(fruits[0])
 print(fruits[-1])
@@ -68,7 +66,7 @@ print(fruits[0:2])`,
   },
   {
     title: "第5课：条件判断 if / elif / else",
-    intro: `<p>程序要会「看情况办事」，靠的就是 if 判断。写法：<code>if 条件:</code> 下面缩进的代码，条件成立才执行。注意两件事：条件后面有冒号；下面的代码要空 4 格（缩进），这是 Python 划定「哪些代码归 if 管」的方式，缩进错了就报错。</p><p>比较大小用 <code>&gt;</code>、<code>&lt;</code>、<code>&gt;=</code>、<code>&lt;=</code>；判断相等用两个等号 <code>==</code>（一个等号是赋值，别混）；不相等是 <code>!=</code>。</p><p>情况多于两种时用 <code>elif</code>（否则如果）一层层往下判断，最后 <code>else</code> 兜底。电脑从上往下找，第一个成立的执行完就跳出，后面的不再看。</p>`,
+    intro: `<p><b>程序要会「看情况办事」</b>，靠的就是 if 判断。就像你出门前看天气：下雨带伞，不下雨不带。代码写法：<code>if 条件:</code>，下一行缩进的代码，条件成立才执行，不成立就跳过。例子：age 大于等于 18 时显示「成年了」。</p><p><b>两个硬规矩。</b>第一，条件后面必须有英文冒号 <code>:</code>，中文冒号不行，漏了也报错。第二，归 if 管的代码要缩进 4 个空格——Python 靠缩进来划定「哪些代码属于 if」，这是它和别的语言最不一样的地方。缩进不对齐，轻则逻辑错，重则直接报错。同一层的代码缩进要一样多。</p><p><b>比较符号：</b>大于 <code>&gt;</code>、小于 <code>&lt;</code>、大于等于 <code>&gt;=</code>、小于等于 <code>&lt;=</code>；判断相等用两个等号 <code>==</code>，千万别和赋值的一个等号混——<code>age = 18</code> 是把 18 放进盒子，<code>age == 18</code> 是问「age 是不是 18」；不相等是 <code>!=</code>。判断的结果就是第2课的布尔值 True 或 False。</p><p><b>情况多于两种：elif 和 else。</b><code>elif</code> 是「否则如果」，一层层往下判断；最后 <code>else</code> 是兜底，前面都不成立才执行它。电脑从上往下找，第一个成立的执行完就跳出整组，后面的不再看。所以顺序很重要：示例先判断大于等于 90 再判断大于等于 60，如果反过来，95 分会先撞上大于等于 60 显示「及格」，到不了「优秀」那层——写判断时把条件严的放前面。</p><p><b>逐行看示例：</b>score 存 85；第一个 if 问大于等于 90 吗？不是；elif 问大于等于 60 吗？是，显示「及格」，跳出；else 不执行。下面 age 是 20，大于等于 18 成立，显示「成年了」。把 score 改成 95、40 分别运行，看走哪条路。</p><p><b>常见错误：</b>冒号漏写或写成中文冒号；相等写成一个等号；缩进没对齐；elif 写成 else if。这四个是 if 报错的全部来源。</p>`,
     code: `score = 85
 if score >= 90:
     print("优秀")
@@ -98,14 +96,6 @@ if age >= 18:
   <div class="lesson-tabs" id="lesson-tabs"></div>
   <div id="lesson-box"></div>
 
-  <h2 class="daily-title">🗓 每日课程记录</h2>
-  {daily.map((l) => (
-    <article class="lesson">
-      <h3>{l.title}</h3>
-      <p class="lesson-date">{l.date}</p>
-      <p class="lesson-body">{l.body}</p>
-    </article>
-  ))}
 </div>
 
 <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js" is:inline></script>
@@ -339,10 +329,5 @@ if age >= 18:
   .check-btn{background:#059669}
   .output{background:#f9fafb;border:1px solid var(--line);border-radius:12px;padding:14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word;min-height:52px}
   .exercise{margin-top:26px;padding:18px;background:rgba(255,255,255,.75);border:1px dashed var(--accent);border-radius:16px}
-  .daily-title{margin-top:40px}
-  .lesson{margin:24px 0;padding:18px 20px;background:#fff;border:1px solid var(--line);border-radius:16px}
-  .lesson h3{font-size:18px;margin-bottom:4px}
-  .lesson-date{color:var(--muted);font-size:13px;margin-bottom:12px}
-  .lesson-body{white-space:pre-wrap;word-break:break-word;line-height:1.9;font-size:15px}
 </style>
 </Layout>
