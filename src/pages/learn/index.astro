@@ -225,9 +225,36 @@ if age >= 18:
       }
     } catch (e) {
       var msg = String(e.message || e);
-      var lines = msg.split("\n").filter(function (x) { return x.trim(); });
-      outEl.textContent = "❌ 出错了：\n" + lines.slice(-3).join("\n") + "\n\n常见原因：引号没配对、冒号漏了、缩进不对。";
+      outEl.textContent = explainError(code, msg);
     }
+  }
+
+
+  function explainError(code, msg) {
+    var lines = code.split("\n");
+    var hint = "";
+    var full = {"（":"(","）":")","，":",","：":":","；":";","“":'\"', "”":'\"', "‘":"'", "’":"'", "＝":"=", "＋":"+", "－":"-", "＊":"*", "／":"/"};
+    for (var i = 0; i < lines.length; i++) {
+      for (var ch in full) {
+        if (lines[i].indexOf(ch) !== -1) {
+          hint = "第 " + (i + 1) + " 行用了中文符号「" + ch + "」，Python 只认英文符号。\n把这一行改成：\n" + lines[i].split("").map(function(c){return full[c]||c;}).join("") + "\n（切换到英文输入法再敲括号和引号）";
+          return "❌ 出错了，我帮你找到问题：\n\n" + hint;
+        }
+      }
+    }
+    var lineMatch = msg.match(/line (\d+)/);
+    var lineNo = lineMatch ? parseInt(lineMatch[1], 10) : null;
+    var where = lineNo && lines[lineNo - 1] !== undefined ? "第 " + lineNo + " 行：\n" + lines[lineNo - 1] + "\n\n" : "";
+    if (/invalid character/.test(msg)) hint = "这一行有 Python 不认识的字符，多半是中文标点。把括号、引号、逗号都换成英文的。";
+    else if (/unterminated string|EOL while scanning/.test(msg)) hint = "引号没配对：字符串两边的引号要成对出现，检查是不是少了一个 \" 或 '。";
+    else if (/expected ':'|invalid syntax/.test(msg)) hint = "语法不对：检查 if/for/while 后面有没有英文冒号 :，括号有没有配对。";
+    else if (/NameError/.test(msg)) { var nm = msg.match(/name '(\w+)'/); hint = "用了没定义的名字" + (nm ? "「" + nm[1] + "」" : "") + "：检查拼写，或者先给它赋值，如 " + (nm ? nm[1] + " = ..." : "x = ...") + "；文字要用引号包起来。"; }
+    else if (/IndentationError/.test(msg)) hint = "缩进不对：if/for 下面的代码要空 4 格，同一层对齐。";
+    else if (/TypeError/.test(msg)) hint = "类型不对：比如文字和数字不能直接相加，先用 str() 或 int() 转换。";
+    else if (/ZeroDivisionError/.test(msg)) hint = "除以 0 了：检查除号后面的数是不是 0。";
+    else hint = "对照示例代码逐字检查这一行：括号、引号、冒号、拼写。";
+    var tail = msg.split("\n").filter(function(x){return x.trim();}).slice(-1)[0] || "";
+    return "❌ 出错了，我帮你找到问题：\n\n" + where + "怎么改：" + hint + "\n\n（原始报错：" + tail + "）";
   }
 
   var userBar = document.getElementById("user-bar");
