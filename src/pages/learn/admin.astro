@@ -1,0 +1,62 @@
+---
+import Layout from "../../layouts/Layout.astro";
+---
+<Layout title="学习系统管理员" description="管理员统计">
+<meta name="robots" content="noindex,nofollow">
+<a class="back" href="/learn/">← 返回学习页</a>
+<div class="pagecard">
+  <h1>🔐 学习系统管理员</h1>
+  <p>输入管理员密码查看注册人数和每人学习进度。密码只存在当前浏览器会话里，关页面即失效。</p>
+  <div class="admin-form">
+    <input type="password" id="admin-pass" placeholder="管理员密码" autocomplete="current-password">
+    <button id="admin-btn">查看统计</button>
+  </div>
+  <p id="admin-msg"></p>
+  <div id="admin-result"></div>
+</div>
+<style>
+  .admin-form{display:flex;gap:10px;margin:18px 0;flex-wrap:wrap}
+  .admin-form input{flex:1;min-width:200px;padding:12px 14px;font-size:16px;border:1px solid var(--line);border-radius:12px}
+  .admin-form button{padding:12px 22px;font-size:16px;border:0;border-radius:12px;background:var(--accent);color:#fff;cursor:pointer}
+  #admin-msg{color:#b91c1c;min-height:24px}
+  .admin-stats{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0}
+  .admin-stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 20px}
+  .admin-stat b{font-size:26px;display:block}
+  .admin-stat span{color:var(--muted);font-size:13px}
+  table.admin-table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden}
+  .admin-table th,.admin-table td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+  .admin-table th{background:#f3f4f6}
+</style>
+<script>
+  var passInput = document.getElementById("admin-pass");
+  var msg = document.getElementById("admin-msg");
+  var result = document.getElementById("admin-result");
+  try { passInput.value = sessionStorage.getItem("learn-admin-pass") || ""; } catch (e) {}
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function fmt(t) { if (!t) return "-"; var d = new Date(t); return isNaN(d) ? esc(t) : d.toLocaleString("zh-CN"); }
+  async function load() {
+    var password = passInput.value.trim();
+    if (!password) { msg.textContent = "先输入管理员密码"; return; }
+    msg.textContent = "正在查询…";
+    try {
+      var res = await fetch("/api/admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: password }) });
+      var data = await res.json().catch(function () { return {}; });
+      if (!res.ok || !data.ok) { msg.textContent = data.error || "查询失败"; result.innerHTML = ""; return; }
+      try { sessionStorage.setItem("learn-admin-pass", password); } catch (e) {}
+      msg.textContent = "";
+      var rows = data.users.map(function (u) {
+        return "<tr><td>" + u.id + "</td><td>" + esc(u.username) + "</td><td>" + u.done_lessons + " 课</td><td>" + fmt(u.created_at) + "</td><td>" + fmt(u.last_active) + "</td></tr>";
+      }).join("");
+      result.innerHTML =
+        "<div class='admin-stats'>" +
+        "<div class='admin-stat'><b>" + data.total_users + "</b><span>注册总人数</span></div>" +
+        "<div class='admin-stat'><b>" + fmt(data.latest_registered_at) + "</b><span>最近注册</span></div></div>" +
+        "<table class='admin-table'><thead><tr><th>ID</th><th>用户名</th><th>已完成</th><th>注册时间</th><th>最近学习</th></tr></thead><tbody>" +
+        (rows || "<tr><td colspan='5'>还没有人注册</td></tr>") + "</tbody></table>";
+    } catch (e) { msg.textContent = "网络错误，稍后再试"; }
+  }
+  document.getElementById("admin-btn").addEventListener("click", load);
+  passInput.addEventListener("keydown", function (e) { if (e.key === "Enter") load(); });
+  if (passInput.value) load();
+</script>
+</Layout>
