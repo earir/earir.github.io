@@ -121,6 +121,29 @@ if age >= 18:
     try { done = JSON.parse(localStorage.getItem("learn-progress-" + user) || "{}"); } catch (e) { done = {}; }
   }
   loadProgress();
+  var token = "";
+  try { token = localStorage.getItem("learn-token") || ""; } catch (e) {}
+  var cloud = false;
+  function saveProgress() {
+    saveProgress();
+    if (cloud && token) {
+      fetch("/api/progress", { method: "POST", headers: { "content-type": "application/json", "Authorization": "Bearer " + token }, body: JSON.stringify({ progress: done }) }).catch(function(){});
+    }
+  }
+  function syncFromCloud() {
+    if (!token) return Promise.resolve(false);
+    return fetch("/api/progress", { headers: { "Authorization": "Bearer " + token } })
+      .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(d){
+        cloud = true; user = d.username || user;
+        var merged = d.progress || {};
+        Object.keys(done).forEach(function(k){ if (done[k]) merged[k] = true; });
+        done = merged;
+        try { localStorage.setItem("learn-current-user", user); localStorage.setItem("learn-progress-" + user, JSON.stringify(done)); } catch(e){}
+        saveProgress();
+        return true;
+      }).catch(function(){ cloud = false; return false; });
+  }
 
   var statusEl = document.getElementById("py-status");
   var tabsEl = document.getElementById("lesson-tabs");
@@ -212,29 +235,50 @@ if age >= 18:
     if (user) {
       var count = Object.keys(done).length;
       userBar.innerHTML = "<span class='user-hello'>👋 你好，" + esc(user) + "（已完成 " + count + " / " + lessons.length + " 课）</span>" +
-        "<button class='user-btn' id='switch-user'>切换用户</button>" +
-        "<p class='user-note'>进度保存在本机浏览器，换设备不会同步；不用密码，输入相同用户名即可继续。</p>";
+        "<button class='user-btn' id='switch-user'>退出/切换用户</button>" +
+        "<p class='user-note'>" + (cloud ? "☁️ 已登录，进度云端同步，换设备登录同一账号即可继续。" : "进度保存在本机浏览器（云端未连接，登录后可跨设备同步）。") + "</p>";
       document.getElementById("switch-user").addEventListener("click", function () {
-        user = ""; done = {};
-        try { localStorage.removeItem("learn-current-user"); } catch (e) {}
+        user = ""; done = {}; token = ""; cloud = false;
+        try { localStorage.removeItem("learn-current-user"); localStorage.removeItem("learn-token"); } catch (e) {}
         renderUser(); renderTabs(); renderLesson();
       });
       tabsEl.style.display = ""; boxEl.style.display = "";
     } else {
-      userBar.innerHTML = "<p class='code-label'>先输入用户名进入学习：</p>" +
-        "<div class='user-form'><input class='user-input' id='user-input' placeholder='比如 mg' maxlength='20'>" +
-        "<button class='user-btn enter' id='enter-user'>进入</button></div>" +
-        "<p class='user-note'>不用注册不用密码，每个用户名单独保存学习进度（保存在本机浏览器）。</p>";
+      userBar.innerHTML = "<p class='code-label'>登录学习账号（进度云端同步）：</p>" +
+        "<div class='user-form'><input class='user-input' id='user-input' placeholder='用户名' maxlength='20' autocomplete='username'>" +
+        "<input class='user-input' id='pass-input' type='password' placeholder='密码（至少6位）' maxlength='72' autocomplete='current-password'></div>" +
+        "<div class='user-form' style='margin-top:10px'><button class='user-btn enter' id='login-user'>登录</button>" +
+        "<button class='user-btn' id='register-user'>注册新账号</button>" +
+        "<button class='user-btn' id='guest-user'>游客进入（仅本机）</button></div>" +
+        "<p class='user-note' id='auth-msg'>注册后进度保存在云端，手机电脑登录同一账号同步。游客模式进度只存本机浏览器。</p>";
       tabsEl.style.display = "none"; boxEl.style.display = "none";
-      function enter() {
-        var v = document.getElementById("user-input").value.trim();
-        if (!v) { alert("先输入用户名"); return; }
-        user = v;
-        try { localStorage.setItem("learn-current-user", user); } catch (e) {}
-        loadProgress(); renderUser(); renderTabs(); renderLesson();
+      function msg(t){ document.getElementById("auth-msg").textContent = t; }
+      function auth(path) {
+        var u = document.getElementById("user-input").value.trim();
+        var pw = document.getElementById("pass-input").value;
+        if (!u || !pw) { msg("先填用户名和密码"); return; }
+        msg("处理中…");
+        fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ username: u, password: pw }) })
+          .then(function(r){ return r.json().then(function(d){ return { ok: r.ok, d: d }; }); })
+          .then(function(res){
+            if (!res.ok) { msg("❌ " + (res.d.error || "失败，请重试")); return; }
+            user = res.d.username; token = res.d.token; cloud = true;
+            try { localStorage.setItem("learn-current-user", user); localStorage.setItem("learn-token", token); } catch(e){}
+            loadProgress();
+            syncFromCloud().then(function(){ renderUser(); renderTabs(); renderLesson(); });
+          })
+          .catch(function(){ msg("❌ 云端还没开通或网络问题，可以先用游客模式，进度存本机。"); });
       }
-      document.getElementById("enter-user").addEventListener("click", enter);
-      document.getElementById("user-input").addEventListener("keydown", function (e) { if (e.key === "Enter") enter(); });
+      document.getElementById("login-user").addEventListener("click", function(){ auth("/api/login"); });
+      document.getElementById("register-user").addEventListener("click", function(){ auth("/api/register"); });
+      document.getElementById("guest-user").addEventListener("click", function(){
+        var v = document.getElementById("user-input").value.trim();
+        if (!v) { msg("游客模式也要先填个用户名"); return; }
+        user = v; cloud = false;
+        try { localStorage.setItem("learn-current-user", user); } catch(e){}
+        loadProgress(); renderUser(); renderTabs(); renderLesson();
+      });
+      document.getElementById("pass-input").addEventListener("keydown", function(e){ if (e.key === "Enter") auth("/api/login"); });
     }
   }
   // refresh user bar count after completing a lesson
@@ -244,6 +288,7 @@ if age >= 18:
   renderUser();
   renderTabs();
   renderLesson();
+  if (token && user) syncFromCloud().then(function(ok){ if (ok) { renderUser(); renderTabs(); } });
 </script>
 
 <style>
