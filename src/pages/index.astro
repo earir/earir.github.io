@@ -18,6 +18,10 @@ const mqPlaceholder = `📅 ${mqGet("month")}月${mqGet("day")}日 ${mqGet("week
   .reveal.in{opacity:1;transform:none}
   h1{font-size:clamp(36px,11vw,64px)!important;line-height:1.08}
   @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.stat b{font-size:23px}}
+  .headflex{display:flex;align-items:center;gap:26px}
+  .headmain{flex:1 1 auto;min-width:0}
+  .mascot{flex:0 0 auto;width:150px;max-width:34vw;height:auto;border-radius:18px;background:#f7f1e5;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+  @media(max-width:640px){.headflex{gap:14px}.mascot{width:104px;border-radius:14px}.note{margin-left:0}}
   .marquee{overflow:hidden;white-space:nowrap;margin:26px 0 4px;border-radius:999px;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);padding:9px 0}
   .marquee span{display:inline-block;padding-left:100%;animation:mq 28s linear infinite;font-size:14.5px;color:#1f2937}
   @keyframes mq{to{transform:translateX(-100%)}}
@@ -43,7 +47,8 @@ const mqPlaceholder = `📅 ${mqGet("month")}月${mqGet("day")}日 ${mqGet("week
   .contact button:disabled{opacity:.55;cursor:default}
   #contact-status{font-size:14.5px;min-height:1.4em}
 </style>
-<header><div class="headcard">
+<header><div class="headcard headflex">
+    <div class="headmain">
     <div class="logo">e</div>
     <h1>梦想启航</h1>
     <p class="tagline">治愈生活 <span class="note">← 把日子过慢一点，精致一些 ✦</span><br> · 美食 / 家居 / 瑜伽 / 轻音乐 / 开源工具</p>
@@ -51,6 +56,8 @@ const mqPlaceholder = `📅 ${mqGet("month")}月${mqGet("day")}日 ${mqGet("week
       <a href="#topics">主题</a>
       <a href="#posts">文章</a>
     </nav>
+    </div>
+    <img class="mascot" src="https://media.earir.com/mascot.webp" alt="站长形象：金丝眼镜、白发、米白卫衣抱保温杯" width="560" height="1005" loading="eager" decoding="async">
   </div></header>
 
 
