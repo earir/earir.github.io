@@ -1,27 +1,15 @@
 ---
-import Layout from "../../../layouts/Layout.astro";
-
-// 英语学习入口：子主题打包在这里，以后加新内容往 subjects 数组里加一项即可
-const subjects = [
-  {
-    icon: "🎮",
-    title: "词力竞技场",
-    desc: "英语小游戏：10 秒记单词、字母贪吃蛇、单词、语法、阅读、听力闯关，KET/PET 词库。",
-    href: "/game/",
-  },
-];
-
+// 英语入口页已取消：点「英语」直接进词力竞技场，旧链接也自动跳转过去
 ---
-<Layout title="🔤 英语 · 梦想启航" description="英语学习入口：词力竞技场">
-<a class="back" href="/learn/">← 返回每日学习</a>
-  <div class="pagecard">
-    <h1>🔤 英语</h1>
-    <p>学英语的都在这里，选一个开始。</p>
-    <div class="topics">
-      {subjects.map((s) => (
-        <a class="topic" href={s.href} style="text-decoration:none;color:inherit"><div class="icon">{s.icon}</div><div><h3>{s.title}</h3><p>{s.desc}</p></div></a>
-      ))}
-    </div>
-  </div>
-<script src="/study-guard.js" defer></script>
-</Layout>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>英语 · 词力竞技场</title>
+    <meta http-equiv="refresh" content="0;url=/game/" />
+    <script is:inline>location.replace("/game/");</script>
+  </head>
+  <body>
+    <p>正在进入词力竞技场…<a href="/game/">点这里直接进入</a></p>
+  </body>
+</html>
