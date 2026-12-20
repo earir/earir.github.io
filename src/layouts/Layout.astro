@@ -1,5 +1,5 @@
 ---
-// 共享 Layout：全站共用的 head、CSS、背景轮播、页脚、音乐播放器、星光脚本只写这一份。
+// 共享 Layout：全站共用的 head、CSS、每日背景图、页脚、音乐播放器、星光脚本只写这一份。
 interface Props {
   title: string;
   description?: string;
@@ -84,16 +84,25 @@ const footerHtml = `© ${now.getFullYear()} earir · 梦想启航 · 治愈生�
 </style>
 </head>
 <body>
-<div id="bg"><img src="https://images.pexels.com/photos/2103864/pexels-photo-2103864.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""></div><div id="veil"></div>
+<div id="bg"><img id="bgimg" alt=""></div><div id="veil"></div>
+<script is:inline>
+  // 背景图按日期每天换一张：同一天全站同一张，第二天自动换新；页面打开期间不轮播、不刷新，只加载这一张大图
+  (function(){
+    var ids=[38026413,2088375,41326678,6677035,2103864,355563,417074,247600,1640777,106399,259600,1396122,323780,186077,1571460,1080721,1454806,276724,2089698,2983101,210604,2102416,2724749,32230881];
+    var now=new Date();
+    var days=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
+    var id=ids[((days%ids.length)+ids.length)%ids.length];
+    var img=document.getElementById('bgimg');
+    img.src='https://images.pexels.com/photos/'+id+'/pexels-photo-'+id+'.jpeg?auto=compress&cs=tinysrgb&w=1920';
+    img.classList.add('on');
+  })();
+</script>
 <div class="wrap">
   <slot />
   <footer set:html={footerHtml}></footer>
 </div>
 <script is:inline>
 
-  // 背景图静态一张，不再每 7 秒轮播（mg 反馈像页面自动刷新，iPad 上还容易卡顿重载）
-  const bg=[...document.querySelectorAll('#bg img')];
-  if(bg.length){ bg[0].classList.add('on'); }
   const colors=['#0e7490','#38bdf8','#f59e0b','#f472b6','#34d399','#a78bfa'];
   let last=0;
   addEventListener('pointermove',e=>{
