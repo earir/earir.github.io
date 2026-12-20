@@ -1,82 +1,15 @@
 ---
-import Layout from "../../layouts/Layout.astro";
-const meals = [
-  {
-    title: "香煎三文鱼芦笋饭",
-    kcal: "约 450 大卡",
-    time: "15 分钟",
-    img: "https://images.pexels.com/photos/5152283/pexels-photo-5152283.jpeg?auto=compress&cs=tinysrgb&w=1200",
-    ingredients: "三文鱼排 1 块（约 130g，带皮更好）、芦笋 1 小把（约 150g）、杂粮饭小半碗、柠檬 1 角；调味：盐、黑胡椒、料酒半勺、蒜末少许",
-    steps: [
-      "三文鱼用厨房纸吸干表面水分，两面撒盐和黑胡椒，淋料酒静置 5 分钟。",
-      "芦笋掰掉根部老茎，切长段；沸水加几滴油，烫 1 分钟捞出沥干。",
-      "平底锅刷薄油，中火先煎三文鱼皮面 4 分钟，不要频繁翻动，皮煎脆了再翻面煎 2 分钟。",
-      "原锅下蒜末和芦笋，快速翻炒 1 分钟，加少许盐调味。",
-      "杂粮饭铺碗底，三文鱼和芦笋盖上去，挤一点柠檬汁解腻即可开吃。",
-    ],
-    tip: "三文鱼下锅前一定要吸干水分，不然容易粘锅、皮也不脆；煎的时候别急着翻面，晃动锅子鱼排能滑动了再翻。",
-    staple: "杂粮饭：糙米、大米各一半，再加一小把小米或藜麦，提前浸泡 30 分钟再煮，口感不粗糙。一餐小半碗（约 100g 熟重）配上鱼和芦笋就很顶饱；想换口味也可以把主食换成蒸玉米半根或红薯一个。",
-  },
-  {
-    title: "香煎鸡胸肉配西兰花",
-    kcal: "约 420 大卡",
-    time: "15 分钟",
-    img: "https://media.earir.com/jianzhi/%E5%87%8F%E8%84%82-%E9%B8%A1%E8%83%B8%E8%82%89%E8%A5%BF%E5%85%B0%E8%8A%B1.jpg",
-    ingredients: "鸡胸肉 1 块（约 180g）、西兰花半颗、圣女果 6 颗、糙米饭小半碗；腌料：生抽 1 勺、料酒半勺、黑胡椒、蒜末少许",
-    steps: [
-      "鸡胸肉横切成两片薄片，加腌料抓匀，静置 10 分钟（赶时间可跳过）。",
-      "西兰花掰小朵，沸水加几滴油和盐，烫 1 分钟捞出。",
-      "平底锅刷薄油，中火煎鸡胸，每面 3 分钟，煎到表面金黄、筷子能轻松扎透。",
-      "鸡胸切片装盘，配西兰花、圣女果和糙米饭，撒一点黑胡椒即可。",
-    ],
-    tip: "鸡胸别煎过头，变白就关火焖 1 分钟，嫩而不柴。",
-    staple: "杂粮饭：糙米和大米 1:1，加一小把黑米或藜麦，淘洗后浸泡 30 分钟，水比平时多一点，电饭煲杂粮饭模式即可。一次多煮些，分装冷冻，吃时微波 2 分钟。一餐吃小半碗（约 100g 熟重）就够。",
-  },
-  {
-    title: "虾仁滑蛋黄瓜碗",
-    kcal: "约 350 大卡",
-    time: "10 分钟",
-    img: "https://media.earir.com/jianzhi/%E5%87%8F%E8%84%82-%E8%99%BE%E4%BB%81%E6%BB%91%E8%9B%8B.jpg",
-    ingredients: "虾仁 10 只、鸡蛋 2 个、黄瓜半根、玉米粒一小把、荞麦面 1 把（约 60g 干重）；调味：盐、料酒、白胡椒粉少许",
-    steps: [
-      "虾仁加料酒和白胡椒抓匀，静置 5 分钟去腥。",
-      "鸡蛋加少许盐和 2 勺清水打散（加水更嫩滑）。",
-      "热锅薄油，先下虾仁炒到变色盛出；原锅倒入蛋液，小火用铲子慢慢推，半凝固时倒回虾仁。",
-      "关火用余温焖 30 秒，盛出配黄瓜丝和玉米粒。",
-      "荞麦面沸水下锅煮 3 分钟，过凉水沥干，垫在碗底，虾仁滑蛋盖上去，拌着吃。",
-    ],
-    tip: "滑蛋全程小火，看到蛋液还有一点流动就关火，口感最嫩。",
-    staple: "荞麦面：选荞麦含量高的，沸水煮 3 分钟过凉水，口感筋道。也可以换成玉米一根或红薯一个，蒸 15 分钟，同样顶饱。",
-  },
-];
+// 减脂餐已并入「向阳而生」主题，旧链接跳转到减脂餐区
 ---
-<Layout title="🥗 减脂餐 · 治愈生活" description="简单易做的减脂餐，图文做法">
-<a class="back" href="/">← 返回首页</a>
-<div class="pagecard">
-  <h1>🥗 减脂餐</h1>
-  <p>简单、容易做、吃得饱的减脂餐，步骤都在 5 步以内。</p>
-  {meals.map((m) => (
-    <article class="meal">
-      <img src={m.img} alt={m.title} loading="lazy" />
-      <div class="meal-body">
-        <h2>{m.title}</h2>
-        <p class="meal-meta">{m.kcal} · {m.time}</p>
-        <p><b>食材：</b>{m.ingredients}</p>
-        <ol>{m.steps.map((s) => <li>{s}</li>)}</ol>
-        <p><b>主食：</b>{m.staple}</p>
-        <p class="meal-tip">小贴士：{m.tip}</p>
-      </div>
-    </article>
-  ))}
-</div>
-<style>
-  .meal{display:grid;grid-template-columns:280px 1fr;gap:20px;margin:26px 0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
-  .meal img{width:100%;height:100%;object-fit:cover;aspect-ratio:3/4}
-  .meal-body{padding:18px 20px 18px 0}
-  .meal-body h2{margin:0 0 6px;font-size:20px}
-  .meal-meta{color:var(--accent);font-weight:600;margin-bottom:10px}
-  .meal-body ol{padding-left:20px;line-height:1.9}
-  .meal-tip{color:var(--muted);margin-top:10px}
-  @media(max-width:640px){.meal{grid-template-columns:1fr}.meal img{aspect-ratio:16/10}.meal-body{padding:0 16px 16px}}
-</style>
-</Layout>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="refresh" content="0;url=/life/#jianzhi" />
+<title>🥗 减脂餐已并入向阳而生</title>
+<script is:inline>location.replace("/life/#jianzhi");</script>
+</head>
+<body>
+<p>减脂餐已并入「向阳而生」，正在跳转…<a href="/life/#jianzhi">点这里前往</a></p>
+</body>
+</html>
