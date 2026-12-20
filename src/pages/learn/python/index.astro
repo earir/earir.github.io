@@ -241,13 +241,52 @@ print(big)
     try { done = JSON.parse(localStorage.getItem("learn-progress-" + user) || "{}"); } catch (e) { done = {}; }
   }
   loadProgress();
+  // 当前课程位置也要保存：刷新/重进页面恢复到上次学的那一课，而不是跳回第 1 课。
+  // 本机 localStorage + 账号云端（progress 的 python 子对象）双存，带时间戳取较新的一份。
+  function clampLesson(i) {
+    i = Math.round(Number(i));
+    return isNaN(i) ? 0 : Math.max(0, Math.min(lessons.length - 1, i));
+  }
+  function firstUnfinished() {
+    for (var i = 0; i < lessons.length; i++) if (!done[i]) return i;
+    return lessons.length - 1;
+  }
+  function persistCurrent() {
+    if (!user) return;
+    try {
+      localStorage.setItem("learn-python-current-" + user, String(current));
+      localStorage.setItem("learn-python-current-at-" + user, new Date().toISOString());
+    } catch (e) {}
+  }
+  function restoreCurrent(cloudPython) {
+    var saved = null, savedAt = "";
+    try {
+      saved = localStorage.getItem("learn-python-current-" + user);
+      savedAt = localStorage.getItem("learn-python-current-at-" + user) || "";
+    } catch (e) {}
+    var cloudAt = (cloudPython && cloudPython.updatedAt) || "";
+    if (cloudPython && cloudPython.current !== undefined && cloudPython.current !== null &&
+        (saved === null || saved === "" || cloudAt > savedAt)) {
+      current = clampLesson(cloudPython.current);
+      persistCurrent();
+    } else if (saved !== null && saved !== "") {
+      current = clampLesson(saved);
+    } else {
+      // 老用户从没存过位置：跳到第一课未完成的，而不是第 1 课
+      current = firstUnfinished();
+    }
+  }
+  restoreCurrent(null);
   var token = "";
   try { token = localStorage.getItem("learn-token") || ""; } catch (e) {}
   var cloud = false;
   function saveProgress() {
+    persistCurrent();
     try { localStorage.setItem("learn-progress-" + user, JSON.stringify(done)); } catch (e) {}
     if (cloud && token) {
-      fetch("/api/progress", { method: "POST", headers: { "content-type": "application/json", "Authorization": "Bearer " + token }, body: JSON.stringify({ progress: done }) }).catch(function(){});
+      var at = "";
+      try { at = localStorage.getItem("learn-python-current-at-" + user) || ""; } catch (e) {}
+      fetch("/api/progress", { method: "POST", headers: { "content-type": "application/json", "Authorization": "Bearer " + token }, body: JSON.stringify({ progress: done, python: { current: current, updatedAt: at } }) }).catch(function(){});
     }
   }
   function syncFromCloud() {
@@ -257,8 +296,13 @@ print(big)
       .then(function(d){
         cloud = true; user = d.username || user;
         var merged = d.progress || {};
-        Object.keys(done).forEach(function(k){ if (done[k]) merged[k] = true; });
-        done = merged;
+        // 云端 progress 里还有 game/study/chess/python 子对象，只取数字键的课程完成状态，
+        // 否则已完成课数会把子对象也算进去。
+        var clean = {};
+        Object.keys(merged).forEach(function(k){ if (/^\d+$/.test(k) && merged[k] === true) clean[k] = true; });
+        Object.keys(done).forEach(function(k){ if (/^\d+$/.test(k) && done[k]) clean[k] = true; });
+        done = clean;
+        restoreCurrent(merged.python || null);
         try { localStorage.setItem("learn-current-user", user); localStorage.setItem("learn-progress-" + user, JSON.stringify(done)); } catch(e){}
         saveProgress();
         return true;
@@ -304,7 +348,9 @@ print(big)
     });
   }
   function goLesson(i) {
-    current = i; renderTabs(); renderLesson();
+    current = clampLesson(i);
+    saveProgress(); // 切课就存位置，刷新回来还在这一课
+    renderTabs(); renderLesson();
     var h = document.querySelector(".lesson-h");
     if (h) h.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -324,6 +370,18 @@ print(big)
         "<button class='run-btn check-btn' id='check'>检查答案</button>" +
         "<pre class='output' id='ex-output'>写好后点「检查答案」</pre>" +
       "</div>";
+    // 代码草稿自动存本机：页面被刷新/重开时，写了一半的代码还在
+    ["code", "ex-code"].forEach(function (id) {
+      var el = document.getElementById(id);
+      var key = "learn-python-draft-" + user + "-" + current + "-" + id;
+      try {
+        var draft = localStorage.getItem(key);
+        if (draft !== null) el.value = draft;
+      } catch (e) {}
+      el.addEventListener("input", function () {
+        try { localStorage.setItem(key, el.value); } catch (e) {}
+      });
+    });
     document.getElementById("run").addEventListener("click", function () {
       runCode(document.getElementById("code").value, document.getElementById("output"), null);
     });
@@ -427,7 +485,7 @@ print(big)
             if (!res.ok) { msg("❌ " + (res.d.error || "失败，请重试")); return; }
             user = res.d.username; token = res.d.token; cloud = true;
             try { localStorage.setItem("learn-current-user", user); localStorage.setItem("learn-token", token); } catch(e){}
-            loadProgress();
+            loadProgress(); restoreCurrent(null);
             syncFromCloud().then(function(){ renderUser(); renderTabs(); renderLesson(); });
           })
           .catch(function(){ msg("❌ 云端还没开通或网络问题，可以先用游客模式，进度存本机。"); });
@@ -439,7 +497,7 @@ print(big)
         if (!v) { msg("游客模式也要先填个用户名"); return; }
         user = v; cloud = false;
         try { localStorage.setItem("learn-current-user", user); } catch(e){}
-        loadProgress(); renderUser(); renderTabs(); renderLesson();
+        loadProgress(); restoreCurrent(null); renderUser(); renderTabs(); renderLesson();
       });
       document.getElementById("pass-input").addEventListener("keydown", function(e){ if (e.key === "Enter") auth("/api/login"); });
     }
@@ -451,7 +509,7 @@ print(big)
   renderUser();
   renderTabs();
   renderLesson();
-  if (token && user) syncFromCloud().then(function(ok){ if (ok) { renderUser(); renderTabs(); } });
+  if (token && user) syncFromCloud().then(function(ok){ if (ok) { renderUser(); renderTabs(); renderLesson(); } });
 </script>
 
 <style>

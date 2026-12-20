@@ -91,16 +91,16 @@ const footerHtml = `© ${now.getFullYear()} earir · 梦想启航 · 治愈生�
 </style>
 </head>
 <body>
-<div id="bg"><img src="https://images.pexels.com/photos/2103864/pexels-photo-2103864.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/355563/pexels-photo-355563.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/417074/pexels-photo-417074.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/247600/pexels-photo-247600.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/106399/pexels-photo-106399.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/259600/pexels-photo-259600.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/1396122/pexels-photo-1396122.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/323780/pexels-photo-323780.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/186077/pexels-photo-186077.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/1080721/pexels-photo-1080721.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/1454806/pexels-photo-1454806.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/276724/pexels-photo-276724.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/2089698/pexels-photo-2089698.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/2983101/pexels-photo-2983101.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/210604/pexels-photo-210604.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/2102416/pexels-photo-2102416.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/2724749/pexels-photo-2724749.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""><img src="https://images.pexels.com/photos/32230881/pexels-photo-32230881.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""></div><div id="veil"></div>
+<div id="bg"><img src="https://images.pexels.com/photos/2103864/pexels-photo-2103864.jpeg?auto=compress&cs=tinysrgb&w=1920" alt=""></div><div id="veil"></div>
 <div class="wrap">
   <slot />
   <footer set:html={footerHtml}></footer>
 </div>
 <script is:inline>
 
-  const bg=[...document.querySelectorAll('#bg img')]; let cur=0;
-  if(bg.length){ bg[0].classList.add('on');
-    setInterval(()=>{ bg[cur].classList.remove('on'); cur=(cur+1)%bg.length; bg[cur].classList.add('on'); },7000); }
+  // 背景图静态一张，不再每 7 秒轮播（mg 反馈像页面自动刷新，iPad 上还容易卡顿重载）
+  const bg=[...document.querySelectorAll('#bg img')];
+  if(bg.length){ bg[0].classList.add('on'); }
   const colors=['#0e7490','#38bdf8','#f59e0b','#f472b6','#34d399','#a78bfa'];
   let last=0;
   addEventListener('pointermove',e=>{

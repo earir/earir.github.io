@@ -5,6 +5,7 @@ import { json, authUser, readBody, dbMissing } from "./_lib.js";
 //   "game" sub-object                -> English game progress (streak/mistakes/modes)
 //   "study" sub-object               -> study-methods page (level scores/check-in days)
 //   "chess" sub-object               -> chess page (difficulty level / record)
+//   "python" sub-object              -> Python page (current lesson position)
 // Each client only sends its own part; the server merges so none
 // overwrites the others.
 
@@ -90,6 +91,13 @@ function cleanChess(chess) {
   return out;
 }
 
+function cleanPython(python) {
+  if (!python || typeof python !== "object" || Array.isArray(python)) return null;
+  const out = { current: Math.max(0, Math.min(999, Math.round(Number(python.current) || 0))) };
+  if (typeof python.updatedAt === "string") out.updatedAt = python.updatedAt.slice(0, 40);
+  return out;
+}
+
 async function loadData(env, userId) {
   const row = await env.DB.prepare("SELECT data FROM progress WHERE user_id = ?").bind(userId).first();
   if (!row) return {};
@@ -114,7 +122,7 @@ export async function onRequestPost({ request, env }) {
   const user = await authUser(request, env);
   if (!user) return json({ error: "未登录或登录已过期" }, 401);
   const body = await readBody(request);
-  if (!body || (body.progress === undefined && body.game === undefined && body.study === undefined && body.chess === undefined)) {
+  if (!body || (body.progress === undefined && body.game === undefined && body.study === undefined && body.chess === undefined && body.python === undefined)) {
     return json({ error: "进度格式不对" }, 400);
   }
 
@@ -153,6 +161,14 @@ export async function onRequestPost({ request, env }) {
     merged.chess = chess;
   } else if (existing.chess && typeof existing.chess === "object") {
     merged.chess = existing.chess;
+  }
+
+  if (body.python !== undefined) {
+    const python = cleanPython(body.python);
+    if (python === null) return json({ error: "Python 进度格式不对" }, 400);
+    merged.python = python;
+  } else if (existing.python && typeof existing.python === "object") {
+    merged.python = existing.python;
   }
 
   await env.DB.prepare(
