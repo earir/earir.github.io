@@ -430,7 +430,7 @@ import Layout from "../../layouts/Layout.astro";
     <div class="nextrow" style="justify-content:center">
       <button class="btn" id="againBtn">↺ 再练一轮（刷分）</button>
       <a class="btn ghost" href="/game/" style="text-decoration:none">🎮 去词力竞技场</a>
-      <a class="btn ghost" href="/learn/" style="text-decoration:none">📚 每日学习</a>
+      <a class="btn ghost" href="/learn/" style="text-decoration:none">🐍 Python 单例项目</a>
     </div>
   </section>
 </div>
@@ -803,7 +803,7 @@ $("finishBtn").addEventListener("click",showSettle);
 $("againBtn").addEventListener("click",function(){location.reload();});
 if(doneCount()===6)$("finishBtn").disabled=false;
 
-/* ---------- 账号与云同步（与词力竞技场/每日学习同一账号） ---------- */
+/* ---------- 账号与云同步（与词力竞技场/Python 单例项目同一账号） ---------- */
 function renderAuth(){
   var bar=$("authbar");
   if(AUTH.token){
@@ -818,7 +818,7 @@ function renderAuth(){
       +'<input id="authPass" type="password" placeholder="密码" autocomplete="current-password">'
       +'<button class="btn" id="loginBtn" style="min-height:52px">登录</button>'
       +'<button class="btn ghost" id="regBtn" style="min-height:52px">注册</button>'
-      +'<span class="syncmsg">和词力竞技场、每日学习同一账号，登录后闯关进度和打卡跨设备同步；不登录也能玩，进度记本机。</span>';
+      +'<span class="syncmsg">和词力竞技场、Python 单例项目同一账号，登录后闯关进度和打卡跨设备同步；不登录也能玩，进度记本机。</span>';
     $("loginBtn").addEventListener("click",function(){authRequest("/api/login");});
     $("regBtn").addEventListener("click",function(){authRequest("/api/register");});
   }
