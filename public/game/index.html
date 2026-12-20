@@ -123,6 +123,9 @@
   .feedback.bad .verdict{color:var(--red)}
   .feedback.hint .verdict{color:#8a6d1a}
   .feedback .en{color:#3f6b3a;font-weight:800}
+  .feedback .detail{margin-top:10px;padding:10px 12px;background:rgba(255,255,255,.65);border-radius:8px;text-align:left}
+  .feedback .detail b.lab{color:#3f6b3a}
+  .feedback .detail .why-wrong{color:#b03a2e}
   .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
   .actions:empty{display:none}
   .big-btn{display:inline-flex;align-items:center;gap:8px;padding:13px 28px;border-radius:10px;font-weight:900;font-size:16px;background:var(--green);color:#fff;min-height:50px}
@@ -598,41 +601,135 @@ function makeOptions(correct,wrong){
   return shuffle([{text:correct,correct:true}].concat(wrong.map(function(t){return{text:t,correct:false};})));
 }
 
+/* ================= 详细讲解 ================= */
+function wordChunks(w){
+  w=String(w).toLowerCase();
+  if(w.length<=4)return w;
+  var parts=[],i=0;
+  while(i<w.length){
+    var n=(w.length-i<=5)?(w.length-i):3;
+    parts.push(w.slice(i,i+n));i+=n;
+  }
+  return parts.join(" · ");
+}
+function stripTags(t){return String(t||"").replace(/<[^>]+>/g,"");}
+var PHRASE_EXAMPLES={
+"look forward to":"I look forward to seeing you.（我期待见到你。）注意 to 后面跟动词-ing。",
+"take part in":"She takes part in the race.（她参加比赛。）take part in = 参加活动。",
+"be good at":"He is good at maths.（他擅长数学。）at 后面跟名词或动词-ing。",
+"be interested in":"I am interested in music.（我对音乐感兴趣。）in 后面跟名词或动词-ing。",
+"pay attention to":"Pay attention to the teacher.（注意听老师讲。）to 后面跟名词或动词-ing。",
+"make a decision":"We made a decision together.（我们一起做了决定。）make a decision 是固定搭配，不要用 do。",
+"as soon as possible":"Please reply as soon as possible.（请尽快回复。）as ... as possible = 尽可能……。",
+"because of":"The game stopped because of rain.（比赛因为下雨停了。）because of 后面跟名词；because 后面跟完整句子。",
+"instead of":"Walk instead of taking a bus.（走路去，不要坐公交。）instead of 后面跟名词或动词-ing。",
+"in front of":"The tree is in front of the house.（树在房子前面。）指外部前面；inside 是在里面。",
+"be used to doing":"I am used to getting up early.（我习惯早起。）be used to doing = 习惯做某事。",
+"used to do":"I used to get up late.（我过去常常晚起。）used to do = 过去常常，现在不再。",
+"be proud of":"We are proud of you.（我们为你自豪。）proud of 后面跟人或事。",
+"be afraid of":"She is afraid of dogs.（她害怕狗。）afraid of 后面跟名词或动词-ing。",
+"get along with":"I get along with my classmates.（我和同学相处得好。）get along with = 与……相处。",
+"depend on":"It depends on the weather.（这取决于天气。）depend on 是固定搭配。",
+"give up":"Never give up.（永远不要放弃。）give up 后面跟名词或动词-ing。",
+"put off":"Don't put off your homework.（不要推迟作业。）put off = 推迟。",
+"set up":"They set up a club.（他们建立了一个俱乐部。）set up = 建立、设立。",
+"come up with":"He came up with a good idea.（他想出了一个好主意。）come up with = 想出办法/主意。",
+"take into account":"Take the cost into account.（把费用考虑进去。）take ... into account = 考虑到……。",
+"in spite of":"In spite of the rain, we went out.（尽管下雨，我们还是出去了。）in spite of 后面跟名词。",
+"on the contrary":"He is not lazy; on the contrary, he works hard.（他不懒，相反很努力。）",
+"as a result":"He studied hard. As a result, he passed.（他努力学习，结果通过了。）",
+"in general":"In general, students like music.（总的来说，学生喜欢音乐。）",
+"be responsible for":"You are responsible for your homework.（你要对作业负责。）responsible for 是固定搭配。",
+"make sense":"Your idea makes sense.（你的想法有道理。）make sense = 有道理、讲得通。",
+"keep in mind":"Keep this rule in mind.（牢记这条规则。）keep ... in mind = 牢记……。",
+"by the way":"By the way, where is Tom?（顺便问一下，汤姆在哪？）用来转换话题。",
+"to some extent":"To some extent, he is right.（在某种程度上，他是对的。）"
+};
+function vocabDetail(item){
+  return item.en+" = "+item.cn+(item.tag?"（"+item.tag+" 词）":"")+
+    "。拼写拆开记："+wordChunks(item.en)+"，一共 "+item.en.length+" 个字母。"+
+    "读法记忆：先看首字母 "+item.en[0].toUpperCase()+"，再按拆分一块一块拼，最后连起来读三遍。";
+}
+function phraseDetail(item){
+  var ex=PHRASE_EXAMPLES[item.en]||"";
+  return item.en+" = "+item.cn+"。固定搭配要整块记，不要逐词翻译。"+(ex?"例句："+ex:"");
+}
+function writingDetail(item){
+  var tip="英语句子先找主语（谁/什么），再找谓语（做什么），最后放其他部分。";
+  if(item.s.indexOf("Although")===0)tip="Although 引导让步从句：虽然……，主句不用再加 but。";
+  else if(item.s.indexOf("The more")===0)tip="the + 比较级，the + 比较级：越……越……，两边结构要对称。";
+  else if(item.s.indexOf("unless")>0)tip="unless = if ... not：除非……否则不……，主句是否定意思。";
+  else if(item.s.indexOf("had ")>0&&item.s.indexOf("by the time")>0)tip="by the time + 过去时间，另一件事更早发生，用过去完成时 had + 过去分词。";
+  else if(item.s.indexOf("looking forward to")>0)tip="look forward to 里的 to 是介词，后面跟动词-ing：hearing。";
+  else if(item.s.indexOf("suggested")>0)tip="suggest 后面跟动词-ing：suggested leaving。";
+  else if(item.s.indexOf("so ")>0&&item.s.indexOf(" that ")>0)tip="so + 形容词 + that：如此……以至于……。";
+  else if(item.s.indexOf("was written")>0)tip="被动语态：be + 过去分词，书是被写的，所以 was written。";
+  else if(item.s.indexOf("not allowed")>0)tip="be not allowed to do：不被允许做某事。";
+  else if(item.s.indexOf("since 2020")>0)tip="since + 时间点，用现在完成时 have lived。";
+  else if(item.s.indexOf("It took")===0)tip="It takes/took + 人 + 时间 + to do：花某人多长时间做某事。";
+  else if(item.s.indexOf("asked me where")>0)tip="宾语从句用陈述语序：where I lived，不要写 where did I live。";
+  return "正确句子："+item.s+"（"+item.cn+"）语序要点："+tip;
+}
+function wrongChoiceWhy(q,chosen){
+  if(!chosen)return "";
+  if(q.badge&&q.badge.indexOf("VOCAB")===0){
+    var hit=VOCAB.filter(function(x){return x.en===chosen||x.cn===chosen;})[0];
+    if(hit)return "你选的「"+chosen+"」意思是「"+hit.en+" = "+hit.cn+"」，和题目要的不是同一个词。";
+  }
+  if(q.badge==="PHRASE"){
+    var ph=PHRASES.filter(function(x){return x.en===chosen;})[0];
+    if(ph)return "你选的「"+chosen+"」意思是「"+ph.cn+"」，不是题目要的搭配。";
+  }
+  if(q.group){
+    var gw=q.group.words.filter(function(x){return x[0]===chosen||x[1]===chosen;})[0];
+    if(gw)return "你选的「"+chosen+"」是同组词「"+gw[0]+" = "+gw[1]+"」，长得像但意思不同。";
+  }
+  if(q.badge==="GRAMMAR")return "你选的「"+chosen+"」放进空格不符合这道题的语法规则，看下面规则再对一遍。";
+  if(q.badge==="READING")return "你选的「"+chosen+"」在短文里找不到依据，阅读题要回原文找证据句，不要靠猜。";
+  if(q.listen)return "你选的「"+chosen+"」和重点句说的不一致，听力要抓重点句里的关键词。";
+  return "你选的「"+chosen+"」不对。";
+}
+function detailHtml(q,chosen){
+  var why=wrongChoiceWhy(q,chosen);
+  return '<div class="detail"><b class="lab">📖 详细讲解</b><br>'+esc(q.explain)+
+    (why?'<br><span class="why-wrong">❌ 为什么错：'+esc(why)+"</span>":"")+"</div>";
+}
+
 /* ================= 出题 ================= */
 function vocabQ(item,idx){
   if(idx%4===3){
     return{type:"spell",badge:"VOCAB · SPELL",key:"vs-"+item.en,
       prompt:"拼出这个单词：「"+item.cn+"」",sub:"输入完整拼写后按 Enter 提交。首字母已给出。",
-      answer:item.en,explain:item.en+" = "+item.cn+(item.tag?"（"+item.tag+" 词）":""),mastered:item.en,speak:item.en,time:25};
+      answer:item.en,explain:vocabDetail(item),mastered:item.en,speak:item.en,time:25};
   }
   if(idx%2===0){
     return{type:"choice",badge:"VOCAB",key:"v-"+item.en,
       prompt:"「"+item.cn+"」用英语怎么说？",sub:"在四个选项里选出正确单词。",
       options:makeOptions(item.en,distractors(VOCAB,item,"en")),answer:item.en,
-      explain:item.en+" = "+item.cn+(item.tag?"（"+item.tag+" 词）":""),mastered:item.en,speak:item.en,time:20};
+      explain:vocabDetail(item),mastered:item.en,speak:item.en,time:20};
   }
   return{type:"choice",badge:"VOCAB",key:"v-"+item.en,
     prompt:item.en+" 是什么意思？",sub:"选出正确的中文意思。",
     options:makeOptions(item.cn,distractors(VOCAB,item,"cn")),answer:item.cn,
-    explain:item.en+" = "+item.cn+(item.tag?"（"+item.tag+" 词）":""),mastered:item.en,speak:item.en,time:20};
+    explain:vocabDetail(item),mastered:item.en,speak:item.en,time:20};
 }
 function phraseQ(item){
   return{type:"choice",badge:"PHRASE",key:"p-"+item.en,
     prompt:"「"+item.cn+"」的英文词组是？",sub:"固定搭配要整块记，选完整的那个。",
     options:makeOptions(item.en,distractors(PHRASES,item,"en")),answer:item.en,
-    explain:item.en+" = "+item.cn,mastered:item.en,time:22};
+    explain:phraseDetail(item),mastered:item.en,time:22};
 }
 function grammarQ(item){
   return{type:"choice",badge:"GRAMMAR",key:"g-"+item.s,
     prompt:item.s,sub:item.cn+"（选一个词填进空格）",
     options:makeOptions(item.o[item.a],item.o.filter(function(_,i){return i!==item.a;})),
-    answer:item.o[item.a],explain:item.e,mastered:item.o[item.a],time:25};
+    answer:item.o[item.a],explain:"完整句子："+item.s.replace("___",item.o[item.a])+"（"+item.cn+"）规则："+item.e,mastered:item.o[item.a],time:25};
 }
 function readingQ(item){
   return{type:"choice",badge:"READING",key:"r-"+item.p.slice(0,18),
     prompt:item.q,sub:"根据短文内容选择正确答案。",passage:item.p,
     options:makeOptions(item.o[item.a],item.o.filter(function(_,i){return i!==item.a;})),
-    answer:item.o[item.a],explain:item.e,mastered:"阅读理解",time:45};
+    answer:item.o[item.a],explain:"原文依据："+item.e+" 做阅读题先定位证据句，再排除原文没说的选项。",mastered:"阅读理解",time:45};
 }
 function listeningQ(item){
   return{type:"choice",badge:"LISTENING · "+(item.lvl>=3?"PET":"KET"),key:"l2-"+item.title,
@@ -658,7 +755,7 @@ function writingQ(item){
   return{type:"writing",badge:"WRITING",key:"w-"+item.s,
     prompt:"把句子拼出来："+item.cn,sub:"按正确顺序点击单词，拼完点「提交」。",
     words:item.s.split(" "),sentence:item.s,answer:item.s,
-    explain:item.s+"（"+item.cn+"）",mastered:"句子写作",time:60};
+    explain:writingDetail(item),mastered:"句子写作",time:60};
 }
 function memoryQuestions(group){
   var words=shuffle(group.words.map(function(w){return{en:w[0],cn:w[1]};}));
@@ -666,7 +763,7 @@ function memoryQuestions(group){
   return words.map(function(w,i){
     var others=group.words.filter(function(x){return x[0]!==w.en;});
     var base={key:"m-"+group.id+"-"+w.en,group:group,mastered:w.en,speak:w.en,
-      explain:w.en+" = "+w.cn+"（"+group.title+"）"};
+      explain:w.en+" = "+w.cn+"（"+group.title+"）。同组对比："+group.words.map(function(x){return x[0]+"="+x[1];}).join("；")+"。记忆法："+stripTags(group.tip)};
     if(kinds[i]==="spell"){
       base.type="spell";base.badge="MEMORY · SPELL";base.time=20;
       base.prompt="刚才记的词里，「"+w.cn+"」怎么拼？";
@@ -1037,7 +1134,7 @@ function finishQuestion(correct,firstTry,verdictHtml){
     S.combo=0;S.energy--;
     recordMistake(q);
     sfx("wrong");
-    setFeedback('<span class="verdict">'+verdictHtml+'</span><br>正确答案：<span class="en">'+esc(q.answer)+"</span><br>"+esc(q.explain)+(q.listen?listeningTranscriptHtml(q)+listeningKeyWordsHtml(q):""),"bad");
+    setFeedback('<span class="verdict">'+verdictHtml+'</span><br>✅ 正确答案：<span class="en">'+esc(q.answer)+"</span>"+detailHtml(q,S.lastWrongText)+(q.listen?listeningTranscriptHtml(q)+listeningKeyWordsHtml(q):""),"bad");
   }
   if(q.speak)speak(q.speak);
   var last=S.qi>=S.queue.length||S.energy<=0;
@@ -1069,14 +1166,17 @@ function chooseOption(i,btn){
     btn.classList.add("wrong");btn.disabled=true;
     if(S.attempts===0){
       if(q.listen){
+        S.lastWrongText=o.text;
         firstWrong("再给你一次机会：点下面按钮重新听一遍，并看重点词翻译，再选。"+
           '<div style="margin-top:10px"><button type="button" class="speak-btn" id="replayBtn" style="margin-top:0">'+SPEAK_SVG+"重新听一遍</button></div>"+
           listeningKeyWordsHtml(q));
         var rb=$("replayBtn");if(rb)rb.addEventListener("click",playListening);
       }else{
-        firstWrong("已经排除一个错误选项，剩下的里面有正确答案。");
+        S.lastWrongText=o.text;
+        firstWrong("已经排除一个错误选项，剩下的里面有正确答案。"+(wrongChoiceWhy(q,o.text)?"<br>❌ "+esc(wrongChoiceWhy(q,o.text)):""));
       }
     }else{
+      S.lastWrongText=o.text;
       disableOptions();
       markCorrectOption();
       finishQuestion(false,false,"还是不对");
@@ -1103,11 +1203,14 @@ function submitSpell(){
     inp.disabled=true;
     finishQuestion(true,S.attempts===0,S.attempts===0?"拼对了":"改对了");
   }else if(S.attempts===0){
-    firstWrong("提示：前两个字母是 <b>"+esc(q.answer.slice(0,2))+"</b>，共 "+q.answer.length+" 个字母。注意和形近词的区别。");
+    S.lastWrongText=val;
+    var diffPos=0;while(diffPos<Math.min(val.length,q.answer.length)&&val[diffPos]===q.answer[diffPos].toLowerCase())diffPos++;
+    firstWrong("你拼的是 <b>"+esc(val)+"</b>，从第 "+(diffPos+1)+" 个字母开始不对。提示：前两个字母是 <b>"+esc(q.answer.slice(0,2))+"</b>，共 "+q.answer.length+" 个字母，拆开记是 "+esc(wordChunks(q.answer))+"。");
     inp.select();
   }else{
+    S.lastWrongText=val;
     inp.disabled=true;
-    finishQuestion(false,false,"拼写不对");
+    finishQuestion(false,false,"拼写不对，你拼的是「"+val+"」");
   }
 }
 function checkWriting(){
@@ -1121,13 +1224,16 @@ function checkWriting(){
   }else if(S.attempts===0){
     var pos=0;
     while(pos<built.length&&built[pos]===q.words[pos])pos++;
-    firstWrong("前 "+pos+" 个词是对的，从第 "+(pos+1)+" 个词开始顺序不对。想想主语、谓语、从句的位置，调整后重新提交。");
+    S.lastWrongText=built.join(" ");
+    firstWrong("你拼的是：<b>"+esc(built.join(" "))+"</b><br>前 "+pos+" 个词是对的，从第 "+(pos+1)+" 个词开始顺序不对（你放的是「"+esc(built[pos]||"")+"」）。想想主语、谓语、从句的位置，调整后重新提交。");
   }else{
-    finishQuestion(false,false,"顺序还是不对");
+    S.lastWrongText=built.join(" ");
+    finishQuestion(false,false,"顺序还是不对，你拼的是「"+built.join(" ")+"」");
   }
 }
 function timeoutQuestion(){
   if(S.phase!=="answering")return;
+  S.lastWrongText="";
   var q=S.current;
   if(q.type==="choice"){disableOptions();markCorrectOption();}
   if(q.type==="spell"){var inp=$("spellInput");if(inp)inp.disabled=true;}
@@ -1489,9 +1595,9 @@ function snakeStep(){
     var need=SN.target.en[SN.idx];
     recordMistake({key:"snake-"+SN.target.en,type:"spell",badge:"SNAKE",
       prompt:"拼出这个单词：「"+SN.target.cn+"」",sub:"输入完整拼写后按 Enter 提交。首字母已给出。",
-      answer:SN.target.en,explain:SN.target.en+" = "+SN.target.cn+(SN.target.tag?"（"+SN.target.tag+" 词）":""),
+      answer:SN.target.en,explain:vocabDetail(SN.target),
       mastered:SN.target.en,speak:SN.target.en,time:25});
-    snakeHurt("吃错了，下一个字母应该是 "+need.toUpperCase());
+    snakeHurt("吃错了，下一个字母应该是 "+need.toUpperCase()+"。完整单词："+SN.target.en.toUpperCase()+" = "+SN.target.cn+"，拆开记 "+wordChunks(SN.target.en));
   }
 }
 function snakeHurt(msg){
@@ -1508,8 +1614,10 @@ function snakeEnd(won){
   S.playing=false;S.phase="ended";markDailyDone();
   if(typeof recordModeResult==="function")recordModeResult("snake",S.score,SN.wordsDone,won);
   if(won)sfx("fanfare");
+  var snakeWrong=Object.keys(S.mistakes).map(function(k){return S.mistakes[k];}).filter(function(m){return m.key&&m.key.indexOf("snake-")===0;});
   setFeedback('<span class="verdict">'+(won?"通关！5 个词全部拼出":"能量耗尽，拼出了 "+SN.wordsDone+" 个词")+
-    "</span><br>本局得分 "+S.score+"，最高连对 ×"+S.bestCombo+"。错词已记入错题本，可在单词模式或结算后回炉。",
+    "</span><br>本局得分 "+S.score+"，最高连对 ×"+S.bestCombo+"。"+
+    (snakeWrong.length?'<div class="detail"><b class="lab">📖 本局错词正确答案</b><br>'+snakeWrong.map(function(m){return esc(m.answer)+"："+esc(m.explain);}).join("<br>")+"</div>":"错词已记入错题本，可在单词模式或结算后回炉。"),
     won?"good":"bad");
   setActions('<button type="button" class="big-btn clip" id="snAgain">再来一局</button>'+
     '<button type="button" class="big-btn ghost" id="snChange">换个模式</button>');
@@ -1639,7 +1747,7 @@ function connectionsSubmit(){
     C.mistakes++;S.combo=0;sfx("wrong");
     var near=gkeys.some(function(k){return groups[k]===3;});
     if(C.mistakes>=4){connectionsEnd(false);return;}
-    renderConnections(near?"差一点：有 3 个是同类的":"不对，再想想主题");
+    renderConnections(near?"差一点：有 3 个是同类的，剩下 1 个不属于这组，换掉它再试":"不对：这 4 个词分属不同主题。先找最确定的两个同类词，再往上凑");
   }
   renderStats();
 }
@@ -1652,8 +1760,9 @@ function connectionsEnd(won){
     sfx("wrong");
   }else sfx("fanfare");
   renderConnections("");
-  setFeedback('<span class="verdict">'+(won?("全部找齐！错了 "+C.mistakes+" 次"):"机会用完了，答案在上面")+
-    '</span><br>记住每组的主题：'+C.puzzle.groups.map(function(g){return esc(g.title);}).join(" / "),
+  setFeedback('<span class="verdict">'+(won?("全部找齐！错了 "+C.mistakes+" 次"):"机会用完了，✅ 正确答案在上面")+
+    '</span><div class="detail"><b class="lab">📖 详细讲解：每组为什么同类</b><br>'+
+    C.puzzle.groups.map(function(g){return "<b>"+esc(g.title)+"</b>："+g.words.join(" · ")+" —— 这 4 个词都属于「"+esc(g.title)+"」，记词时按主题成组记，比单个背牢得多。";}).join("<br>")+"</div>",
     won?"good":"bad");
   setActions('<button type="button" class="big-btn clip" id="cAgain">再来一局</button>'+
     '<button type="button" class="big-btn ghost" id="cChange">换个模式</button>');
