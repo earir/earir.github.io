@@ -3,7 +3,7 @@ title: "白萝卜排骨汤：清甜不腥的诀窍，就三件事"
 date: 2026-12-20T08:11:00+08:00
 description: "排骨冷水焯净、热水一次加足、萝卜后下锅，炖一锅奶白清甜的冬日家常汤。"
 category: life
-image: "https://images.pexels.com/photos/7218638/pexels-photo-7218638.jpeg?auto=compress&cs=tinysrgb&w=1200"
+image: "https://images.pexels.com/photos/8054756/pexels-photo-8054756.jpeg?auto=compress&cs=tinysrgb&w=1200"
 source: "https://www.ylyze.com/a/blbpgtzmdcqtbxjczffxcsqxhmdtsnblbrwdthywtbsfxsynqsxh.html"
 ---
 

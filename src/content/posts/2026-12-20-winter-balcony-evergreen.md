@@ -3,7 +3,7 @@ title: "冬天阳台别空着：几盆常绿植物，就能把窗外过成小花
 date: 2026-12-20T08:10:00+08:00
 description: "不用大改造，选对耐寒常绿植物、换上抗冻花盆、少浇水，阳台整个冬天都有绿意。"
 category: life
-image: "https://images.pexels.com/photos/34207312/pexels-photo-34207312.jpeg?auto=compress&cs=tinysrgb&w=1200"
+image: "https://images.pexels.com/photos/13699242/pexels-photo-13699242.jpeg?auto=compress&cs=tinysrgb&w=1200"
 source: "https://havenandhomeblog.blogspot.com/2026/11/december-balcony-garden-10-ideas-that.html"
 ---
 

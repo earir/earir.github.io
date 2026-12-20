@@ -3,7 +3,7 @@ title: "冬天客厅不用大改造：5 个小角落，家里立刻暖起来"
 date: 2026-12-17T20:22:00+08:00
 description: "暖光、织物、地毯、毯子篮和一杯热饮，不开高暖气也能把客厅过成治愈角。"
 category: life
-image: "https://images.pexels.com/photos/1643384/pexels-photo-1643384.jpeg?auto=compress&cs=tinysrgb&w=1200"
+image: "https://images.pexels.com/photos/26988001/pexels-photo-26988001.jpeg?auto=compress&cs=tinysrgb&w=1200"
 source: "https://www.instagram.com/p/Dg5ltxrDUNM/"
 ---
 

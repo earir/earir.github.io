@@ -3,7 +3,7 @@ title: "冬天卧室别只加厚被子：分层床品 + 一盏暖光，睡前暖
 date: 2026-12-19T08:10:00+08:00
 description: "不用换家具不用刷墙，靠薄层叠加和 2700K 暖光，把卧室过成冬天的样子。"
 category: life
-image: "https://images.pexels.com/photos/9102822/pexels-photo-9102822.jpeg?auto=compress&cs=tinysrgb&w=1200"
+image: "https://images.pexels.com/photos/17994860/pexels-photo-17994860.jpeg?auto=compress&cs=tinysrgb&w=1200"
 source: "https://decorwithhazel.com/cozy-winter-bedroom-ideas/"
 ---
 

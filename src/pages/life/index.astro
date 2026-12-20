@@ -2,12 +2,13 @@
 import Layout from "../../layouts/Layout.astro";
 import { getCollection } from "astro:content";
 
-// 向阳而生：category=life 的每日文章 + 每日减脂餐（meals 数组，每日任务往最前面加一道）
+// 向阳而生：category=life 的每日文章 + 减脂餐（meals 数组，每日任务往最前面加一道，带 date 字段与生活文章混排）
 const lifePosts = (await getCollection("posts", ({ data }) => data.category === "life"))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const meals = [
   {
     title: "香煎三文鱼芦笋饭",
+    date: "2026-12-20",
     kcal: "约 450 大卡",
     time: "15 分钟",
     img: "https://images.pexels.com/photos/5152283/pexels-photo-5152283.jpeg?auto=compress&cs=tinysrgb&w=1200",
@@ -24,6 +25,7 @@ const meals = [
   },
   {
     title: "香煎鸡胸肉配西兰花",
+    date: "2026-12-19",
     kcal: "约 420 大卡",
     time: "15 分钟",
     img: "https://media.earir.com/jianzhi/%E5%87%8F%E8%84%82-%E9%B8%A1%E8%83%B8%E8%82%89%E8%A5%BF%E5%85%B0%E8%8A%B1.jpg",
@@ -39,6 +41,7 @@ const meals = [
   },
   {
     title: "虾仁滑蛋黄瓜碗",
+    date: "2026-12-19",
     kcal: "约 350 大卡",
     time: "10 分钟",
     img: "https://media.earir.com/jianzhi/%E5%87%8F%E8%84%82-%E8%99%BE%E4%BB%81%E6%BB%91%E8%9B%8B.jpg",
@@ -54,6 +57,11 @@ const meals = [
     staple: "荞麦面：选荞麦含量高的，沸水煮 3 分钟过凉水，口感筋道。也可以换成玉米一根或红薯一个，蒸 15 分钟，同样顶饱。",
   },
 ];
+// 生活文章与减脂餐混排：同一列表流，按日期倒序，不单独分块
+const feed = [
+  ...lifePosts.map((post) => ({ kind: "post", date: post.data.date.valueOf(), post })),
+  ...meals.map((meal) => ({ kind: "meal", date: new Date(meal.date + "T07:00:00+08:00").valueOf(), meal })),
+].sort((a, b) => b.date - a.date);
 ---
 <Layout title="🌞 向阳而生 · 梦想启航" description="日常、美食与减脂餐，慢下来记录，向阳生长">
 <style is:global>
@@ -66,7 +74,7 @@ const meals = [
 .moment .t{font-size:18px;font-weight:700;margin:2px 0 4px}
 .moment p{color:#374151;font-size:15px;margin:0}
 
-  .meal{display:grid;grid-template-columns:280px 1fr;gap:20px;margin:26px 0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .meal{display:grid;grid-template-columns:280px 1fr;gap:20px;margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
   .meal img{width:100%;height:100%;object-fit:cover;aspect-ratio:3/4}
   .meal-body{padding:18px 20px 18px 0}
   .meal-body h2{margin:0 0 6px;font-size:20px}
@@ -76,28 +84,26 @@ const meals = [
   @media(max-width:640px){.meal{grid-template-columns:1fr}.meal img{aspect-ratio:16/10}.meal-body{padding:0 16px 16px}}
 </style>
 <a class="back" href="/">← 返回首页</a>
-  <div class="pagecard"><h1>🌞 向阳而生</h1><p>日常、美食、旅行与小确幸，慢下来记录；还有每天一道吃得饱的减脂餐。</p>{lifePosts.length > 0 && (
-  <section class="moments"><h2>🗓️ 每日更新</h2><div class="posts">
-    {lifePosts.map((post) => (
-      <a class="moment" href={`/posts/${post.id}.html`}>
-        {post.data.image && <img src={post.data.image} alt={post.data.title} style="width:100%;border-radius:14px;margin-bottom:10px" />}
-        <div class="t">{post.data.title}</div>
-        {post.data.description && <p>{post.data.description}</p>}
-        <p style="color:#6b7280;font-size:13px;margin-top:6px">{post.data.date.toISOString().slice(0, 10)}</p>
+  <div class="pagecard"><h1>🌞 向阳而生</h1><p>日常、美食、旅行与小确幸，慢下来记录；减脂餐也混在每日更新里一起看。</p><section class="moments" id="jianzhi"><h2>🗓️ 每日更新</h2><div class="posts">
+    {feed.map((item) => item.kind === "post" ? (
+      <a class="moment" href={`/posts/${item.post.id}.html`}>
+        {item.post.data.image && <img src={item.post.data.image} alt={item.post.data.title} style="width:100%;border-radius:14px;margin-bottom:10px" />}
+        <div class="t">{item.post.data.title}</div>
+        {item.post.data.description && <p>{item.post.data.description}</p>}
+        <p style="color:#6b7280;font-size:13px;margin-top:6px">{item.post.data.date.toISOString().slice(0, 10)}</p>
       </a>
+    ) : (
+      <article class="meal">
+        <img src={item.meal.img} alt={item.meal.title} loading="lazy" />
+        <div class="meal-body">
+          <h2>🥗 {item.meal.title}</h2>
+          <p class="meal-meta">减脂餐 · {item.meal.kcal} · {item.meal.time} · {item.meal.date}</p>
+          <p><b>食材：</b>{item.meal.ingredients}</p>
+          <ol>{item.meal.steps.map((st) => <li>{st}</li>)}</ol>
+          <p><b>主食：</b>{item.meal.staple}</p>
+          <p class="meal-tip">小贴士：{item.meal.tip}</p>
+        </div>
+      </article>
     ))}
-  </div></section>
-)}<section class="moments" id="jianzhi"><h2>🥗 每日减脂餐</h2><p style="color:#374151">简单、容易做、吃得饱，步骤都在 5 步以内，每天更新一道。</p>{meals.map((m) => (
-    <article class="meal">
-      <img src={m.img} alt={m.title} loading="lazy" />
-      <div class="meal-body">
-        <h2>{m.title}</h2>
-        <p class="meal-meta">{m.kcal} · {m.time}</p>
-        <p><b>食材：</b>{m.ingredients}</p>
-        <ol>{m.steps.map((st) => <li>{st}</li>)}</ol>
-        <p><b>主食：</b>{m.staple}</p>
-        <p class="meal-tip">小贴士：{m.tip}</p>
-      </div>
-    </article>
-  ))}</section><section class="moments"><h2>💛 触动心灵的瞬间</h2><div class="posts"><a class="moment" href="https://www.facebook.com/albertdrosphotography/posts/pfbid0rtjVwKiZKcQxeFoVe8md61AmV2DJgFT62bt2h1AM2KEYpGXw6Szt8zC3WjY7Njpsl" target="_blank" rel="noopener"><img src="https://images.pexels.com/photos/355563/pexels-photo-355563.jpeg?auto=compress&cs=tinysrgb&w=900" alt="粉橙晚霞下的孤树" style="width:100%;border-radius:14px;margin-bottom:10px"><div class="t">粉橙晚霞下的孤树</div><p>一棵树站在草甸中央，晚霞把天染成粉橙色。孤独，但不孤单——它有整片天空陪着。</p></a><a class="moment" href="https://www.instagram.com/p/Db_N8FEIryZ/" target="_blank" rel="noopener"><img src="https://images.pexels.com/photos/2103864/pexels-photo-2103864.jpeg?auto=compress&cs=tinysrgb&w=900" alt="湖畔小屋的黄昏" style="width:100%;border-radius:14px;margin-bottom:10px"><div class="t">湖畔小屋的黄昏</div><p>日落时分，湖边小屋亮起灯。所谓幸福，不过是有人等你回家，窗里有光。</p></a><a class="moment" href="https://www.instagram.com/p/DUbUMM0Drzd/" target="_blank" rel="noopener"><img src="https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg?auto=compress&cs=tinysrgb&w=900" alt="雪夜窗边的客厅" style="width:100%;border-radius:14px;margin-bottom:10px"><div class="t">雪夜窗边的客厅</div><p>窗外大雪，屋内暖光。冬天最治愈的，是和家人围坐在一起的安静。</p></a><a class="moment" href="https://www.facebook.com/crilearnchinese/posts/pfbid0jqXFhTSq3PfxrLR9T3TPbkfrFBbeyuHHCusQRsEyusiNF7RC6D827ck8bpCGhkNAl" target="_blank" rel="noopener"><img src="https://images.pexels.com/photos/247600/pexels-photo-247600.jpeg?auto=compress&cs=tinysrgb&w=900" alt="九寨沟的秋色" style="width:100%;border-radius:14px;margin-bottom:10px"><div class="t">九寨沟的秋色</div><p>碧水倒映彩林，美得不真实。有些风景，是大自然写给人类的情书。</p></a><a class="moment" href="https://www.facebook.com/cwgroup/posts/pfbid0RBuXGhq89aqtMdRGJJSe3QJc1Bs52ishGqFB8zCfjLnELPTXiZRfqx4mrw93chaLl" target="_blank" rel="noopener"><img src="https://images.pexels.com/photos/2089698/pexels-photo-2089698.jpeg?auto=compress&cs=tinysrgb&w=900" alt="慢慢来，比较快" style="width:100%;border-radius:14px;margin-bottom:10px"><div class="t">慢慢来，比较快</div><p>白发长者还在坚持锻炼。年龄只是数字，热爱生活的人永远年轻。</p></a></div></section></div>
+  </div></section><section class="moments"><h2>💛 触动心灵的瞬间</h2><div class="posts"><a class="moment" href="https://www.facebook.com/albertdrosphotography/posts/pfbid0rtjVwKiZKcQxeFoVe8md61AmV2DJgFT62bt2h1AM2KEYpGXw6Szt8zC3WjY7Njpsl" target="_blank" rel="noopener"><img src="https://images.pexels.com/photos/355563/pexels-photo-355563.jpeg?auto=compress&cs=tinysrgb&w=900" alt="粉橙晚霞下的孤树" style="width:100%;border-radius:14px;margin-bottom:10px"><div class="t">粉橙晚霞下的孤树</div><p>一棵树站在草甸中央，晚霞把天染成粉橙色。孤独，但不孤单——它有整片天空陪着。</p></a><a class="moment" href="https://www.instagram.com/p/Db_N8FEIryZ/" target="_blank" rel="noopener"><img src="https://images.pexels.com/photos/2103864/pexels-photo-2103864.jpeg?auto=compress&cs=tinysrgb&w=900" alt="湖畔小屋的黄昏" style="width:100%;border-radius:14px;margin-bottom:10px"><div class="t">湖畔小屋的黄昏</div><p>日落时分，湖边小屋亮起灯。所谓幸福，不过是有人等你回家，窗里有光。</p></a><a class="moment" href="https://www.instagram.com/p/DUbUMM0Drzd/" target="_blank" rel="noopener"><img src="https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg?auto=compress&cs=tinysrgb&w=900" alt="雪夜窗边的客厅" style="width:100%;border-radius:14px;margin-bottom:10px"><div class="t">雪夜窗边的客厅</div><p>窗外大雪，屋内暖光。冬天最治愈的，是和家人围坐在一起的安静。</p></a><a class="moment" href="https://www.facebook.com/crilearnchinese/posts/pfbid0jqXFhTSq3PfxrLR9T3TPbkfrFBbeyuHHCusQRsEyusiNF7RC6D827ck8bpCGhkNAl" target="_blank" rel="noopener"><img src="https://images.pexels.com/photos/247600/pexels-photo-247600.jpeg?auto=compress&cs=tinysrgb&w=900" alt="九寨沟的秋色" style="width:100%;border-radius:14px;margin-bottom:10px"><div class="t">九寨沟的秋色</div><p>碧水倒映彩林，美得不真实。有些风景，是大自然写给人类的情书。</p></a><a class="moment" href="https://www.facebook.com/cwgroup/posts/pfbid0RBuXGhq89aqtMdRGJJSe3QJc1Bs52ishGqFB8zCfjLnELPTXiZRfqx4mrw93chaLl" target="_blank" rel="noopener"><img src="https://images.pexels.com/photos/2089698/pexels-photo-2089698.jpeg?auto=compress&cs=tinysrgb&w=900" alt="慢慢来，比较快" style="width:100%;border-radius:14px;margin-bottom:10px"><div class="t">慢慢来，比较快</div><p>白发长者还在坚持锻炼。年龄只是数字，热爱生活的人永远年轻。</p></a></div></section></div>
 </Layout>

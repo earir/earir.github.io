@@ -3,7 +3,7 @@ title: "下雪天不想出门：把窗边一平米，改成全家最抢手的阅
 date: 2026-12-18T21:45:00+08:00
 description: "不用大改造，一把椅子、一盏暖灯、一张小边几，就能在窗边搭出冬天最治愈的角落。"
 category: life
-image: "https://images.pexels.com/photos/1643384/pexels-photo-1643384.jpeg?auto=compress&cs=tinysrgb&w=1200"
+image: "https://images.pexels.com/photos/17238309/pexels-photo-17238309.jpeg?auto=compress&cs=tinysrgb&w=1200"
 source: "https://www.instagram.com/reel/Dg8Yj4nxfnp/"
 ---
 

@@ -3,7 +3,7 @@ title: "玄关只有一米多宽，也能塞下全家人的鞋和杂物"
 date: 2026-12-18T10:05:00+08:00
 description: "小户型玄关收纳的思路：顶天立地柜、底部留空、挂钩上墙，进门不再一地鞋。"
 category: life
-image: "https://images.pexels.com/photos/7546771/pexels-photo-7546771.jpeg?auto=compress&cs=tinysrgb&w=1200"
+image: "https://images.pexels.com/photos/8112993/pexels-photo-8112993.jpeg?auto=compress&cs=tinysrgb&w=1200"
 source: "https://www.facebook.com/reel/1062883313540293/"
 ---
 
