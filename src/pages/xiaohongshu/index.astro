@@ -59,6 +59,7 @@ const thumb = (src) =>
     document.getElementById('xhsTags').textContent = cur.tags.map(t => '#' + t).join(' ');
     const thumbs = document.getElementById('xhsThumbs');
     thumbs.innerHTML = '';
+    thumbs.style.display = cur.images.length > 1 ? '' : 'none';
     cur.images.forEach(src => {
       const t = document.createElement('img');
       t.src = src;
@@ -124,10 +125,11 @@ const thumb = (src) =>
   @media(max-width:720px){
     .xhs-modal{padding:0;align-items:stretch}
     .xhs-close{top:10px;right:12px;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.55);font-size:20px;line-height:1}
-    .xhs-detail{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);border-radius:0;width:100%;max-width:100vw;height:100dvh;max-height:100dvh;overflow:hidden}
-    .xhs-detail-img{min-width:0;max-width:100vw}
-    .xhs-detail-img>img{width:100%;max-width:100%;height:auto;max-height:50vh;flex:none;object-fit:contain}
-    .xhs-detail-side{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 18px 28px}
+    .xhs-detail{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,40dvh) minmax(0,1fr);border-radius:0;width:100%;max-width:100vw;height:100dvh;max-height:100dvh;overflow:hidden}
+    .xhs-detail-img{min-width:0;max-width:100vw;max-height:40dvh;min-height:0}
+    .xhs-detail-img>img{width:100%;max-width:100%;height:100%;max-height:40dvh;flex:1 1 auto;min-height:0;object-fit:contain}
+    .xhs-detail-side{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 18px 28px;min-height:0}
+    .xhs-copy{position:sticky;bottom:12px;z-index:3;box-shadow:0 4px 16px rgba(255,36,66,.35)}
   }
 </style>
 </Layout>
