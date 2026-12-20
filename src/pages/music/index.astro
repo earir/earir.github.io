@@ -22,7 +22,8 @@ const tracks = [
     background:var(--accent); color:#fff; font-size:17px; box-shadow:0 6px 16px rgba(14,116,144,.35);
     transition:transform .2s; }
   .track .playbtn:hover { transform:scale(1.08); }
-  .track .tname { font-size:17px; font-weight:600; }
+  .track>div{min-width:0;flex:1}
+  .track .tname { font-size:17px; font-weight:600; overflow-wrap:anywhere; }
   .track .tauthor { color:var(--muted); font-size:14px; }
 </style>
 <a class="back" href="/">← 返回首页</a>

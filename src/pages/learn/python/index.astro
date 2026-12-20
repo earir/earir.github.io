@@ -514,16 +514,16 @@ print(big)
 
 <style>
   .user-bar{margin:14px 0}
-  .user-form{display:flex;gap:10px}
-  .user-input{flex:1;padding:14px;font-size:16px;border:1px solid var(--line);border-radius:12px;box-sizing:border-box}
+  .user-form{display:flex;gap:10px;flex-wrap:wrap}
+  .user-input{flex:1;min-width:0;padding:14px;font-size:16px;border:1px solid var(--line);border-radius:12px;box-sizing:border-box}
   .user-btn{padding:12px 22px;font-size:16px;font-weight:700;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
   .user-btn.enter{background:var(--accent);color:#fff;border-color:var(--accent)}
   .user-hello{font-size:16px;font-weight:700;margin-right:12px}
   .user-note{color:var(--muted);font-size:13.5px;margin-top:8px}
   .py-status{background:#ecfeff;border:1px solid #a5f3fc;border-radius:12px;padding:10px 14px;font-size:14.5px}
-  .lesson-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0}
-  @media(min-width:640px){.lesson-tabs{grid-template-columns:repeat(3,1fr)}}
-  @media(min-width:960px){.lesson-tabs{grid-template-columns:repeat(5,1fr)}}
+  .lesson-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+  @media(min-width:640px){.lesson-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(min-width:960px){.lesson-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}}
   .lesson-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px 16px;border-radius:16px;border:2px solid var(--line);background:rgba(255,255,255,.85);cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.05);transition:transform .15s,box-shadow .15s}
   .lesson-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.09)}
   .lesson-card.now{border-color:var(--accent);background:#ecfeff}

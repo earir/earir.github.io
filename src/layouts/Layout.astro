@@ -20,7 +20,8 @@ const footerHtml = `© ${now.getFullYear()} earir · 梦想启航 · 治愈生�
 
   :root { --ink:#1a1d21; --muted:#6b7280; --accent:#0e7490; --line:#e5e7eb; --bg:#fbfbf9; }
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--ink); line-height:1.75; }
+  img,video,iframe { max-width:100%; }
+  body { overflow-wrap:break-word; font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--ink); line-height:1.75; }
   .wrap { max-width:760px; margin:0 auto; padding:0 24px; }
   header { padding:48px 0 36px; border-bottom:1px solid var(--line); }
   .logo { width:64px; height:64px; border-radius:18px; background:var(--accent); color:#fff;
@@ -28,11 +29,11 @@ const footerHtml = `© ${now.getFullYear()} earir · 梦想启航 · 治愈生�
   h1 { text-shadow:0 2px 14px rgba(255,255,255,.85); font-size:42px; margin-top:22px; letter-spacing:.5px; }
   .tagline { color:#1f2937; font-weight:600; text-shadow:0 1px 10px rgba(255,255,255,.9),0 0 22px rgba(255,255,255,.8); font-size:18px; margin-top:8px; }
   nav { margin-top:26px; display:flex; gap:22px; flex-wrap:wrap; font-size:15.5px; }
-  nav a { font-weight:600; text-shadow:0 1px 8px rgba(255,255,255,.9); color:var(--ink); text-decoration:none; border-bottom:2px solid transparent; padding-bottom:2px; }
+  nav a { padding:6px 2px; font-weight:600; text-shadow:0 1px 8px rgba(255,255,255,.9); color:var(--ink); text-decoration:none; border-bottom:2px solid transparent; padding-bottom:2px; }
   nav a:hover { color:var(--accent); border-color:var(--accent); }
   section { padding:44px 0 8px; }
   h2 { font-size:15px; letter-spacing:2px; color:var(--accent); text-transform:uppercase; margin-bottom:20px; }
-  .topics { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:10px; }
+  .topics { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); gap:10px; }
   .topic { border:1px solid rgba(255,255,255,.55); border-radius:12px; padding:12px 16px; background:rgba(255,255,255,.58); display:flex; align-items:center; gap:14px; backdrop-filter:blur(8px); }
   .topic .icon { font-size:22px; flex:0 0 auto; width:44px; height:44px; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.65); border-radius:10px; }
   .topic h3 { font-size:16px; margin:0 0 2px; }
@@ -65,6 +66,8 @@ const footerHtml = `© ${now.getFullYear()} earir · 梦想启航 · 治愈生�
     border-radius:20px; padding:34px; box-shadow:0 10px 36px rgba(0,0,0,.12); margin:36px 0 48px; }
   .pagecard h1 { font-size:32px; margin:0 0 6px; }
   .pagecard .date { color:var(--muted); font-size:14px; margin-bottom:22px; }
+  .pagecard pre { overflow-x:auto; max-width:100%; }
+  .pagecard table { display:block; overflow-x:auto; max-width:100%; }
   .pagecard p { margin-bottom:16px; font-size:16.5px; color:#1f2937; }
   .pagecard h2 { font-size:20px; letter-spacing:0; text-transform:none; color:var(--ink); margin:26px 0 10px; }
   .back { display:inline-block; margin-top:36px; font-weight:600; color:var(--ink); text-decoration:none;
