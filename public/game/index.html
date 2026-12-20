@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="dark" />
+<meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
 <title>词力竞技场 · 初中英语挑战</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,247 +15,219 @@
 </style>
 <style>
   :root{
-    --bg:#0a0d13; --panel:#11161f; --panel2:#171e2a; --panel3:#1d2636;
-    --ink:#eef2f8; --muted:#93a1b8; --line:#263144;
-    --lime:#c6f542; --cyan:#38e1ff; --magenta:#ff4d8d; --amber:#ffb020; --red:#ff4757; --green:#2ee6a8;
+    --bg:#ffffff; --panel:#ffffff; --panel2:#f7f7f5; --panel3:#efefec;
+    --ink:#1a1a1b; --muted:#6b6f72; --line:#d3d6da;
+    --lime:#6aaa64; --cyan:#538d4e; --magenta:#b59f3b; --amber:#c9b458; --red:#c0392b; --green:#6aaa64;
+    --gray:#787c7e; --tile-empty:#ffffff;
     --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-    --sans:"Archivo","Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    --sans:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
-  body{
-    margin:0;color:var(--ink);font-family:var(--sans);min-height:100vh;
-    background:
-      linear-gradient(rgba(56,225,255,.045) 1px,transparent 1px),
-      linear-gradient(90deg,rgba(56,225,255,.045) 1px,transparent 1px),
-      radial-gradient(900px 420px at 90% -120px,rgba(198,245,66,.10),transparent 60%),
-      radial-gradient(800px 500px at -10% 10%,rgba(255,77,141,.08),transparent 60%),
-      var(--bg);
-    background-size:44px 44px,44px 44px,auto,auto,auto;
-  }
-  .wrap{max-width:1180px;margin:0 auto;padding:16px 16px 40px}
-  button{font-family:inherit;cursor:pointer;border:0;color:inherit}
-  button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-  .clip{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
-
-  /* ---------- HUD ---------- */
-  .hud{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  body{margin:0;color:var(--ink);font-family:var(--sans);min-height:100vh;background:var(--bg)}
+  .wrap{max-width:1060px;margin:0 auto;padding:14px 16px 40px}
+  button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+  .clip{border-radius:10px}
+  .hud{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:14px}
   .brand{margin-right:auto}
-  .brand .en{font-weight:900;font-size:clamp(24px,4vw,34px);letter-spacing:.04em;line-height:1;text-transform:uppercase}
-  .brand .en em{font-style:normal;color:var(--lime)}
-  .brand .cn{margin-top:4px;font-size:13px;color:var(--muted);letter-spacing:.34em;font-weight:700}
+  .brand .en{font-weight:900;font-size:clamp(24px,4vw,34px);letter-spacing:.02em;line-height:1}
+  .brand .en em{font-style:normal;color:var(--green)}
+  .brand .cn{margin-top:4px;font-size:13px;color:var(--muted);letter-spacing:.3em;font-weight:700}
+  .streak{display:inline-flex;align-items:center;gap:8px;margin-top:8px;background:#fff8e1;border:1px solid #f0d98c;color:#7a5c00;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:800}
+  .streak .dot{width:9px;height:9px;border-radius:50%;background:#d3d6da}
+  .streak.done .dot{background:var(--green)}
   .hud-stats{display:flex;gap:8px;flex-wrap:wrap}
-  .stat{background:var(--panel);border:1px solid var(--line);padding:8px 16px 7px;min-width:96px}
-  .stat .lab{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 16px 7px;min-width:92px}
+  .stat .lab{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
   .stat .val{font-family:var(--mono);font-weight:700;font-size:22px;line-height:1.15}
-  .stat.combo .val{color:var(--lime)}
-  .stat .energy{color:var(--cyan);letter-spacing:3px;font-size:17px;line-height:1.5}
+  .stat.combo .val{color:var(--green)}
+  .stat .energy{color:var(--green);letter-spacing:3px;font-size:17px;line-height:1.5}
   .stat .energy .off{color:var(--line)}
-
-  /* ---------- controls ---------- */
-  .controls{background:var(--panel);border:1px solid var(--line);padding:12px;margin-bottom:14px}
-  .modes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-  .mode-btn{background:var(--panel2);border:1px solid var(--line);padding:11px 10px 9px;text-align:left;
-    transition:border-color .12s,background .12s,transform .12s;position:relative}
-  .mode-btn:hover{border-color:#3a4a66;transform:translateY(-1px)}
-  .mode-btn .m-code{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--muted);display:block}
-  .mode-btn .m-name{display:block;font-weight:900;font-size:16.5px;margin-top:2px;line-height:1.2}
+  .controls{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px}
+  .modes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .mode-btn{background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:11px 10px 9px;text-align:left;transition:border-color .12s,background .12s;position:relative}
+  .mode-btn:hover{border-color:#a8adb3}
+  .mode-btn .m-code{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--muted);display:block}
+  .mode-btn .m-name{display:block;font-weight:900;font-size:16px;margin-top:2px;line-height:1.2}
   .mode-btn .m-sub{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
-  .mode-btn.active{background:var(--lime);border-color:var(--lime);color:#10140a}
-  .mode-btn.active .m-code,.mode-btn.active .m-sub{color:#3d4a14}
-  .mode-btn.hot::after{content:"NEW";position:absolute;top:8px;right:8px;font-family:var(--mono);
-    font-size:9.5px;font-weight:700;letter-spacing:.14em;background:var(--magenta);color:#fff;padding:2px 6px}
+  .mode-btn.active{background:#e9f2e7;border-color:var(--green);color:var(--ink)}
+  .mode-btn.active .m-code,.mode-btn.active .m-sub{color:#4c6b48}
+  .mode-btn.hot::after{content:"HOT";position:absolute;top:8px;right:8px;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.1em;background:var(--green);color:#fff;padding:2px 6px;border-radius:4px}
   .control-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:11px}
-  .control-row .row-lab{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--muted)}
-  .seg{display:flex;border:1px solid var(--line)}
+  .control-row .row-lab{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--muted)}
+  .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
   .seg button{padding:8px 18px;background:var(--panel2);color:var(--muted);font-weight:800;font-size:14px;min-height:40px}
   .seg button + button{border-left:1px solid var(--line)}
-  .seg button.active{background:var(--cyan);color:#06222b}
-  .ghost-btn{margin-left:auto;background:var(--panel2);border:1px solid var(--line);padding:8px 16px;
-    font-weight:800;font-size:13.5px;min-height:40px}
+  .seg button.active{background:var(--green);color:#fff}
+  .ghost-btn{margin-left:auto;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 16px;font-weight:800;font-size:13.5px;min-height:40px}
   .ghost-btn + .ghost-btn{margin-left:0}
-  .ghost-btn:hover{border-color:#3a4a66}
-
-  /* ---------- layout ---------- */
   .main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
   .side{display:flex;flex-direction:column;gap:14px}
-  .card{background:var(--panel);border:1px solid var(--line);padding:16px}
-  .card h2{margin:0 0 8px;font-size:15px;font-weight:900;letter-spacing:.06em}
-  .card h2 .code{font-family:var(--mono);font-size:10.5px;color:var(--lime);letter-spacing:.2em;display:block;margin-bottom:3px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .card h2{margin:0 0 8px;font-size:15px;font-weight:900}
+  .card h2 .code{font-family:var(--mono);font-size:10.5px;color:var(--green);letter-spacing:.18em;display:block;margin-bottom:3px}
   .card p{margin:0;font-size:13.5px;line-height:1.7;color:var(--muted)}
   .mini-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-  .mini{background:var(--panel2);border:1px solid var(--line);padding:10px 12px}
-  .mini .n{font-family:var(--mono);font-size:23px;font-weight:700;line-height:1.15;color:var(--cyan)}
+  .mini{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .mini .n{font-family:var(--mono);font-size:23px;font-weight:700;line-height:1.15;color:var(--green)}
   .mini .t{font-size:11.5px;color:var(--muted);font-weight:700;margin-top:2px}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-  .chip{border:1px solid rgba(46,230,168,.45);color:var(--green);padding:3px 10px;font-size:12.5px;font-weight:700}
+  .chip{border:1px solid #b7d3b2;background:#e9f2e7;color:#3f6b3a;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:700}
   .mistake-item{border-top:1px dashed var(--line);padding:9px 0;font-size:13px;line-height:1.55}
   .mistake-item:first-of-type{border-top:0}
   .mistake-item .q{color:var(--muted)}
-  .mistake-item .a{font-weight:900;color:var(--lime)}
+  .mistake-item .a{font-weight:900;color:var(--green)}
   .keys{display:grid;gap:7px;font-size:13px;color:var(--muted);line-height:1.55}
-  kbd{display:inline-block;background:var(--panel3);border:1px solid var(--line);border-bottom-width:3px;
-    padding:0 7px;font-family:var(--mono);font-weight:700;color:var(--ink);font-size:12px}
-
-  /* ---------- arena ---------- */
-  .arena{background:var(--panel);border:1px solid var(--line);position:relative;overflow:hidden}
-  .arena::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;
-    background:linear-gradient(90deg,var(--lime),var(--cyan),var(--magenta))}
+  kbd{display:inline-block;background:var(--panel3);border:1px solid var(--line);border-bottom-width:3px;border-radius:5px;padding:0 7px;font-family:var(--mono);font-weight:700;color:var(--ink);font-size:12px}
+  .arena{background:var(--panel);border:1px solid var(--line);border-radius:14px;position:relative;overflow:hidden}
   .arena-inner{padding:20px 22px 22px}
   .q-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-  .q-badge{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.18em;
-    background:var(--panel3);border:1px solid var(--line);color:var(--cyan);padding:5px 11px;text-transform:uppercase}
-  .q-badge.review{color:var(--amber);border-color:rgba(255,176,32,.5)}
+  .q-badge{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.14em;background:var(--panel3);border:1px solid var(--line);color:var(--ink);padding:5px 11px;border-radius:6px;text-transform:uppercase}
+  .q-badge.review{color:#7a5c00;border-color:#f0d98c;background:#fff8e1}
   .q-count{font-family:var(--mono);font-size:13px;color:var(--muted)}
-  .progress{flex:1;min-width:100px;height:6px;background:var(--panel3);overflow:hidden}
-  .progress i{display:block;height:100%;width:0;background:var(--lime);transition:width .45s ease}
+  .progress{flex:1;min-width:100px;height:8px;background:var(--panel3);border-radius:99px;overflow:hidden}
+  .progress i{display:block;height:100%;width:0;background:var(--green);transition:width .45s ease}
   .timer-wrap{display:flex;align-items:center;gap:10px;margin-top:14px}
   .timer-wrap[hidden]{display:none}
-  .timer-num{font-family:var(--mono);font-weight:700;font-size:20px;min-width:64px;color:var(--ink)}
-  .timer-num small{font-size:11px;color:var(--muted);letter-spacing:.14em}
-  .timer-bar{flex:1;height:10px;background:var(--panel3);overflow:hidden;transform:skewX(-14deg)}
-  .timer-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--cyan),var(--lime));transition:width .1s linear}
+  .timer-num{font-family:var(--mono);font-weight:700;font-size:20px;min-width:64px}
+  .timer-num small{font-size:11px;color:var(--muted)}
+  .timer-bar{flex:1;height:10px;background:var(--panel3);border-radius:99px;overflow:hidden}
+  .timer-bar i{display:block;height:100%;width:100%;background:var(--green);transition:width .1s linear}
   .timer-wrap.danger .timer-num{color:var(--red)}
   .timer-wrap.danger .timer-bar i{background:var(--red)}
-  .timer-wrap.memorize .timer-bar i{background:linear-gradient(90deg,var(--magenta),var(--amber))}
-  .timer-wrap.memorize .timer-num{color:var(--amber);font-size:26px}
-
-  .q-prompt{font-size:clamp(21px,3.4vw,29px);font-weight:900;line-height:1.4;margin:18px 0 4px;word-break:break-word}
-  .q-prompt .blank{color:var(--lime);border-bottom:3px solid var(--lime);padding:0 6px;font-family:var(--mono)}
-  .q-prompt .hl{color:var(--cyan)}
+  .timer-wrap.memorize .timer-bar i{background:var(--amber)}
+  .timer-wrap.memorize .timer-num{color:#9a7b1e;font-size:26px}
+  .q-prompt{font-size:clamp(21px,3.4vw,28px);font-weight:900;line-height:1.4;margin:18px 0 4px;word-break:break-word}
+  .q-prompt .blank{color:var(--green);border-bottom:3px solid var(--green);padding:0 6px;font-family:var(--mono)}
+  .q-prompt .hl{color:var(--green)}
   .q-sub{font-size:14px;color:var(--muted);line-height:1.65;margin:0}
-  .passage{margin-top:14px;background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--cyan);
-    padding:14px 16px;font-size:16.5px;line-height:1.8;font-weight:500}
-  .speak-btn{display:inline-flex;align-items:center;gap:7px;background:var(--panel3);border:1px solid var(--line);
-    padding:7px 14px;font-weight:800;font-size:13px;margin-top:12px}
-  .speak-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+  .passage{margin-top:14px;background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--green);border-radius:8px;padding:14px 16px;font-size:16.5px;line-height:1.8}
+  .speak-btn{display:inline-flex;align-items:center;gap:7px;background:var(--panel3);border:1px solid var(--line);border-radius:8px;padding:7px 14px;font-weight:800;font-size:13px;margin-top:12px}
   .speak-btn svg{width:16px;height:16px}
-
   .options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
-  .opt{display:flex;align-items:flex-start;gap:12px;text-align:left;background:var(--panel2);
-    border:1px solid var(--line);padding:15px 16px;font-size:16.5px;font-weight:700;line-height:1.45;
-    transition:border-color .12s,background .12s,transform .1s;min-height:60px}
-  .opt:hover:not(:disabled){border-color:var(--cyan);transform:translateY(-1px)}
-  .opt .key{flex:none;width:27px;height:27px;display:grid;place-items:center;font-family:var(--mono);
-    font-weight:700;font-size:13.5px;background:var(--panel3);border:1px solid var(--line);color:var(--muted)}
-  .opt.correct{background:rgba(198,245,66,.14);border-color:var(--lime);color:#f2ffd2}
-  .opt.correct .key{background:var(--lime);color:#10140a;border-color:var(--lime)}
-  .opt.wrong{background:rgba(255,71,87,.12);border-color:var(--red);color:#ffc9ce;opacity:.75}
-  .opt.wrong .key{background:var(--red);color:#fff;border-color:var(--red)}
-  .opt:disabled{cursor:default}
-
-  .feedback{margin-top:16px;padding:14px 16px;font-size:15px;line-height:1.65;display:none}
+  .opt{display:flex;align-items:flex-start;gap:12px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:10px;padding:15px 16px;font-size:16.5px;font-weight:700;line-height:1.45;min-height:60px}
+  .opt:hover:not(:disabled){border-color:#a8adb3}
+  .opt .key{flex:none;width:27px;height:27px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:13.5px;background:var(--panel3);border-radius:6px;color:var(--muted)}
+  .opt.correct{background:var(--green);border-color:var(--green);color:#fff}
+  .opt.correct .key{background:rgba(255,255,255,.25);color:#fff}
+  .opt.wrong{background:var(--gray);border-color:var(--gray);color:#fff;opacity:.85}
+  .opt.wrong .key{background:rgba(255,255,255,.25);color:#fff}
+  .feedback{margin-top:16px;padding:14px 16px;border-radius:10px;font-size:15px;line-height:1.65;display:none}
   .feedback.show{display:block}
-  .feedback.good{background:rgba(198,245,66,.10);border:1px solid rgba(198,245,66,.55)}
-  .feedback.bad{background:rgba(255,71,87,.09);border:1px solid rgba(255,71,87,.55)}
-  .feedback.hint{background:rgba(255,176,32,.09);border:1px solid rgba(255,176,32,.55)}
+  .feedback.good{background:#e9f2e7;border:1px solid #b7d3b2}
+  .feedback.bad{background:#fdecea;border:1px solid #f2b8b0}
+  .feedback.hint{background:#fdf6dd;border:1px solid #ecd98f}
   .feedback .verdict{font-weight:900;font-size:16.5px}
-  .feedback.good .verdict{color:var(--lime)}
+  .feedback.good .verdict{color:#3f6b3a}
   .feedback.bad .verdict{color:var(--red)}
-  .feedback.hint .verdict{color:var(--amber)}
-  .feedback .en{color:var(--cyan);font-weight:800}
+  .feedback.hint .verdict{color:#8a6d1a}
+  .feedback .en{color:#3f6b3a;font-weight:800}
   .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
   .actions:empty{display:none}
-  .big-btn{display:inline-flex;align-items:center;gap:8px;padding:13px 28px;font-weight:900;font-size:16px;
-    background:var(--lime);color:#10140a;letter-spacing:.04em;transition:transform .1s,filter .1s;min-height:50px}
-  .big-btn:hover{transform:translateY(-1px);filter:brightness(1.07)}
-  .big-btn.cyan{background:var(--cyan);color:#06222b}
-  .big-btn.magenta{background:var(--magenta);color:#fff}
+  .big-btn{display:inline-flex;align-items:center;gap:8px;padding:13px 28px;border-radius:10px;font-weight:900;font-size:16px;background:var(--green);color:#fff;min-height:50px}
+  .big-btn.cyan{background:#538d4e;color:#fff}
+  .big-btn.magenta{background:#b59f3b;color:#fff}
   .big-btn.ghost{background:var(--panel3);color:var(--ink);border:1px solid var(--line)}
-  .big-btn:disabled{opacity:.4;cursor:default;transform:none}
-
-  /* ---------- memorize ---------- */
+  .big-btn:disabled{opacity:.4;cursor:default}
   .memo-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
-  .memo-card{background:linear-gradient(150deg,var(--panel3),var(--panel2));border:1px solid var(--line);
-    padding:20px 18px 16px;position:relative;overflow:hidden}
-  .memo-card::before{content:attr(data-no);position:absolute;top:6px;right:12px;font-family:var(--mono);
-    font-size:34px;font-weight:700;color:rgba(255,255,255,.07)}
-  .memo-card .word{font-size:clamp(26px,4.6vw,38px);font-weight:900;letter-spacing:.01em;line-height:1.1;word-break:break-all}
-  .memo-card .word .diff{color:var(--lime)}
-  .memo-card .mean{font-size:16px;color:var(--cyan);font-weight:800;margin-top:7px}
-  .memo-card .say{margin-top:12px;background:transparent;border:1px solid var(--line);color:var(--muted);
-    padding:5px 12px;font-size:12px;font-weight:800}
-  .memo-card .say:hover{color:var(--cyan);border-color:var(--cyan)}
-  .memo-tip{margin-top:14px;border:1px dashed rgba(255,176,32,.55);color:#ffd98a;
-    padding:12px 15px;font-size:14px;line-height:1.65}
-  .memo-tip b{color:var(--amber)}
-
-  /* ---------- spell / writing ---------- */
-  .spell-form{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:stretch}
-  .spell-input{flex:1;min-width:200px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);
-    font-family:var(--mono);font-size:22px;font-weight:700;letter-spacing:.12em;padding:13px 16px;text-transform:lowercase}
-  .spell-input::placeholder{color:#4c5a72;font-size:15px;letter-spacing:.04em}
-  .pattern{font-family:var(--mono);font-size:26px;font-weight:700;letter-spacing:.3em;color:var(--cyan);margin-top:10px}
-  .built{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;min-height:48px;align-items:center;
-    background:var(--panel2);border:1px dashed var(--line);padding:10px 12px}
-  .built .w{background:var(--cyan);color:#06222b;font-weight:900;padding:7px 13px;font-size:16px}
+  .memo-card{background:#fff;border:2px solid var(--line);border-radius:12px;padding:20px 18px 16px;position:relative;overflow:hidden}
+  .memo-card::before{content:attr(data-no);position:absolute;top:6px;right:12px;font-family:var(--mono);font-size:32px;font-weight:700;color:#eceeed}
+  .memo-card .word{font-size:clamp(26px,4.6vw,38px);font-weight:900;line-height:1.1;word-break:break-all;text-transform:uppercase;letter-spacing:.02em}
+  .memo-card .word .diff{color:var(--green)}
+  .memo-card .mean{font-size:16px;color:var(--muted);font-weight:800;margin-top:7px}
+  .memo-card .say{margin-top:12px;border:1px solid var(--line);border-radius:7px;color:var(--muted);padding:5px 12px;font-size:12px;font-weight:800}
+  .memo-tip{margin-top:14px;border:1px dashed #d9c56a;background:#fdf6dd;border-radius:10px;color:#6b5510;padding:12px 15px;font-size:14px;line-height:1.65}
+  .spell-form{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .spell-input{flex:1;min-width:200px;background:#fff;border:2px solid var(--line);border-radius:10px;color:var(--ink);font-family:var(--mono);font-size:22px;font-weight:700;letter-spacing:.12em;padding:13px 16px;text-transform:lowercase}
+  .pattern{font-family:var(--mono);font-size:26px;font-weight:700;letter-spacing:.3em;color:var(--green);margin-top:10px}
+  .built{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;min-height:48px;align-items:center;background:var(--panel2);border:1px dashed var(--line);border-radius:10px;padding:10px 12px}
+  .built .w{background:var(--green);color:#fff;font-weight:900;padding:7px 13px;border-radius:7px;font-size:16px}
   .built .placeholder{color:var(--muted);font-size:13.5px}
   .word-bank{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-  .word-chip{background:var(--panel3);border:1px solid var(--line);padding:10px 16px;
-    font-size:16px;font-weight:800;transition:border-color .12s,transform .1s;min-height:46px}
-  .word-chip:hover:not(:disabled){border-color:var(--lime);transform:translateY(-1px)}
-  .word-chip:disabled{opacity:.25;cursor:default}
-
-  /* ---------- start / end ---------- */
+  .word-chip{background:#fff;border:2px solid var(--line);border-radius:8px;padding:10px 16px;font-size:16px;font-weight:800;min-height:46px}
+  .word-chip:hover:not(:disabled){border-color:#a8adb3}
+  .word-chip:disabled{opacity:.25}
   .start-hero{padding:8px 0 2px}
-  .start-hero .code{font-family:var(--mono);font-size:11.5px;letter-spacing:.26em;color:var(--lime)}
-  .start-hero h2{margin:8px 0 8px;font-size:clamp(28px,5vw,42px);font-weight:900;line-height:1.12}
+  .start-hero .code{font-family:var(--mono);font-size:11.5px;letter-spacing:.22em;color:var(--green)}
+  .start-hero h2{margin:8px 0;font-size:clamp(28px,5vw,42px);font-weight:900;line-height:1.12}
   .start-hero p{margin:0;font-size:15.5px;line-height:1.75;color:var(--muted);max-width:62ch}
   .how{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 4px}
-  .how span{border:1px solid var(--line);background:var(--panel2);padding:7px 14px;font-size:13px;font-weight:800}
-  .how span b{color:var(--lime);font-family:var(--mono);margin-right:6px}
+  .how span{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:7px 14px;font-size:13px;font-weight:800}
+  .how span b{color:var(--green);font-family:var(--mono);margin-right:6px}
   .rank-wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:6px}
-  .rank{font-size:110px;font-weight:900;line-height:1;color:var(--lime);
-    text-shadow:0 0 34px rgba(198,245,66,.45);font-family:var(--sans)}
-  .rank.B{color:var(--cyan);text-shadow:0 0 34px rgba(56,225,255,.4)}
-  .rank.C{color:var(--amber);text-shadow:0 0 34px rgba(255,176,32,.4)}
-  .rank.D{color:var(--red);text-shadow:0 0 34px rgba(255,71,87,.4)}
+  .rank{font-size:110px;font-weight:900;line-height:1;color:var(--green)}
+  .rank.B{color:#b59f3b}.rank.C{color:#c98a2d}.rank.D{color:var(--gray)}
   .end-stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-  .end-stats div{background:var(--panel2);border:1px solid var(--line);padding:11px 18px;min-width:104px}
-  .end-stats .n{font-family:var(--mono);font-size:24px;font-weight:700;line-height:1.15}
+  .end-stats div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 18px;min-width:104px}
+  .end-stats .n{font-family:var(--mono);font-size:24px;font-weight:700}
   .end-stats .t{font-size:11.5px;color:var(--muted);font-weight:700;margin-top:2px}
-  .pause-overlay{position:absolute;inset:0;z-index:9;background:rgba(7,10,16,.88);
-    display:flex;align-items:center;justify-content:center;padding:20px;text-align:center}
+  .pause-overlay{position:absolute;inset:0;z-index:9;background:rgba(255,255,255,.94);display:flex;align-items:center;justify-content:center;padding:20px;text-align:center}
   .pause-overlay[hidden]{display:none}
   .pause-overlay h2{margin:0 0 8px;font-size:30px;font-weight:900;letter-spacing:.14em}
   .pause-overlay p{color:var(--muted);margin:0 0 18px;font-size:14.5px}
-
   .method{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
   .method .card{padding:15px 17px}
   .method h3{margin:0 0 5px;font-size:14.5px;font-weight:900}
-  .method h3 .code{font-family:var(--mono);font-size:10.5px;color:var(--cyan);letter-spacing:.2em;display:block;margin-bottom:3px}
+  .method h3 .code{font-family:var(--mono);font-size:10.5px;color:var(--green);letter-spacing:.18em;display:block;margin-bottom:3px}
   .method p{font-size:13px}
-
-  @media (max-width:920px){
-    .main{grid-template-columns:1fr}
-    .side{display:grid;grid-template-columns:1fr 1fr;align-items:start}
-  }
+  /* Wordle */
+  .w-board{display:grid;grid-template-rows:repeat(6,1fr);gap:6px;width:min(330px,86vw);margin:18px auto 6px}
+  .w-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .w-tile{aspect-ratio:1;display:grid;place-items:center;font-size:clamp(24px,7vw,34px);font-weight:900;text-transform:uppercase;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:6px}
+  .w-tile.filled{border-color:#878a8c}
+  .w-tile.correct{background:var(--green);border-color:var(--green);color:#fff}
+  .w-tile.present{background:var(--amber);border-color:var(--amber);color:#fff}
+  .w-tile.absent{background:var(--gray);border-color:var(--gray);color:#fff}
+  .w-msg{text-align:center;min-height:24px;font-weight:800;color:var(--muted);margin:8px 0 2px}
+  .w-kb{max-width:500px;margin:10px auto 0;display:grid;gap:6px}
+  .w-kb-row{display:flex;gap:5px;justify-content:center}
+  .w-key{flex:1;min-width:0;height:54px;border-radius:6px;background:#d3d6da;font-weight:900;font-size:15px;text-transform:uppercase;padding:0 2px}
+  .w-key.wide{flex:1.6;font-size:12px}
+  .w-key.correct{background:var(--green);color:#fff}
+  .w-key.present{background:var(--amber);color:#fff}
+  .w-key.absent{background:var(--gray);color:#fff}
+  .legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--muted);font-weight:700;margin-top:6px}
+  .legend i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-right:5px}
+  /* Connections */
+  .c-solved{display:grid;gap:8px;margin-top:16px}
+  .c-group{border-radius:10px;padding:12px 14px;text-align:center}
+  .c-group .g-title{font-weight:900;font-size:15px}
+  .c-group .g-words{font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-top:2px}
+  .c-group.g0{background:#f9df6d}.c-group.g1{background:#a0c35a}.c-group.g2{background:#b0c4ef}.c-group.g3{background:#ba81c5;color:#fff}
+  .c-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+  .c-tile{overflow-wrap:anywhere;background:#efefe6;border:2px solid transparent;border-radius:10px;min-height:64px;padding:8px 4px;font-weight:900;font-size:clamp(13px,3.6vw,17px);text-transform:uppercase;word-break:break-word}
+  .c-tile.selected{background:#5a594e;color:#fff}
+  .c-mistakes{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:16px;font-weight:800;color:var(--muted);font-size:14px}
+  .c-mistakes .dot{width:14px;height:14px;border-radius:50%;background:#5a594e}
+  .c-mistakes .dot.off{background:#d3d6da}
+  .c-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+  .c-actions button{border:2px solid var(--ink);border-radius:999px;padding:11px 26px;font-weight:900;font-size:15px;background:#fff}
+  .c-actions button.primary{background:var(--ink);color:#fff}
+  .c-actions button:disabled{opacity:.35}
+  @media (max-width:920px){.main{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr;align-items:start}}
   @media (max-width:600px){
     .wrap{padding:12px 10px 30px}
-    .modes{grid-template-columns:repeat(4,1fr);gap:6px}
-    .mode-btn{padding:9px 6px 7px;text-align:center}
+    .modes{grid-template-columns:repeat(5,1fr);gap:5px}
+    .mode-btn{padding:9px 3px 7px;text-align:center}
     .mode-btn .m-code{display:none}
-    .mode-btn .m-name{font-size:13.5px}
+    .mode-btn .m-name{font-size:12.5px}
     .mode-btn .m-sub{display:none}
-    .mode-btn.hot::after{top:4px;right:4px;font-size:8px;padding:1px 4px}
-    .stat{min-width:78px;padding:6px 11px 5px}
-    .stat .val{font-size:18px}
+    .mode-btn.hot::after{top:3px;right:3px;font-size:7.5px;padding:1px 3px}
+    .stat{min-width:74px;padding:6px 10px 5px}.stat .val{font-size:18px}
     .seg button{padding:8px 12px}
     .control-row .row-lab{display:none}
-    .arena-inner{padding:16px 14px 18px}
+    .arena-inner{padding:16px 12px 18px}
     .options{grid-template-columns:1fr}
     .opt{font-size:15.5px;padding:13px 14px;min-height:54px}
     .memo-grid{grid-template-columns:1fr 1fr;gap:8px}
-    .memo-card{padding:14px 12px 12px}
-    .memo-card .mean{font-size:14px}
-    .side{grid-template-columns:1fr}
-    .method{grid-template-columns:1fr}
-    .rank{font-size:80px}
-    .passage{font-size:15.5px}
+    .memo-card{padding:14px 12px 12px}.memo-card .mean{font-size:14px}
+    .side{grid-template-columns:1fr}.method{grid-template-columns:1fr}
+    .rank{font-size:80px}.passage{font-size:15.5px}
+    .w-key{height:50px;font-size:14px}
+    .c-tile{min-height:58px}
   }
-  @media (prefers-reduced-motion:reduce){
-    *{transition:none !important}
-  }
+  @media (prefers-reduced-motion:reduce){*{transition:none !important}}
 </style>
 </head>
 <body>
@@ -264,7 +236,7 @@
   <header class="hud">
     <div class="brand">
       <div class="en">Lexicon <em>Arena</em></div>
-      <div class="cn">词 力 竞 技 场 · 初 中 英 语</div>
+      <div class="cn">词 力 竞 技 场 · 初 中 英 语</div><div class="streak" id="streakPill"><span class="dot"></span><span id="streakText">连胜 0 天 · 今日未完成</span></div>
     </div>
     <div class="hud-stats" aria-label="比赛成绩">
       <div class="stat"><div class="lab">Score</div><div class="val" id="statScore">0</div></div>
@@ -479,7 +451,13 @@ var LISTENING = [
 "use strict";
 /* ================= 模式 ================= */
 var MODES = {
-  memory:{code:"MODE 01",name:"10秒记单词",sub:"形近词组 · 限时记忆",hot:true,
+  wordle:{code:"WORDLE",name:"猜单词",sub:"6次猜5字母",hot:true,
+    desc:"Wordle 玩法：6 次机会猜一个 5 字母初中单词。绿色=字母和位置都对，黄色=有这个字母但位置不对，灰色=没有这个字母。猜完看释义和例句。",
+    how:["输入5字母","看绿黄灰","6次内猜中"]},
+  connections:{code:"CONNECTIONS",name:"找同类",sub:"16词分4组",hot:true,
+    desc:"Connections 玩法：16 个词里藏着 4 组，每组 4 个有共同主题（水果、同义词、动词搭配……）。选 4 个提交，选对锁定，错 4 次结束。",
+    how:["选4个词","提交验证","找齐4组"]},
+  memory:{code:"MODE 01",name:"10秒记单词",sub:"形近词组 · 限时记忆",
     desc:"一次给你 4 个长得极像的词（through / thought / though / tough 这种），只有 10 秒记忆。时间一到全部盖住，立刻考核辨认、选义和拼写。3 组共 12 题。",
     how:["10 秒看词组","盖住","辨认 / 选义 / 拼写"]},
   vocab:{code:"MODE 02",name:"单词",sub:"初中核心词",
@@ -633,7 +611,7 @@ function buildSession(mode,level){
 
 /* ================= 状态 ================= */
 var S={
-  mode:"memory",level:2,playing:false,paused:false,
+  mode:"wordle",level:2,playing:false,paused:false,
   phase:"idle", /* idle | memorize | answering | feedback | ended */
   queue:[],qi:0,current:null,seenGroups:{},
   score:0,combo:0,bestCombo:0,energy:5,
@@ -734,7 +712,10 @@ function showStart(){
     '<div class="how">'+m.how.map(function(h,i){return "<span><b>0"+(i+1)+"</b>"+h+"</span>";}).join("")+"</div></div>";
   setActions('<button type="button" class="big-btn clip" id="startBtn">开始挑战</button>');
   $("startBtn").addEventListener("click",function(){
-    audioCtx();sfx("go");startSession(buildSession(S.mode,S.level));
+    audioCtx();sfx("go");
+    if(S.mode==="wordle")startWordle();
+    else if(S.mode==="connections")startConnections();
+    else startSession(buildSession(S.mode,S.level));
   });
   renderStats();
 }
@@ -1018,7 +999,7 @@ function timeoutQuestion(){
 
 /* ================= 结算 / 暂停 ================= */
 function endSession(){
-  S.playing=false;S.phase="ended";
+  S.playing=false;S.phase="ended";markDailyDone();
   showTimer(false);
   var acc=S.answered?S.firstTry/S.answered:0;
   var rank,rankText;
@@ -1128,6 +1109,12 @@ document.addEventListener("keydown",function(e){
   if(tag==="INPUT"||tag==="TEXTAREA")return;
   if(e.key==="p"||e.key==="P"){if(S.paused)resumeGame();else pauseGame();return;}
   if(S.paused)return;
+  if(S.phase==="wordle"){
+    if(e.key==="Enter"){wordleSubmit();e.preventDefault();}
+    else if(e.key==="Backspace"){wordleBack();e.preventDefault();}
+    else if(/^[a-zA-Z]$/.test(e.key)){wordleType(e.key.toLowerCase());}
+    return;
+  }
   if(S.phase==="answering"&&S.current&&S.current.type==="choice"){
     var idx="1234".indexOf(e.key);
     if(idx<0)idx="abcd".indexOf(e.key.toLowerCase());
@@ -1147,8 +1134,590 @@ document.addEventListener("visibilitychange",function(){
   if(document.hidden)pauseGame();
 });
 
+
+/* ================= 连胜打卡 ================= */
+function todayStr(d){d=d||new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+function streakData(){
+  try{return JSON.parse(localStorage.getItem("lexicon-streak")||"{}");}catch(e){return{};}
+}
+function renderStreak(){
+  var d=streakData(),pill=$("streakPill"),txt=$("streakText");
+  if(!pill)return;
+  var done=d.last===todayStr();
+  pill.classList.toggle("done",done);
+  txt.textContent="连胜 "+(d.streak||0)+" 天 · 今日"+(done?"已完成":"未完成");
+}
+function markDailyDone(){
+  var d=streakData(),today=todayStr();
+  if(d.last!==today){
+    var y=new Date();y.setDate(y.getDate()-1);
+    d.streak=(d.last===todayStr(y))?(d.streak||0)+1:1;
+    d.last=today;
+    try{localStorage.setItem("lexicon-streak",JSON.stringify(d));}catch(e){}
+  }
+  renderStreak();
+}
+
+/* ================= Wordle 猜单词 ================= */
+var WORDLE_WORDS=[
+["apple","苹果","I eat an apple every day."],
+["brave","勇敢的","Be brave and try again."],
+["dream","梦想","My dream is to be a doctor."],
+["earth","地球","The earth goes around the sun."],
+["early","早的；提前","Get up early tomorrow."],
+["fresh","新鲜的","The air is fresh in the morning."],
+["giant","巨大的","A giant panda lives in Sichuan."],
+["happy","快乐的","We are happy to see you."],
+["house","房子","Their house is near the school."],
+["light","光；轻的","Turn on the light, please."],
+["music","音乐","Music makes me relaxed."],
+["night","夜晚","Good night, see you tomorrow."],
+["ocean","海洋","The ocean is deep and wide."],
+["plant","植物；种植","We plant trees in spring."],
+["quiet","安静的","Please keep quiet in the library."],
+["river","河流","The river runs through the city."],
+["smart","聪明的","He is smart and hard-working."],
+["smile","微笑","Smile and the world smiles with you."],
+["space","太空；空间","Astronauts work in space."],
+["sport","运动","Sport keeps us healthy."],
+["stone","石头","The stone bridge is very old."],
+["story","故事","Tell me a story before bed."],
+["study","学习","Study hard and make progress."],
+["sugar","糖","Too much sugar is bad for teeth."],
+["sunny","晴朗的","It is sunny today."],
+["sweet","甜的","This cake tastes sweet."],
+["tiger","老虎","The tiger is a strong animal."],
+["today","今天","What day is it today?"],
+["train","火车","We take a train to Beijing."],
+["uncle","叔叔；舅舅","My uncle works in a hospital."],
+["visit","参观；拜访","We will visit the museum on Sunday."],
+["voice","声音","She has a beautiful voice."],
+["water","水","Drink more water every day."],
+["watch","观看；手表","Watch the video carefully."],
+["whale","鲸鱼","The blue whale is the largest animal."],
+["wheel","轮子","The wheel of the bike is broken."],
+["white","白色的","Snow is white and cold."],
+["world","世界","English is used all over the world."],
+["write","写","Write your name here."],
+["wrong","错误的","Something is wrong with my computer."],
+["young","年轻的","Young people like new things."],
+["zebra","斑马","A zebra has black and white stripes."],
+["bread","面包","I have bread and milk for breakfast."],
+["bring","带来","Bring your homework tomorrow."],
+["build","建造","They build a new bridge here."],
+["chair","椅子","Sit on the chair, please."],
+["chess","国际象棋","My father plays chess well."],
+["clean","干净的；打扫","Keep your room clean."],
+["climb","爬；攀登","We climb the mountain on weekends."],
+["clock","时钟","The clock says seven o'clock."],
+["cloud","云","There is a white cloud in the sky."],
+["color","颜色","What color do you like best?"],
+["dance","跳舞","She can dance very well."],
+["diary","日记","I keep a diary every day."],
+["drink","喝；饮料","Drink some hot tea."],
+["drive","驾驶","My mother drives to work."],
+["eagle","鹰","An eagle flies high in the sky."],
+["enjoy","享受；喜欢","Enjoy your holiday!"],
+["enter","进入","Knock before you enter the room."],
+["every","每一个","Every student has a dream."],
+["field","田野；场地","Farmers work in the field."],
+["fight","战斗；打架","Never fight with your classmates."],
+["first","第一","Safety comes first."],
+["floor","地板；楼层","My classroom is on the third floor."],
+["focus","专注","Focus on your study."],
+["fruit","水果","Fruit is good for health."],
+["funny","有趣的","That film is really funny."],
+["glass","玻璃；杯子","A glass of milk, please."],
+["grape","葡萄","Grapes are sweet and juicy."],
+["grass","草","Keep off the grass."],
+["great","伟大的；极好的","You did a great job!"],
+["green","绿色的","The trees turn green in spring."],
+["group","小组；团体","Work in groups of four."],
+["guess","猜","Guess what I bought for you."],
+["habit","习惯","Reading is a good habit."],
+["heart","心脏；心","Learn the poem by heart."],
+["heavy","重的","The box is too heavy to carry."],
+["hobby","爱好","My hobby is playing basketball."],
+["honey","蜂蜜","Honey is sweet and healthy."],
+["horse","马","He can ride a horse."],
+["hotel","旅馆","We stayed in a hotel near the sea."],
+["human","人类；人的","Humans need clean water."],
+["hurry","匆忙","Hurry up, or we will be late."],
+["image","图像；形象","Look at the image on the screen."],
+["juice","果汁","Orange juice is my favorite."],
+["laugh","笑","The joke made everyone laugh."],
+["learn","学习","Learn from your mistakes."],
+["leave","离开；留下","We leave home at seven."],
+["lemon","柠檬","Lemon tea tastes a little sour."],
+["level","水平；等级","His English level is high."],
+["lucky","幸运的","Good luck! You are a lucky dog."],
+["lunch","午餐","We have lunch at school."],
+["magic","魔法；神奇的","It sounds like magic."],
+["mango","芒果","Mango is a tropical fruit."],
+["match","比赛；匹配","We won the football match."],
+["maybe","也许","Maybe it will rain tomorrow."],
+["money","钱","Money cannot buy happiness."],
+["month","月份","There are twelve months in a year."],
+["mouse","老鼠；鼠标","The cat caught a mouse."],
+["movie","电影","Let's watch a movie tonight."],
+["never","从不","Never give up your dream."],
+["noise","噪音","Don't make noise in class."],
+["north","北方","Beijing is in the north of China."],
+["nurse","护士","The nurse takes care of patients."],
+["often","经常","I often play football after school."],
+["onion","洋葱","Cutting onions makes me cry."],
+["order","顺序；点餐","Put the words in the right order."],
+["other","其他的","Be kind to other people."],
+["paint","绘画；油漆","Paint the wall blue."],
+["paper","纸","Write it on a piece of paper."],
+["party","聚会","We had a birthday party yesterday."],
+["peach","桃子","The peach is soft and sweet."],
+["phone","电话","Answer the phone, please."],
+["photo","照片","Take a photo of the mountain."],
+["piano","钢琴","She plays the piano every day."],
+["pilot","飞行员","The pilot flies the plane safely."],
+["pizza","比萨","Pizza comes from Italy."],
+["place","地方","This is a quiet place to study."],
+["plane","飞机","The plane takes off at nine."],
+["plate","盘子","Put the cake on a plate."],
+["point","点；指向","Point to the map, please."],
+["power","力量；电力","Knowledge is power."],
+["price","价格","The price of the book is twenty yuan."],
+["prize","奖品","He won first prize in the contest."],
+["proud","自豪的","I am proud of my school."],
+["pupil","学生","The pupils are reading aloud."],
+["queen","女王","The queen lives in a palace."],
+["quick","快的","Be quick, the bus is coming."],
+["quite","相当；十分","The film is quite interesting."],
+["radio","收音机","Listen to the radio for news."],
+["rainy","下雨的","It is rainy and cold today."],
+["raise","举起；提高","Raise your hand if you know."],
+["reach","到达","We reached the top at noon."],
+["ready","准备好的","Are you ready for the exam?"],
+["reply","回答；回复","Please reply to my letter soon."],
+["right","正确的；右边","Turn right at the corner."],
+["robot","机器人","The robot can do housework."],
+["ruler","尺子；统治者","Draw a line with a ruler."],
+["salad","沙拉","Vegetable salad is healthy."],
+["salty","咸的","The soup is a little salty."],
+["sauce","酱汁","Tomato sauce goes well with pasta."],
+["scale","规模；刻度","On a large scale, it works."],
+["scene","场景","The scene in the film is beautiful."],
+["score","分数；得分","He got a high score in English."],
+["sense","感觉；意识","It makes sense to me."],
+["serve","服务；招待","They serve lunch at twelve."],
+["seven","七","There are seven days in a week."],
+["shake","摇晃；握手","Shake hands when you meet."],
+["shape","形状","What shape is the box?"],
+["share","分享","Share your ideas with us."],
+["shark","鲨鱼","A shark has sharp teeth."],
+["sharp","锋利的；敏锐的","The knife is very sharp."],
+["sheep","绵羊","Sheep eat grass on the hill."],
+["shelf","架子","Put the books on the shelf."],
+["shell","贝壳","We picked up shells on the beach."],
+["shine","发光；照耀","The sun shines brightly."],
+["shirt","衬衫","He wears a white shirt today."],
+["shock","震惊","The news gave us a shock."],
+["shoot","射击；拍摄","Shoot the ball into the basket."],
+["shore","海岸；岸边","We walked along the shore."],
+["short","短的；矮的","He is short but strong."],
+["shout","喊叫","Don't shout in the library."],
+["sight","视力；景象","The Great Wall is a great sight."],
+["silly","愚蠢的","Don't ask silly questions."],
+["since","自从","I have lived here since 2020."],
+["sixth","第六","June is the sixth month."],
+["sixty","六十","Sixty minutes make an hour."],
+["skate","滑冰","We skate on the lake in winter."],
+["skill","技能","Reading is an important skill."],
+["skirt","短裙","She wears a red skirt."],
+["sleep","睡觉","Go to sleep early tonight."],
+["slice","薄片；切","A slice of bread, please."],
+["slide","滑动；滑梯","Children love the slide."],
+["slope","斜坡","The road goes up a slope."],
+["small","小的","A small step every day helps."],
+["smell","气味；闻","The flowers smell sweet."],
+["smoke","烟","Where there is smoke, there is fire."],
+["snack","小吃；零食","Don't eat too many snacks."],
+["snake","蛇","The snake is long and thin."],
+["solar","太阳的","Solar energy is clean."],
+["solid","固体的；坚固的","Ice is solid water."],
+["solve","解决","Solve the problem step by step."],
+["sorry","抱歉的","I am sorry for being late."],
+["sound","声音；听起来","That sounds like a good idea."],
+["south","南方","Birds fly south in winter."],
+["spare","备用的；空闲的","In my spare time I read books."],
+["speak","说；讲","Speak English as much as possible."],
+["speed","速度","Speed matters in the race."],
+["spell","拼写","How do you spell your name?"],
+["spend","花费；度过","Spend time with your family."],
+["spicy","辛辣的","Sichuan food is spicy."],
+["spill","洒；溢出","Don't spill the milk."],
+["split","分开；分裂","Split the cake into four parts."],
+["spoon","勺子","Eat soup with a spoon."],
+["spray","喷洒","Spray water on the flowers."],
+["stair","楼梯","Go up the stairs to the second floor."],
+["stamp","邮票","Collect stamps is his hobby."],
+["stand","站立","Stand up and read aloud."],
+["stare","盯着看","Don't stare at strangers."],
+["start","开始","Start with the easy questions."],
+["state","状态；州","Water can be in a liquid state."],
+["steak","牛排","He ordered a steak for dinner."],
+["steal","偷","Stealing is wrong."],
+["steam","蒸汽","Steam rises from the hot soup."],
+["steel","钢","The bridge is made of steel."],
+["steep","陡峭的","The hill is too steep to climb."],
+["stick","棍子；粘贴","Stick the photo on the wall."],
+["still","仍然","He is still working hard."],
+["sting","刺；蜇","A bee can sting you."],
+["stock","存货；股票","The shop has no stock left."],
+["stool","凳子","Sit on the stool by the window."],
+["store","商店；储存","The store opens at eight."],
+["storm","暴风雨","A storm is coming tonight."],
+["stove","炉子","Cook the soup on the stove."],
+["straw","稻草；吸管","Drink juice with a straw."],
+["strip","条；剥去","A strip of paper is on the desk."],
+["stuff","东西；物品","Put your stuff in the bag."],
+["style","风格","I like her writing style."],
+["super","超级的；极好的","That is a super idea!"],
+["swing","秋千；摇摆","The swing moves back and forth."],
+["sword","剑","The sword is made of steel."],
+["table","桌子","Books are on the table."],
+["taken","拿走（take的过去分词）","The seat is taken."],
+["taste","味道；品尝","Taste the soup and tell me."],
+["teach","教","Teachers teach us knowledge."],
+["teeth","牙齿（复数）","Brush your teeth twice a day."],
+["tense","紧张的；时态","Don't be tense before the exam."],
+["thank","感谢","Thank you for your help."],
+["their","他们的","Their classroom is big and bright."],
+["theme","主题","The theme of the story is love."],
+["there","那里","There is a park near my home."],
+["these","这些","These books are mine."],
+["thick","厚的","The ice is thick enough to skate on."],
+["thief","小偷","The thief ran away quickly."],
+["thing","事情；东西","The most important thing is health."],
+["think","想；认为","Think before you speak."],
+["third","第三","He came third in the race."],
+["those","那些","Those flowers are beautiful."],
+["three","三","Three students are absent today."],
+["throw","扔","Throw the ball to me."],
+["thumb","拇指","He hurt his thumb playing basketball."],
+["tight","紧的","These shoes are too tight."],
+["title","标题","Give your story a title."],
+["toast","烤面包；吐司","Toast and eggs for breakfast."],
+["topic","话题","Today's topic is healthy life."],
+["torch","火炬；手电筒","Bring a torch for the camping trip."],
+["total","总计；总的","The total cost is fifty yuan."],
+["touch","触摸；感动","Don't touch the wet paint."],
+["tough","艰难的；坚韧的","Life is tough but we keep going."],
+["towel","毛巾","Dry your hands with a towel."],
+["tower","塔","The tower is eighty meters high."],
+["trace","痕迹；追踪","There is no trace of the cat."],
+["track","轨道；小路","Follow the track to the village."],
+["trade","贸易；交易","Trade between the two countries grows."],
+["trail","小径","The trail leads to the lake."],
+["trait","特点；特质","Honesty is a good trait."],
+["treat","对待；款待","Treat others with kindness."],
+["trend","趋势","Online learning is a new trend."],
+["trial","试验；审判","We did a trial run first."],
+["tribe","部落","The tribe lives in the forest."],
+["trick","技巧；诡计","Here is a trick to remember words."],
+["troop","部队；一群","A troop of soldiers marched by."],
+["truck","卡车","The truck carries vegetables to the city."],
+["truly","真正地","I truly believe in you."],
+["trunk","树干；后备箱","Put the bags in the trunk."],
+["trust","信任","Trust is built over time."],
+["truth","真相","Tell the truth always."],
+["tutor","导师；家教","My tutor helps me with maths."],
+["twice","两次","Brush your teeth twice a day."],
+["twist","扭转；弯曲","Twist the cap to open the bottle."],
+["under","在……下面","The cat is under the table."],
+["union","联盟；联合","The union protects workers' rights."],
+["unite","联合；团结","Unite as one team."],
+["unity","团结；统一","Unity is strength."],
+["until","直到","Wait until the rain stops."],
+["upper","上面的","The upper floor is quieter."],
+["upset","心烦的；使难过","She was upset about the result."],
+["urban","城市的","Urban life is fast and busy."],
+["usage","用法","Learn the usage of the word."],
+["usual","通常的","As usual, he arrived early."],
+["vague","模糊的","His answer was vague."],
+["valid","有效的","The ticket is valid for three days."],
+["value","价值","The value of time is priceless."],
+["verse","诗句","Learn the first verse by heart."],
+["video","视频","Watch the video and answer."],
+["virus","病毒","Wash hands to keep viruses away."],
+["vital","至关重要的","Sleep is vital for teenagers."],
+["vivid","生动的","She gave a vivid description."],
+["vocal","声音的；歌唱的","Vocal music is popular here."],
+["waist","腰","The belt fits around his waist."],
+["waste","浪费；废物","Don't waste food."],
+["weave","编织","Grandma can weave a basket."],
+["weigh","称重","Weigh the apples, please."],
+["weird","奇怪的","That is a weird story."],
+["wheat","小麦","Wheat grows in the north."],
+["where","哪里","Where is the library?"],
+["which","哪个","Which book do you prefer?"],
+["while","当……时","While I was reading, he came in."],
+["whole","整个的","The whole class cheered."],
+["whose","谁的","Whose pen is this?"],
+["woman","女人","The woman in red is our teacher."],
+["worry","担心","Don't worry about the exam."],
+["worse","更差的","The weather got worse."],
+["worst","最差的","It was the worst day of my life."],
+["worth","值得","The film is worth watching."],
+["would","将会；愿意","Would you like some tea?"],
+["wound","伤口","The wound needs cleaning."],
+["wrist","手腕","She wears a watch on her wrist."],
+["yield","产生；屈服","Hard work yields good results."],
+["youth","青春；青年","Youth is a time to learn."]
+];
+var W=null;
+function startWordle(){
+  var pick=WORDLE_WORDS[Math.floor(Math.random()*WORDLE_WORDS.length)];
+  W={answer:pick[0],cn:pick[1],example:pick[2],rows:[],cur:"",over:false,keyState:{}};
+  S.playing=true;S.phase="wordle";S.paused=false;
+  $("pauseOverlay").hidden=true;
+  $("qBadge").textContent="WORDLE · 猜单词";$("qBadge").className="q-badge";
+  $("qCount").textContent="6 次机会 · 5 个字母";
+  showTimer(false);setFeedback("");setActions("");
+  renderWordle("");
+  if(window.innerWidth<=700)setTimeout(function(){$("arena").scrollIntoView({behavior:"smooth",block:"start"});},60);
+}
+function wordleScore(guess,answer){
+  var res=["absent","absent","absent","absent","absent"],used=[false,false,false,false,false];
+  for(var i=0;i<5;i++)if(guess[i]===answer[i]){res[i]="correct";used[i]=true;}
+  for(var j=0;j<5;j++){
+    if(res[j]==="correct")continue;
+    for(var k=0;k<5;k++){
+      if(!used[k]&&guess[j]===answer[k]){res[j]="present";used[k]=true;break;}
+    }
+  }
+  return res;
+}
+function renderWordle(msg){
+  var rowsHtml="";
+  for(var r=0;r<6;r++){
+    rowsHtml+='<div class="w-row">';
+    for(var c=0;c<5;c++){
+      var ch="",cls="w-tile";
+      if(r<W.rows.length){ch=W.rows[r].guess[c];cls+=" "+W.rows[r].score[c];}
+      else if(r===W.rows.length&&!W.over){ch=W.cur[c]||"";if(ch)cls+=" filled";}
+      rowsHtml+='<div class="'+cls+'">'+esc(ch)+"</div>";
+    }
+    rowsHtml+="</div>";
+  }
+  var kbRows=["qwertyuiop","asdfghjkl","zxcvbnm"];
+  var kb=kbRows.map(function(row,ri){
+    var keys=row.split("").map(function(k){
+      return '<button type="button" class="w-key '+(W.keyState[k]||"")+'" data-key="'+k+'">'+k+"</button>";
+    }).join("");
+    if(ri===2)keys='<button type="button" class="w-key wide" data-key="enter">提交</button>'+keys+'<button type="button" class="w-key wide" data-key="back">删除</button>';
+    return '<div class="w-kb-row">'+keys+"</div>";
+  }).join("");
+  $("stage").innerHTML=
+    '<div class="q-prompt" style="text-align:center">猜一个 5 字母单词</div>'+
+    '<div class="legend"><span><i style="background:var(--green)"></i>位置对</span><span><i style="background:var(--amber)"></i>有此字母</span><span><i style="background:var(--gray)"></i>没有</span></div>'+
+    '<div class="w-board">'+rowsHtml+"</div>"+
+    '<div class="w-msg">'+esc(msg||"")+"</div>"+
+    '<div class="w-kb">'+kb+"</div>";
+  $("stage").querySelectorAll(".w-key").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var k=btn.dataset.key;
+      if(k==="enter")wordleSubmit();
+      else if(k==="back")wordleBack();
+      else wordleType(k);
+    });
+  });
+}
+function wordleType(k){
+  if(!W||W.over||S.phase!=="wordle"||S.paused)return;
+  if(W.cur.length>=5)return;
+  W.cur+=k;sfx("click");renderWordle("");
+}
+function wordleBack(){
+  if(!W||W.over||S.phase!=="wordle"||S.paused)return;
+  W.cur=W.cur.slice(0,-1);renderWordle("");
+}
+function wordleSubmit(){
+  if(!W||W.over||S.phase!=="wordle"||S.paused)return;
+  if(W.cur.length<5){renderWordle("还差 "+(5-W.cur.length)+" 个字母");sfx("wrong");return;}
+  var guess=W.cur,score=wordleScore(guess,W.answer);
+  W.rows.push({guess:guess,score:score});
+  var rank={absent:1,present:2,correct:3};
+  for(var i=0;i<5;i++){
+    var k=guess[i];
+    if(!W.keyState[k]||rank[score[i]]>rank[W.keyState[k]])W.keyState[k]=score[i];
+  }
+  W.cur="";
+  var won=guess===W.answer;
+  if(won||W.rows.length>=6){
+    W.over=true;S.playing=false;S.phase="ended";markDailyDone();
+    var pts=won?(7-W.rows.length)*100:0;
+    S.score+=pts;
+    if(won){S.combo++;S.bestCombo=Math.max(S.bestCombo,S.combo);sfx("fanfare");}
+    else{S.combo=0;sfx("wrong");}
+    if(S.mastered.indexOf(W.answer)<0)S.mastered.push(W.answer);
+    renderWordle("");
+    setFeedback('<span class="verdict">'+(won?("猜中了！用了 "+W.rows.length+" 次 +"+pts+" 分"):"没猜中，答案是 "+W.answer.toUpperCase())+
+      '</span><br><span class="en">'+esc(W.answer)+" = "+esc(W.cn)+'</span><br>'+esc(W.example)+
+      ' <button type="button" class="speak-btn" id="wSpeak" style="margin-top:4px">'+SPEAK_SVG+"朗读</button>",
+      won?"good":"bad");
+    $("wSpeak").addEventListener("click",function(){speak(W.answer+". "+W.example);});
+    setActions('<button type="button" class="big-btn clip" id="wAgain">再来一局</button>'+
+      '<button type="button" class="big-btn ghost" id="wChange">换个模式</button>');
+    $("wAgain").addEventListener("click",function(){audioCtx();sfx("go");startWordle();});
+    $("wChange").addEventListener("click",function(){showStart();window.scrollTo({top:0,behavior:"smooth"});});
+  }else{
+    sfx(score.indexOf("correct")>=0?"correct":"click");
+    renderWordle("还剩 "+(6-W.rows.length)+" 次机会");
+  }
+  renderStats();
+}
+
+/* ================= Connections 找同类 ================= */
+var CONN_PUZZLES=[
+ {groups:[
+  {title:"水果",words:["apple","banana","grape","peach"]},
+  {title:"动物",words:["tiger","panda","zebra","horse"]},
+  {title:"颜色",words:["green","brown","white","black"]},
+  {title:"学校科目",words:["math","music","art","english"]}]},
+ {groups:[
+  {title:"天气形容词",words:["sunny","rainy","windy","snowy"]},
+  {title:"家庭成员",words:["mother","father","sister","brother"]},
+  {title:"交通工具",words:["bus","train","plane","bike"]},
+  {title:"身体部位",words:["head","hand","foot","eye"]}]},
+ {groups:[
+  {title:"乐器",words:["piano","guitar","violin","drum"]},
+  {title:"运动",words:["football","basketball","tennis","swimming"]},
+  {title:"饮料",words:["milk","juice","water","tea"]},
+  {title:"衣物",words:["shirt","dress","coat","hat"]}]},
+ {groups:[
+  {title:"happy 的同义词（高兴）",words:["happy","glad","joyful","cheerful"]},
+  {title:"big 的同义词（大）",words:["big","large","huge","giant"]},
+  {title:"fast 的同义词（快）",words:["fast","quick","rapid","swift"]},
+  {title:"smart 的同义词（聪明）",words:["smart","clever","bright","wise"]}]},
+ {groups:[
+  {title:"自然景观",words:["river","mountain","forest","ocean"]},
+  {title:"四季",words:["spring","summer","autumn","winter"]},
+  {title:"方向",words:["north","south","east","west"]},
+  {title:"一天的时间",words:["morning","noon","evening","night"]}]},
+ {groups:[
+  {title:"职业",words:["teacher","doctor","driver","farmer"]},
+  {title:"房间",words:["kitchen","bedroom","bathroom","study"]},
+  {title:"家具",words:["table","chair","bed","sofa"]},
+  {title:"电器/电子产品",words:["tv","fridge","computer","phone"]}]},
+ {groups:[
+  {title:"情绪感受",words:["happy","sad","angry","tired"]},
+  {title:"味道",words:["sweet","salty","sour","spicy"]},
+  {title:"材料",words:["wood","glass","plastic","metal"]},
+  {title:"形状",words:["circle","square","triangle","rectangle"]}]},
+ {groups:[
+  {title:"make 的搭配",words:["decision","mistake","progress","friends"]},
+  {title:"take 的搭配",words:["photo","shower","break","notes"]},
+  {title:"do 的搭配",words:["homework","exercise","business","housework"]},
+  {title:"play 的搭配",words:["football","piano","chess","games"]}]},
+ {groups:[
+  {title:"不规则复数",words:["children","men","women","teeth"]},
+  {title:"不可数名词",words:["water","rice","milk","bread"]},
+  {title:"动词 -ing 形式",words:["running","swimming","reading","writing"]},
+  {title:"动词过去式",words:["went","saw","ate","took"]}]},
+ {groups:[
+  {title:"以 un- 开头（否定）",words:["unhappy","unfair","unable","unlock"]},
+  {title:"形容词比较级",words:["bigger","smaller","faster","taller"]},
+  {title:"以 -ful 结尾",words:["helpful","careful","useful","beautiful"]},
+  {title:"以 -less 结尾",words:["hopeless","careless","useless","homeless"]}]}
+];
+var C=null;
+function startConnections(){
+  var p=CONN_PUZZLES[Math.floor(Math.random()*CONN_PUZZLES.length)];
+  var tiles=[];
+  p.groups.forEach(function(g,gi){g.words.forEach(function(w){tiles.push({w:w,g:gi});});});
+  C={puzzle:p,tiles:shuffle(tiles),selected:{},solved:[],mistakes:0,over:false};
+  S.playing=true;S.phase="connections";S.paused=false;
+  $("pauseOverlay").hidden=true;
+  $("qBadge").textContent="CONNECTIONS · 找同类";$("qBadge").className="q-badge";
+  $("qCount").textContent="16 词 · 4 组";
+  showTimer(false);setFeedback("");setActions("");
+  renderConnections("");
+  if(window.innerWidth<=700)setTimeout(function(){$("arena").scrollIntoView({behavior:"smooth",block:"start"});},60);
+}
+function renderConnections(msg){
+  var solvedHtml=C.solved.map(function(gi){
+    var g=C.puzzle.groups[gi];
+    return '<div class="c-group g'+gi+'"><div class="g-title">'+esc(g.title)+'</div><div class="g-words">'+g.words.join(" · ")+"</div></div>";
+  }).join("");
+  var tilesHtml=C.tiles.filter(function(t){return C.solved.indexOf(t.g)<0;}).map(function(t){
+    return '<button type="button" class="c-tile'+(C.selected[t.w]?" selected":"")+'" data-w="'+esc(t.w)+'">'+esc(t.w)+"</button>";
+  }).join("");
+  var dots="";
+  for(var i=0;i<4;i++)dots+='<span class="dot'+(i<4-C.mistakes?"":" off")+'"></span>';
+  var selCount=Object.keys(C.selected).length;
+  $("stage").innerHTML=
+    '<div class="q-prompt" style="text-align:center">选出 4 个同类的词</div>'+
+    '<div class="w-msg">'+esc(msg||"")+"</div>"+
+    (solvedHtml?'<div class="c-solved">'+solvedHtml+"</div>":"")+
+    (tilesHtml?'<div class="c-grid">'+tilesHtml+"</div>":"")+
+    (C.over?"":'<div class="c-mistakes">剩余机会 '+dots+"</div>"+
+    '<div class="c-actions"><button type="button" id="cShuffle">打乱</button>'+
+    '<button type="button" id="cClear" '+(selCount?"":"disabled")+'>取消选择</button>'+
+    '<button type="button" id="cSubmit" class="primary" '+(selCount===4?"":"disabled")+'>提交</button></div>');
+  $("stage").querySelectorAll(".c-tile").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      if(C.over)return;
+      var w=btn.dataset.w;
+      if(C.selected[w])delete C.selected[w];
+      else if(Object.keys(C.selected).length<4)C.selected[w]=true;
+      sfx("click");renderConnections("");
+    });
+  });
+  if(!C.over){
+    $("cShuffle").addEventListener("click",function(){C.tiles=shuffle(C.tiles);renderConnections("");});
+    $("cClear").addEventListener("click",function(){C.selected={};renderConnections("");});
+    $("cSubmit").addEventListener("click",connectionsSubmit);
+  }
+}
+function connectionsSubmit(){
+  if(!C||C.over)return;
+  var sel=Object.keys(C.selected);
+  if(sel.length!==4)return;
+  var groups={};
+  C.tiles.forEach(function(t){if(C.selected[t.w])groups[t.g]=(groups[t.g]||0)+1;});
+  var gkeys=Object.keys(groups);
+  if(gkeys.length===1){
+    var gi=+gkeys[0];
+    C.solved.push(gi);C.selected={};
+    S.score+=150;S.combo++;S.bestCombo=Math.max(S.bestCombo,S.combo);
+    sfx("correct");
+    if(C.solved.length>=4){connectionsEnd(true);return;}
+    renderConnections("对了！"+C.puzzle.groups[gi].title+" +150 分");
+  }else{
+    C.mistakes++;S.combo=0;sfx("wrong");
+    var near=gkeys.some(function(k){return groups[k]===3;});
+    if(C.mistakes>=4){connectionsEnd(false);return;}
+    renderConnections(near?"差一点：有 3 个是同类的":"不对，再想想主题");
+  }
+  renderStats();
+}
+function connectionsEnd(won){
+  C.over=true;S.playing=false;S.phase="ended";markDailyDone();
+  if(!won){
+    for(var gi=0;gi<4;gi++)if(C.solved.indexOf(gi)<0)C.solved.push(gi);
+    sfx("wrong");
+  }else sfx("fanfare");
+  renderConnections("");
+  setFeedback('<span class="verdict">'+(won?("全部找齐！错了 "+C.mistakes+" 次"):"机会用完了，答案在上面")+
+    '</span><br>记住每组的主题：'+C.puzzle.groups.map(function(g){return esc(g.title);}).join(" / "),
+    won?"good":"bad");
+  setActions('<button type="button" class="big-btn clip" id="cAgain">再来一局</button>'+
+    '<button type="button" class="big-btn ghost" id="cChange">换个模式</button>');
+  $("cAgain").addEventListener("click",function(){audioCtx();sfx("go");startConnections();});
+  $("cChange").addEventListener("click",function(){showStart();window.scrollTo({top:0,behavior:"smooth"});});
+  renderStats();
+}
+
 /* ================= 启动 ================= */
 buildModeTabs();
+renderStreak();
 showStart();
 </script>
 </body>
