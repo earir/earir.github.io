@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小游戏 · earir</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:linear-gradient(160deg,#0f1226,#1b1f3d 55%,#2a1e4f);color:#f3f4ff;min-height:100vh;padding:28px 18px 60px}
+  .wrap{max-width:980px;margin:0 auto}
+  .back{display:inline-block;color:#a5b4fc;text-decoration:none;font-size:16px;margin-bottom:14px}
+  h1{font-size:clamp(34px,6vw,52px);letter-spacing:2px}
+  h1 .neon{color:#22d3ee;text-shadow:0 0 18px rgba(34,211,238,.75)}
+  .sub{color:#c7cbe8;font-size:17px;margin:10px 0 30px;line-height:1.7}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media(max-width:700px){.grid{grid-template-columns:1fr}}
+  .card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:22px;overflow:hidden;cursor:pointer;transition:transform .25s,box-shadow .25s;text-align:left;color:inherit;font:inherit;width:100%}
+  .card:hover,.card:focus-visible{transform:translateY(-6px);box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 0 2px rgba(34,211,238,.5);outline:none}
+  .card svg{display:block;width:100%;height:auto}
+  .card .body{padding:18px 20px 22px}
+  .card h2{font-size:25px;margin-bottom:8px}
+  .tag{display:inline-block;font-size:13px;padding:3px 10px;border-radius:999px;background:rgba(34,211,238,.18);color:#67e8f9;margin-bottom:10px}
+  .tag.pink{background:rgba(244,114,182,.18);color:#f9a8d4}
+  .card p{color:#c7cbe8;font-size:16px;line-height:1.75}
+  .play{margin-top:14px;font-size:16px;font-weight:700;color:#facc15}
+  /* 弹窗 */
+  .overlay{position:fixed;inset:0;background:rgba(5,6,18,.72);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+  .overlay[hidden]{display:none}
+  .dialog{background:linear-gradient(165deg,#23264d,#171a38);border:1px solid rgba(255,255,255,.18);border-radius:24px;max-width:440px;width:100%;padding:34px 30px 28px;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.6);animation:pop .28s ease}
+  @keyframes pop{from{transform:scale(.86);opacity:0}to{transform:scale(1);opacity:1}}
+  .dialog .emoji{font-size:56px;line-height:1.1}
+  .dialog h2{font-size:27px;margin:14px 0 10px}
+  .dialog p{color:#c7cbe8;font-size:17px;line-height:1.8}
+  .btns{display:flex;gap:12px;margin-top:26px}
+  .btns button{flex:1;font:inherit;font-size:17px;font-weight:700;padding:14px 10px;border-radius:999px;border:none;cursor:pointer;min-height:54px}
+  .btn-back{background:rgba(255,255,255,.12);color:#e5e7ff}
+  .btn-ok{background:linear-gradient(90deg,#06b6d4,#8b5cf6);color:#fff;box-shadow:0 8px 22px rgba(99,102,241,.5)}
+  .btns button:active{transform:scale(.97)}
+  .shake{animation:shake .4s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/">← 回首页</a>
+  <h1>🎮 <span class="neon">小游戏</span></h1>
+  <p class="sub">赛车、打枪，都在这儿。不过先说好——进来容易，开始难。😏</p>
+  <div class="grid">
+    <button class="card" data-game="极速狂飙">
+      <svg viewBox="0 0 600 340" role="img" aria-label="赛车游戏画面">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#312e81"/><stop offset=".6" stop-color="#db2777"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+          <linearGradient id="car" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f87171"/><stop offset="1" stop-color="#b91c1c"/></linearGradient>
+        </defs>
+        <rect width="600" height="340" fill="url(#sky)"/>
+        <circle cx="470" cy="86" r="42" fill="#fde68a" opacity=".95"/>
+        <path d="M0 210 L120 140 L230 205 L340 130 L470 200 L600 145 L600 340 L0 340Z" fill="#1e1b4b" opacity=".85"/>
+        <path d="M185 340 L282 212 L318 212 L415 340Z" fill="#111827"/>
+        <path d="M296 340 L299 300 L301 300 L304 340Z M297 285 L299 258 L301 258 L303 285Z M298 245 L299.5 228 L300.5 228 L302 245Z" fill="#facc15"/>
+        <g>
+          <ellipse cx="300" cy="306" rx="128" ry="16" fill="#000" opacity=".45"/>
+          <path d="M188 296 Q196 262 248 254 L272 232 Q282 224 300 224 Q320 224 332 234 L356 254 Q404 262 412 296 L404 306 L196 306Z" fill="url(#car)"/>
+          <path d="M262 252 L282 234 Q290 229 300 229 Q312 229 320 235 L340 252Z" fill="#bae6fd"/>
+          <rect x="196" y="284" width="208" height="9" rx="4" fill="#7f1d1d"/>
+          <circle cx="228" cy="304" r="21" fill="#111827"/><circle cx="228" cy="304" r="10" fill="#9ca3af"/>
+          <circle cx="372" cy="304" r="21" fill="#111827"/><circle cx="372" cy="304" r="10" fill="#9ca3af"/>
+          <path d="M196 272 h34 l-6 12 h-28Z M370 272 h34 l-6 12 h-28Z" fill="#fef08a"/>
+          <path d="M150 250 h-58 M162 272 h-74 M150 294 h-52" stroke="#67e8f9" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+        </g>
+      </svg>
+      <div class="body">
+        <span class="tag">🏎️ 竞速</span>
+        <h2>极速狂飙</h2>
+        <p>落日赛道，一脚油门到底。漂移过弯、氮气加速，看谁先冲过终点线——方向盘已经给你擦亮了。</p>
+        <div class="play">▶ 开始游戏</div>
+      </div>
+    </button>
+    <button class="card" data-game="靶场神枪手">
+      <svg viewBox="0 0 600 340" role="img" aria-label="打枪游戏画面">
+        <defs>
+          <linearGradient id="range" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#082f2e"/><stop offset="1" stop-color="#134e4a"/></linearGradient>
+          <radialGradient id="target"><stop offset="0" stop-color="#ef4444"/><stop offset=".28" stop-color="#ef4444"/><stop offset=".3" stop-color="#fff"/><stop offset=".55" stop-color="#fff"/><stop offset=".57" stop-color="#ef4444"/><stop offset=".8" stop-color="#ef4444"/><stop offset=".82" stop-color="#fff"/><stop offset="1" stop-color="#fff"/></radialGradient>
+        </defs>
+        <rect width="600" height="340" fill="url(#range)"/>
+        <path d="M0 300 L600 300 L600 340 L0 340Z" fill="#052e2b"/>
+        <g stroke="#2dd4bf" stroke-width="2" opacity=".35"><path d="M60 0V300M180 0V300M300 0V300M420 0V300M540 0V300"/></g>
+        <rect x="392" y="238" width="10" height="66" fill="#78350f"/>
+        <circle cx="397" cy="168" r="78" fill="url(#target)" stroke="#111827" stroke-width="5"/>
+        <circle cx="410" cy="152" r="7" fill="#111827"/><circle cx="378" cy="186" r="7" fill="#111827"/>
+        <g>
+          <path d="M58 292 L300 196 L318 214 L120 306Z" fill="#1f2937"/>
+          <path d="M96 300 L150 252 L176 268 L140 312Z" fill="#374151"/>
+          <rect x="292" y="184" width="52" height="17" rx="6" transform="rotate(-22 292 184)" fill="#111827"/>
+          <rect x="168" y="222" width="58" height="14" rx="6" transform="rotate(-22 168 222)" fill="#4b5563"/>
+          <circle cx="205" cy="216" r="13" fill="none" stroke="#22d3ee" stroke-width="5"/>
+          <path d="M352 176 l34 -12 -10 20 24 4 -30 14 6 22 -22 -18 -20 14 4 -26 -24 -8 28 -6Z" fill="#facc15"/>
+        </g>
+        <g stroke="#facc15" stroke-width="3" opacity=".9"><circle cx="397" cy="168" r="104" fill="none" stroke-dasharray="10 12"/><path d="M397 40v34M397 262v34M269 168h34M491 168h34"/></g>
+      </svg>
+      <div class="body">
+        <span class="tag pink">🎯 射击</span>
+        <h2>靶场神枪手</h2>
+        <p>移动靶、限时连射，枪枪十环才叫神枪手。先深呼吸，瞄准了再扣扳机——手抖可不算。</p>
+        <div class="play">▶ 开始游戏</div>
+      </div>
+    </button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="dialog" id="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlg-title">
+    <div class="emoji" id="dlg-emoji">😏</div>
+    <h2 id="dlg-title"></h2>
+    <p id="dlg-text"></p>
+    <div class="btns">
+      <button class="btn-back" id="dlg-back">返回</button>
+      <button class="btn-ok" id="dlg-ok">确定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var overlay=document.getElementById('overlay'), dialog=document.getElementById('dialog');
+  var emoji=document.getElementById('dlg-emoji'), title=document.getElementById('dlg-title'), text=document.getElementById('dlg-text');
+  var btnBack=document.getElementById('dlg-back'), btnOk=document.getElementById('dlg-ok');
+  var onOk=null, onBack=null;
+  function show(e,t,x,okLabel,backLabel,okFn,backFn){
+    emoji.textContent=e; title.textContent=t; text.textContent=x;
+    btnOk.textContent=okLabel; btnBack.textContent=backLabel;
+    onOk=okFn; onBack=backFn;
+    overlay.hidden=false;
+    dialog.classList.remove('shake'); void dialog.offsetWidth; dialog.classList.add('shake');
+    btnOk.focus();
+  }
+  function hide(){ overlay.hidden=true; }
+  btnOk.addEventListener('click',function(){ if(onOk)onOk(); });
+  btnBack.addEventListener('click',function(){ if(onBack)onBack(); });
+  function goBack(){
+    if(window.history.length>1){ window.history.back(); }
+    else{ window.location.href='/'; }
+  }
+  // 入口拦截：两连弹窗
+  show('😏','哟，猜到你会点','小游戏嘛，谁不想点一下看看呢。不过先想清楚：今天的任务做完了吗？',
+    '确定，我要进','返回', function(){
+      show('🤨','还点？','行，够坚持。最后确认一次：进去以后可就没那么容易出来了哦。',
+        '确定，进！','返回', hide, goBack);
+    }, goBack);
+  // 游戏卡拦截：打卡弹窗后返回界面
+  document.querySelectorAll('.card').forEach(function(card){
+    card.addEventListener('click',function(){
+      show('🏆','先坚持 10 天任务打卡再来','「'+card.dataset.game+'」已经给你留好位置了。连续打卡 10 天完成任务，第十一天准时开玩，一言为定！',
+        '好，去打卡','返回', hide, hide);
+    });
+  });
+})();
+</script>
+</body>
+</html>
