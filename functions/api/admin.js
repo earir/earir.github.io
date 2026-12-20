@@ -25,7 +25,7 @@ export async function onRequestPost({ request, env }) {
     let done = 0;
     try {
       const data = JSON.parse(r.data || "{}");
-      done = Object.values(data).filter(Boolean).length;
+      done = Object.entries(data).filter(([k, v]) => /^\d{1,3}$/.test(k) && v === true).length;
     } catch {}
     return { id: r.id, username: r.username, created_at: r.created_at, done_lessons: done, last_active: r.updated_at || null };
   });
