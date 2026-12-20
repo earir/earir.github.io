@@ -1,0 +1,890 @@
+---
+import Layout from "../../layouts/Layout.astro";
+---
+<Layout title="🧠 学习方法闯关 · earir" description="六个被验证的学习方法，做成闯关：学一招，练一招。">
+<style is:global>
+  .wrap{max-width:1060px}
+  .study{font-size:18px;color:#1f2937}
+  .study .back{margin-top:26px}
+  .hero-card{background:rgba(255,255,255,.72);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.65);
+    border-radius:22px;padding:30px 32px;box-shadow:0 10px 36px rgba(0,0,0,.12);margin:22px 0 18px}
+  .hero-card h1{font-size:38px;margin:0 0 8px}
+  .hero-card p{font-size:18px;color:#374151;margin:0}
+  .authbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px;font-size:16px}
+  .authbar input{font-size:17px;padding:12px 14px;border:1.5px solid #cbd5e1;border-radius:12px;min-height:52px;background:#fff}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:12px 26px;
+    border:none;border-radius:14px;background:#0e7490;color:#fff;font-size:18px;font-weight:700;cursor:pointer;
+    box-shadow:0 4px 14px rgba(14,116,144,.3);transition:transform .15s,background .15s;-webkit-tap-highlight-color:transparent}
+  .btn:active{transform:scale(.97)}
+  .btn.ghost{background:#fff;color:#0e7490;border:2px solid #0e7490;box-shadow:none}
+  .btn.warn{background:#f59e0b;box-shadow:0 4px 14px rgba(245,158,11,.35)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .syncmsg{color:#6b7280;font-size:15px}
+  .map{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:18px 0 6px}
+  .node{background:rgba(255,255,255,.72);border:2px solid #e2e8f0;border-radius:16px;padding:14px 6px;text-align:center;
+    cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s,border-color .15s}
+  .node .n-ico{font-size:30px;line-height:1.2}
+  .node .n-name{font-size:15px;font-weight:700;margin-top:2px}
+  .node .n-star{font-size:14px;color:#f59e0b;min-height:20px}
+  .node.locked{opacity:.45;cursor:default}
+  .node.current{border-color:#0e7490;transform:translateY(-3px);box-shadow:0 8px 20px rgba(14,116,144,.22)}
+  .node.done{border-color:#34d399}
+  .scorebar{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 20px}
+  .pill{background:rgba(255,255,255,.78);border:1px solid #e2e8f0;border-radius:999px;padding:9px 18px;font-size:16px;font-weight:600}
+  .pill b{color:#0e7490}
+  .level{background:rgba(255,255,255,.78);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.65);
+    border-radius:22px;padding:28px 30px;box-shadow:0 10px 36px rgba(0,0,0,.1);margin:0 0 22px;display:none}
+  .level.show{display:block}
+  .level h2{font-size:28px;letter-spacing:0;text-transform:none;color:#1a1d21;margin:0 0 4px}
+  .level .sub{color:#6b7280;font-size:16.5px;margin-bottom:18px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  .learn h3,.play h3{font-size:20px;margin:16px 0 8px;color:#0e7490}
+  .learn h3:first-child,.play h3:first-child{margin-top:0}
+  .learn p{margin-bottom:12px;line-height:1.8}
+  .learn ul{margin:0 0 12px 22px;line-height:1.85}
+  .eg{background:#f0f9fb;border-left:5px solid #0e7490;border-radius:0 12px 12px 0;padding:12px 16px;margin:0 0 12px;line-height:1.75}
+  .eg b{color:#0e7490}
+  .pit{background:#fff7ed;border-left:5px solid #f59e0b;border-radius:0 12px 12px 0;padding:12px 16px;margin:0 0 12px;line-height:1.75}
+  .diagram{background:#fff;border:1.5px solid #e2e8f0;border-radius:16px;padding:16px;margin:0 0 14px;text-align:center}
+  .diagram svg{max-width:100%;height:auto}
+  .q{font-size:19px;font-weight:700;margin:18px 0 12px;line-height:1.6}
+  .q:first-child{margin-top:0}
+  .opts{display:grid;gap:12px}
+  .opt{text-align:left;background:#fff;border:2px solid #cbd5e1;border-radius:14px;padding:16px 18px;
+    font-size:17.5px;line-height:1.6;cursor:pointer;min-height:60px;-webkit-tap-highlight-color:transparent;transition:border-color .15s,background .15s}
+  .opt:active{transform:scale(.99)}
+  .opt.right{border-color:#10b981;background:#ecfdf5}
+  .opt.wrong{border-color:#ef4444;background:#fef2f2}
+  .opt:disabled{cursor:default;opacity:.92}
+  .fb{display:none;border-radius:14px;padding:14px 18px;margin-top:14px;line-height:1.75;font-size:17px}
+  .fb.ok{display:block;background:#ecfdf5;border:1.5px solid #6ee7b7}
+  .fb.no{display:block;background:#fef2f2;border:1.5px solid #fca5a5}
+  .fb.info{display:block;background:#f0f9fb;border:1.5px solid #a5d8e6}
+  .nextrow{margin-top:20px;display:flex;gap:12px;flex-wrap:wrap}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .fcard{background:linear-gradient(135deg,#0e7490,#155e75);color:#fff;border-radius:16px;padding:18px;
+    min-height:118px;display:flex;flex-direction:column;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .fcard .fc-tag{font-size:13px;opacity:.85;letter-spacing:1px}
+  .fcard .fc-front{font-size:21px;font-weight:800;margin:4px 0}
+  .fcard .fc-back{font-size:17px;line-height:1.6;display:none}
+  .fcard.flip .fc-back{display:block}
+  .fcard.flip .fc-front{font-size:16px;opacity:.85}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+  .chip{background:#fff;border:2px solid #cbd5e1;border-radius:999px;padding:12px 20px;font-size:17px;font-weight:700;
+    cursor:pointer;min-height:54px;-webkit-tap-highlight-color:transparent}
+  .chip.used{opacity:.35;cursor:default}
+  .chip.bad{border-color:#ef4444;background:#fef2f2}
+  .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+  .slot{border:2.5px dashed #94a3b8;border-radius:14px;min-height:78px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;font-size:16px;color:#64748b;padding:8px;text-align:center;background:#f8fafc}
+  .slot.filled{border-style:solid;border-color:#10b981;background:#ecfdf5;color:#065f46;font-weight:800;font-size:18px}
+  .timerwrap{text-align:center;padding:8px 0 2px}
+  .ringbox{position:relative;width:250px;height:250px;margin:0 auto}
+  .ringbox svg{transform:rotate(-90deg)}
+  .ringnum{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ringnum .t{font-size:56px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+  .ringnum .m{font-size:16px;color:#6b7280;margin-top:6px}
+  .tbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+  .presets{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .preset{background:#fff;border:2px solid #cbd5e1;border-radius:999px;padding:10px 20px;font-size:16.5px;font-weight:700;cursor:pointer;min-height:52px}
+  .preset.on{border-color:#0e7490;background:#f0f9fb;color:#0e7490}
+  .mistake{background:#fff;border:1.5px solid #e2e8f0;border-radius:16px;padding:16px 18px;margin-bottom:14px}
+  .mistake .mq{font-size:17.5px;line-height:1.65;margin-bottom:12px}
+  .mistake .mq b{color:#b45309}
+  .catrow{display:flex;flex-wrap:wrap;gap:9px}
+  .cat{background:#f8fafc;border:2px solid #cbd5e1;border-radius:999px;padding:10px 17px;font-size:16px;font-weight:700;cursor:pointer;min-height:52px}
+  .cat.right{border-color:#10b981;background:#ecfdf5}
+  .cat.wrong{border-color:#ef4444;background:#fef2f2}
+  .cat:disabled{cursor:default}
+  .goalrow{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+  .goalrow input{flex:1 1 260px;font-size:18px;padding:14px 16px;border:1.5px solid #cbd5e1;border-radius:14px;min-height:58px;background:#fff}
+  .week{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+  .day{width:52px;height:64px;border-radius:14px;background:#f1f5f9;border:1.5px solid #e2e8f0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;font-size:13px;color:#64748b}
+  .day .d-ico{font-size:22px}
+  .day.on{background:#ecfdf5;border-color:#6ee7b7;color:#065f46;font-weight:700}
+  .day.today{border-color:#0e7490;border-width:2.5px}
+  .settle{text-align:center}
+  .settle .grade{font-size:110px;font-weight:900;line-height:1.05;color:#0e7490}
+  .settle .total{font-size:24px;font-weight:800;margin:6px 0 16px}
+  .settle table{margin:0 auto 18px;border-collapse:collapse;font-size:17.5px}
+  .settle td{padding:8px 18px;border-bottom:1px solid #e2e8f0;text-align:left}
+  .settle td:last-child{text-align:right;font-weight:800}
+  @media (max-width:860px){
+    .cols{grid-template-columns:1fr}
+    .map{grid-template-columns:repeat(3,1fr)}
+    .hero-card{padding:24px 20px}.hero-card h1{font-size:30px}
+    .level{padding:22px 18px}.level h2{font-size:24px}
+    .study{font-size:17px}
+    .slots{grid-template-columns:repeat(2,1fr)}
+  }
+</style>
+<div class="study">
+  <a class="back" href="/">← 回主页</a>
+  <div class="hero-card">
+    <h1>🧠 学习方法闯关</h1>
+    <p>六关，六个学霸真正在用的方法。每关先看懂一招，再立刻上手练，练过关才能解锁下一关。全部通关有结算评级。</p>
+    <div class="authbar" id="authbar"></div>
+  </div>
+  <div class="map" id="map"></div>
+  <div class="scorebar">
+    <span class="pill">总分 <b id="totalScore">0</b> / 600</span>
+    <span class="pill">已通关 <b id="doneCount">0</b> / 6</span>
+    <span class="pill">打卡连胜 <b id="streakNum">0</b> 天</span>
+  </div>
+
+  <!-- 第1关 费曼学习法 -->
+  <section class="level" id="lv1">
+    <h2>第 1 关 · 🗣️ 费曼学习法</h2>
+    <div class="sub">一句话：能讲给别人听懂，才算真懂。</div>
+    <div class="cols">
+      <div class="learn">
+        <h3>这是什么</h3>
+        <p>物理学家费曼的办法：学完一个知识点，假装要讲给一个完全不懂的人听。不许照着书念，要用自己的话讲，越简单越好。</p>
+        <p>讲到卡壳、只能说「反正就是这样」的地方，就是你其实没懂的地方——回去补那一块，再讲一遍。</p>
+        <div class="diagram">
+          <svg width="420" height="110" viewBox="0 0 420 110">
+            <rect x="6" y="30" width="86" height="50" rx="12" fill="#f0f9fb" stroke="#0e7490" stroke-width="2"/>
+            <text x="49" y="52" text-anchor="middle" font-size="16" font-weight="700" fill="#155e75">学完</text>
+            <text x="49" y="72" text-anchor="middle" font-size="13" fill="#64748b">看懂了？</text>
+            <path d="M96 55 H126" stroke="#94a3b8" stroke-width="3" marker-end="url(#ar)"/>
+            <rect x="132" y="30" width="86" height="50" rx="12" fill="#f0f9fb" stroke="#0e7490" stroke-width="2"/>
+            <text x="175" y="52" text-anchor="middle" font-size="16" font-weight="700" fill="#155e75">讲出来</text>
+            <text x="175" y="72" text-anchor="middle" font-size="13" fill="#64748b">用自己的话</text>
+            <path d="M222 55 H252" stroke="#94a3b8" stroke-width="3" marker-end="url(#ar)"/>
+            <rect x="258" y="30" width="86" height="50" rx="12" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/>
+            <text x="301" y="52" text-anchor="middle" font-size="16" font-weight="700" fill="#b45309">卡壳处</text>
+            <text x="301" y="72" text-anchor="middle" font-size="13" fill="#64748b">= 没懂处</text>
+            <path d="M348 55 H378" stroke="#94a3b8" stroke-width="3" marker-end="url(#ar)"/>
+            <rect x="384" y="30" width="32" height="50" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+            <text x="400" y="61" text-anchor="middle" font-size="16" font-weight="700" fill="#065f46">补</text>
+            <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#94a3b8"/></marker></defs>
+          </svg>
+        </div>
+        <h3>为什么有用</h3>
+        <p>看书时「好像懂了」是错觉——眼睛认得字，不等于脑子会用。讲出来必须把知识重新组织一遍，漏洞藏不住。</p>
+        <h3>语数英怎么用</h3>
+        <div class="eg"><b>语文</b>：学完《桃花源记》，用自己的话给家人讲这个故事，讲不清的文言词就是要补的。</div>
+        <div class="eg"><b>数学</b>：讲「为什么负负得正」，能举出生活例子（欠债、方向）才算懂。</div>
+        <div class="eg"><b>英语</b>：讲清现在完成时和一般过去时的区别，自己编两个句子对比。</div>
+        <div class="pit"><b>常见坑</b>：对着书念一遍不叫讲；用一堆术语把人绕晕也不叫讲。听的人听不懂，先怀疑自己没讲清。</div>
+      </div>
+      <div class="play">
+        <h3>🎮 练习：抓出糊弄人的讲解</h3>
+        <p class="q">小明讲「光合作用」：「植物通过光合作用把光能转化成化学能，储存在有机物里，这个过程叫光合作用。」哪一句是糊弄？</p>
+        <div class="opts" data-q="f1">
+          <button class="opt" data-ok="0">「植物通过光合作用……」开头这句</button>
+          <button class="opt" data-ok="1">「这个过程叫光合作用」——用要解释的词解释它自己，等于没讲</button>
+          <button class="opt" data-ok="0">整段都没问题，讲得很专业</button>
+        </div>
+        <div class="fb" id="fb-f1"></div>
+        <p class="q">轮到你讲：哪种讲法是真讲懂了「负负得正」？</p>
+        <div class="opts" data-q="f2">
+          <button class="opt" data-ok="0">「负数乘负数等于正数，这是规定，背下来就行。」</button>
+          <button class="opt" data-ok="0">「因为负号和负号抵消了，所以是正的。」</button>
+          <button class="opt" data-ok="1">「往西走是负方向，倒着走也是负，倒着往西走其实是往东，所以结果是正的。」</button>
+        </div>
+        <div class="fb" id="fb-f2"></div>
+        <div class="nextrow"><button class="btn" data-next="2" disabled>解锁第 2 关 →</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第2关 主动回忆 -->
+  <section class="level" id="lv2">
+    <h2>第 2 关 · 🎯 主动回忆</h2>
+    <div class="sub">一句话：合上书自己想起来，比盯着书看十遍管用。</div>
+    <div class="cols">
+      <div class="learn">
+        <h3>这是什么</h3>
+        <p>学完别马上翻书确认。先合上书，逼自己把内容从脑子里「捞」出来：默写、口头复述、做题自测。想不起来再翻书看那一处。</p>
+        <h3>为什么有用</h3>
+        <p>记忆像肌肉，「提取」这个动作本身就在加固它。反复阅读只是让眼睛熟悉，考试时要的是能提取——练的和考的得是同一个动作。</p>
+        <h3>语数英怎么用</h3>
+        <div class="eg"><b>语文</b>：背古诗别一直盯着看，读两遍就合书默写，错哪句补哪句。</div>
+        <div class="eg"><b>数学</b>：公式先自己推导或默写一遍，再对答案。</div>
+        <div class="eg"><b>英语</b>：遮住中文看英文说意思，再遮住英文拼写单词。</div>
+        <div class="pit"><b>常见坑</b>：划线、抄笔记、反复读——看着很努力，其实大脑没干活。判断标准：你有没有「想不起来」的难受感？有，才在真学。</div>
+      </div>
+      <div class="play">
+        <h3>🎮 练习：遮挡自测卡</h3>
+        <p style="line-height:1.75;margin-bottom:12px">先看这 4 张卡片，记住它们（点卡片可翻面确认）。准备好后点「盖住，开始自测」，卡片会消失，凭记忆答题。</p>
+        <div class="cards" id="memCards">
+          <div class="fcard"><div class="fc-tag">语文</div><div class="fc-front">「落霞与孤鹜齐飞」下一句</div><div class="fc-back">秋水共长天一色</div></div>
+          <div class="fcard"><div class="fc-tag">数学</div><div class="fc-front">勾股定理</div><div class="fc-back">直角边 a² + b² = 斜边 c²</div></div>
+          <div class="fcard"><div class="fc-tag">英语</div><div class="fc-front">environment</div><div class="fc-back">环境</div></div>
+          <div class="fcard"><div class="fc-tag">常识</div><div class="fc-front">水的化学式</div><div class="fc-back">H₂O</div></div>
+        </div>
+        <div class="nextrow"><button class="btn warn" id="coverBtn">🙈 盖住，开始自测</button></div>
+        <div id="recallQuiz" style="display:none">
+          <p class="q">「落霞与孤鹜齐飞」的下一句是？</p>
+          <div class="opts" data-q="r1">
+            <button class="opt" data-ok="0">秋水共长天一色……不对，是「渔舟唱晚」</button>
+            <button class="opt" data-ok="1">秋水共长天一色</button>
+            <button class="opt" data-ok="0">孤帆远影碧空尽</button>
+          </div>
+          <div class="fb" id="fb-r1"></div>
+          <p class="q">environment 是什么意思？</p>
+          <div class="opts" data-q="r2">
+            <button class="opt" data-ok="0">政府</button>
+            <button class="opt" data-ok="1">环境</button>
+            <button class="opt" data-ok="0">实验</button>
+          </div>
+          <div class="fb" id="fb-r2"></div>
+          <p class="q">直角边是 3 和 4，斜边是几？（用刚记的勾股定理）</p>
+          <div class="opts" data-q="r3">
+            <button class="opt" data-ok="0">7</button>
+            <button class="opt" data-ok="1">5</button>
+            <button class="opt" data-ok="0">6</button>
+          </div>
+          <div class="fb" id="fb-r3"></div>
+        </div>
+        <div class="nextrow"><button class="btn" data-next="3" disabled>解锁第 3 关 →</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第3关 间隔复习 -->
+  <section class="level" id="lv3">
+    <h2>第 3 关 · 📅 间隔复习</h2>
+    <div class="sub">一句话：忘掉之前复习一次，记忆就续命；间隔越拉越长。</div>
+    <div class="cols">
+      <div class="learn">
+        <h3>这是什么</h3>
+        <p>人学完新东西忘得飞快：一天后只剩一半左右。但在快忘掉时复习一次，忘的速度就变慢。再复习，变得更慢。所以复习节奏是：<b>1 天后 → 3 天后 → 7 天后 → 15 天后</b>，间隔越拉越长，总次数反而少。</p>
+        <div class="diagram">
+          <svg width="440" height="190" viewBox="0 0 440 190">
+            <line x1="40" y1="160" x2="425" y2="160" stroke="#cbd5e1" stroke-width="2"/>
+            <line x1="40" y1="160" x2="40" y2="15" stroke="#cbd5e1" stroke-width="2"/>
+            <text x="14" y="30" font-size="13" fill="#64748b">记得</text>
+            <text x="14" y="52" font-size="13" fill="#64748b">多少</text>
+            <path d="M40 25 Q90 130 130 148" fill="none" stroke="#ef4444" stroke-width="3"/>
+            <path d="M130 40 Q185 115 225 138" fill="none" stroke="#f59e0b" stroke-width="3"/>
+            <path d="M225 42 Q290 100 335 122" fill="none" stroke="#0e7490" stroke-width="3"/>
+            <path d="M335 45 Q390 85 420 100" fill="none" stroke="#10b981" stroke-width="3"/>
+            <circle cx="40" cy="25" r="5" fill="#ef4444"/><circle cx="130" cy="40" r="5" fill="#f59e0b"/>
+            <circle cx="225" cy="42" r="5" fill="#0e7490"/><circle cx="335" cy="45" r="5" fill="#10b981"/>
+            <text x="40" y="182" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">学完</text>
+            <text x="130" y="182" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">1天后复习</text>
+            <text x="225" y="182" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">3天后</text>
+            <text x="335" y="182" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">7天后</text>
+            <text x="418" y="182" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">15天</text>
+          </svg>
+          <div style="font-size:14.5px;color:#64748b">每次复习把记忆拉回高位，而且掉得越来越慢</div>
+        </div>
+        <h3>语数英怎么用</h3>
+        <div class="eg"><b>英语</b>：新单词当天背完，第 2 天、第 4 天、第 8 天各快速过一遍，只看想不起来的。</div>
+        <div class="eg"><b>数学</b>：新题型做完，隔几天重做一道同类题，比当天连刷十道管用。</div>
+        <div class="eg"><b>语文</b>：文言实词、古诗默写，按这个节奏滚动复习。</div>
+        <div class="pit"><b>常见坑</b>：考前一晚突击——记得快忘得也快；还有每天把所有内容从头看一遍，浪费时间。复习时用上一关的「主动回忆」，别只看。</div>
+      </div>
+      <div class="play">
+        <h3>🎮 练习：排复习计划</h3>
+        <p style="line-height:1.75">今天学了 20 个新单词。点下面的时间卡，按顺序填进 4 个复习格子（点错了可以点格子撤销）。有两个是陷阱卡。</p>
+        <div class="slots" id="slots">
+          <div class="slot" data-slot="0">第 1 次复习</div>
+          <div class="slot" data-slot="1">第 2 次复习</div>
+          <div class="slot" data-slot="2">第 3 次复习</div>
+          <div class="slot" data-slot="3">第 4 次复习</div>
+        </div>
+        <div class="chips" id="dayChips">
+          <button class="chip" data-day="7">7 天后</button>
+          <button class="chip" data-day="exam">考前一晚突击</button>
+          <button class="chip" data-day="1">1 天后</button>
+          <button class="chip" data-day="15">15 天后</button>
+          <button class="chip" data-day="daily">每天从头看一遍</button>
+          <button class="chip" data-day="3">3 天后</button>
+        </div>
+        <div class="fb" id="fb-plan"></div>
+        <div class="nextrow"><button class="btn" data-next="4" disabled>解锁第 4 关 →</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第4关 番茄钟 -->
+  <section class="level" id="lv4">
+    <h2>第 4 关 · 🍅 番茄钟</h2>
+    <div class="sub">一句话：专注 25 分钟，休息 5 分钟，手机放远点。</div>
+    <div class="cols">
+      <div class="learn">
+        <h3>这是什么</h3>
+        <p>把学习切成小块：定一个任务，计时 25 分钟只做它，时间到强制休息 5 分钟（站起来、喝水、看远处），然后下一轮。4 轮后休息久一点。</p>
+        <h3>为什么有用</h3>
+        <p>「写完所有作业」听着就累，大脑想逃；「专注 25 分钟」就容易开始。而且知道休息马上就来，专注时不容易摸手机——摸手机的冲动大多撑不过几分钟。</p>
+        <h3>语数英怎么用</h3>
+        <div class="eg"><b>数学</b>：一个番茄只攻一类题，25 分钟到就停，没做完下轮继续。</div>
+        <div class="eg"><b>英语</b>：一个番茄背单词+自测，休息时不刷视频，刷了就回不来了。</div>
+        <div class="eg"><b>语文</b>：阅读理解限时一个番茄，练考试节奏。</div>
+        <div class="pit"><b>常见坑</b>：休息 5 分钟变成刷手机 30 分钟；还有一轮里又做数学又回消息。休息就真休息，手机放另一个房间最好。</div>
+      </div>
+      <div class="play">
+        <h3>🎮 练习：真番茄钟 + 60 秒专注挑战</h3>
+        <p style="line-height:1.75">先在下面写这一轮要做的事，点「60 秒挑战」完整专注一分钟（别切走、别暂停）就算过关。平时学习用 25 分钟正式版。</p>
+        <div class="goalrow"><input id="pomoTask" type="text" placeholder="这一轮做什么？比如：数学错题 3 道" maxlength="40"></div>
+        <div class="timerwrap">
+          <div class="ringbox">
+            <svg width="250" height="250" viewBox="0 0 250 250">
+              <circle cx="125" cy="125" r="112" fill="none" stroke="#e2e8f0" stroke-width="14"/>
+              <circle id="ring" cx="125" cy="125" r="112" fill="none" stroke="#0e7490" stroke-width="14"
+                stroke-linecap="round" stroke-dasharray="703.7" stroke-dashoffset="0"/>
+            </svg>
+            <div class="ringnum"><div class="t" id="ringTime">25:00</div><div class="m" id="ringMode">准备开始</div></div>
+          </div>
+          <div class="tbtns">
+            <button class="btn" id="pomoStart">▶ 开始专注</button>
+            <button class="btn ghost" id="pomoPause" disabled>⏸ 暂停</button>
+            <button class="btn ghost" id="pomoReset">↺ 重置</button>
+          </div>
+          <div class="presets">
+            <button class="preset" data-min="1" id="presetChallenge">⚡ 60 秒挑战（过关用）</button>
+            <button class="preset on" data-min="25">25 分钟专注</button>
+            <button class="preset" data-min="5">5 分钟休息</button>
+            <button class="preset" data-min="45">45 分钟深水区</button>
+          </div>
+          <p style="margin-top:14px;color:#64748b;font-size:16px">已完成番茄：<b id="pomoCount" style="color:#0e7490">0</b> 个</p>
+        </div>
+        <div class="fb" id="fb-pomo"></div>
+        <div class="nextrow"><button class="btn" data-next="5" disabled>解锁第 5 关 →</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第5关 错题本 -->
+  <section class="level" id="lv5">
+    <h2>第 5 关 · 📕 错题本</h2>
+    <div class="sub">一句话：错题不是耻辱，是提分地图——先归类，再重做。</div>
+    <div class="cols">
+      <div class="learn">
+        <h3>这是什么</h3>
+        <p>把错题记下来不算完，关键两步：<b>①归类</b>——这道题错在哪类原因；<b>②重做</b>——隔几天不看答案再做一遍，做对了才算过。</p>
+        <p>错题就四类：<b>概念不清</b>（知识点没懂）、<b>方法不会</b>（懂概念但没想到解法）、<b>审题漏看</b>（条件/单位/问法看错）、<b>计算粗心</b>（会做但算错抄错）。</p>
+        <h3>为什么有用</h3>
+        <p>归类后你会发现：大部分分不是丢在「太难」，而是丢在固定的一两类毛病上。治好一类，整片分回来。考前只看错题本，比重刷整本练习册高效得多。</p>
+        <h3>语数英怎么用</h3>
+        <div class="eg"><b>数学</b>：每道错题标类别，周末重做本周错题，连对两次移出本子。</div>
+        <div class="eg"><b>英语</b>：错的语法点记例句，归类是时态还是介词搭配。</div>
+        <div class="eg"><b>语文</b>：阅读理解错题看是没读懂原文，还是答题没踩中得分点。</div>
+        <div class="pit"><b>常见坑</b>：抄题抄答案抄得很漂亮，但从不重做——那是书法练习。还有把所有错都归为「粗心」，粗心底下往往藏着概念不清。</div>
+      </div>
+      <div class="play">
+        <h3>🎮 练习：错题归类大作战</h3>
+        <p style="line-height:1.75;margin-bottom:14px">6 道错题，给每道选对错误类别。选完立刻知道对错。</p>
+        <div id="mistakes"></div>
+        <div class="fb" id="fb-mistake"></div>
+        <div class="nextrow"><button class="btn" data-next="6" disabled>解锁第 6 关 →</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第6关 小目标+打卡 -->
+  <section class="level" id="lv6">
+    <h2>第 6 关 · 🔥 小目标 + 打卡</h2>
+    <div class="sub">一句话：目标小到不可能失败，连胜断了最可惜。</div>
+    <div class="cols">
+      <div class="learn">
+        <h3>这是什么</h3>
+        <p>别定「这学期英语冲到 120 分」这种大目标——太远，每天都像没进展。拆成今天就能完成的小目标：「背 15 个单词」「重做 3 道错题」，完成就打卡。</p>
+        <h3>为什么有用</h3>
+        <p>主动学习靠的不是意志力，是反馈。打卡连胜会变成一种「不想断」的力量——游戏里连胜、签到就是这个原理。连续 7 天后，学习会开始变成习惯，启动成本越来越低。</p>
+        <h3>语数英怎么用</h3>
+        <div class="eg"><b>英语</b>：每天 15 个单词+自测，打卡，30 天就是 450 个。</div>
+        <div class="eg"><b>数学</b>：每天重做 3 道错题，周末清零错题本。</div>
+        <div class="eg"><b>语文</b>：每天读 10 分钟+摘抄一句好句。</div>
+        <div class="pit"><b>常见坑</b>：目标定太大，第一天没完成就放弃；还有只打卡不干活——打卡是记录，不是目的。某天真没做到，第二天补上，别让它变两天。</div>
+      </div>
+      <div class="play">
+        <h3>🎮 练习：拆目标 + 今日打卡</h3>
+        <p class="q">「数学想提分」，哪种拆法最容易坚持？</p>
+        <div class="opts" data-q="g1">
+          <button class="opt" data-ok="0">每天刷一整套卷子，刷到满分</button>
+          <button class="opt" data-ok="1">每天重做 3 道错题，做完打卡</button>
+          <button class="opt" data-ok="0">周末突击学 6 小时数学</button>
+        </div>
+        <div class="fb" id="fb-g1"></div>
+        <p class="q">定你今天的小目标，然后打卡：</p>
+        <div class="chips" id="goalChips">
+          <button class="chip">背 15 个英语单词</button>
+          <button class="chip">重做 3 道数学错题</button>
+          <button class="chip">默写一首古诗</button>
+          <button class="chip">专注 2 个番茄钟</button>
+        </div>
+        <div class="goalrow">
+          <input id="goalInput" type="text" placeholder="或自己写一个今天能做完的小目标" maxlength="40">
+        </div>
+        <div class="week" id="weekRow"></div>
+        <p style="font-size:16.5px;color:#475569">连胜 <b id="streakNum2" style="color:#0e7490">0</b> 天 · 累计打卡 <b id="totalDays" style="color:#0e7490">0</b> 天</p>
+        <div class="nextrow"><button class="btn warn" id="checkinBtn">🔥 完成今日目标，打卡</button></div>
+        <div class="fb" id="fb-checkin"></div>
+        <div class="nextrow"><button class="btn" id="finishBtn" disabled>🏁 查看结算</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 结算 -->
+  <section class="level settle" id="settle">
+    <h2 style="text-align:center">🏆 闯关结算</h2>
+    <div class="grade" id="gradeLetter">S</div>
+    <div class="total" id="gradeText"></div>
+    <table id="settleTable"></table>
+    <p style="line-height:1.85;max-width:640px;margin:0 auto 18px" id="gradeTip"></p>
+    <div class="nextrow" style="justify-content:center">
+      <button class="btn" id="againBtn">↺ 再练一轮（刷分）</button>
+      <a class="btn ghost" href="/game/" style="text-decoration:none">🎮 去词力竞技场</a>
+      <a class="btn ghost" href="/learn/" style="text-decoration:none">📚 每日学习</a>
+    </div>
+  </section>
+</div>
+<script is:inline>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var LEVELS=[
+  {n:1,ico:"🗣️",name:"费曼法"},
+  {n:2,ico:"🎯",name:"主动回忆"},
+  {n:3,ico:"📅",name:"间隔复习"},
+  {n:4,ico:"🍅",name:"番茄钟"},
+  {n:5,ico:"📕",name:"错题本"},
+  {n:6,ico:"🔥",name:"小目标打卡"}
+];
+function todayStr(d){d=d||new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function emptyState(){return {scores:{},unlocked:1,days:[],goal:"",pomo:0,updatedAt:""};}
+function loadLocal(){
+  try{var s=JSON.parse(localStorage.getItem("study-progress-v1")||"null");
+    if(s&&typeof s==="object")return Object.assign(emptyState(),s);}catch(e){}
+  return emptyState();
+}
+var S=loadLocal();
+var AUTH={user:"",token:"",cloud:false,status:""};
+try{AUTH.token=localStorage.getItem("learn-token")||"";AUTH.user=localStorage.getItem("learn-current-user")||"";}catch(e){}
+
+function saveLocal(){try{localStorage.setItem("study-progress-v1",JSON.stringify(S));}catch(e){}}
+function streak(){
+  var set={};S.days.forEach(function(d){set[d]=1;});
+  var d=new Date(),c=0;
+  if(!set[todayStr(d)])d.setDate(d.getDate()-1);
+  while(set[todayStr(d)]){c++;d.setDate(d.getDate()-1);}
+  return c;
+}
+function totalScore(){var t=0;LEVELS.forEach(function(l){t+=S.scores[l.n]||0;});return t;}
+function doneCount(){var c=0;LEVELS.forEach(function(l){if(S.scores[l.n]!=null)c++;});return c;}
+function stars(score){if(score==null)return "";if(score>=90)return "★★★";if(score>=70)return "★★☆";return "★☆☆";}
+
+function renderMap(){
+  var map=$("map");map.innerHTML="";
+  LEVELS.forEach(function(l){
+    var locked=l.n>S.unlocked, done=S.scores[l.n]!=null;
+    var div=document.createElement("div");
+    div.className="node"+(locked?" locked":"")+(done?" done":"")+((!done&&!locked)?" current":"");
+    div.innerHTML='<div class="n-ico">'+(locked?"🔒":l.ico)+'</div><div class="n-name">第'+l.n+"关 "+l.name+'</div><div class="n-star">'+stars(S.scores[l.n])+"</div>";
+    if(!locked)div.addEventListener("click",function(){showLevel(l.n,true);});
+    map.appendChild(div);
+  });
+  $("totalScore").textContent=totalScore();
+  $("doneCount").textContent=doneCount();
+  $("streakNum").textContent=streak();
+  var s2=$("streakNum2");if(s2)s2.textContent=streak();
+  var td=$("totalDays");if(td)td.textContent=S.days.length;
+}
+function showLevel(n,scroll){
+  LEVELS.forEach(function(l){
+    var el=$("lv"+l.n);
+    if(el)el.classList.toggle("show",l.n<=S.unlocked);
+  });
+  if(scroll){var t=$("lv"+n);if(t)t.scrollIntoView({behavior:"smooth",block:"start"});}
+}
+function completeLevel(n,score){
+  score=Math.max(0,Math.min(100,Math.round(score)));
+  if(S.scores[n]==null||score>S.scores[n])S.scores[n]=score;
+  if(n<6&&S.unlocked<n+1)S.unlocked=n+1;
+  S.updatedAt=new Date().toISOString();
+  saveLocal();renderMap();showLevel(n,false);syncCloud();
+  var btn=document.querySelector('#lv'+n+' [data-next]');
+  if(btn)btn.disabled=false;
+  if(n===6)$("finishBtn").disabled=false;
+}
+document.querySelectorAll("[data-next]").forEach(function(btn){
+  btn.addEventListener("click",function(){showLevel(+btn.dataset.next,true);});
+});
+
+/* ---------- 通用选择题：答对才锁定，答错扣分可重试 ---------- */
+var quizState={};
+function bindQuiz(qid,level,points,onDone,fbOk,fbNo){
+  var box=document.querySelector('[data-q="'+qid+'"]');
+  if(!box)return;
+  quizState[qid]={level:level,points:points,left:points,done:false,onDone:onDone};
+  box.querySelectorAll(".opt").forEach(function(opt){
+    opt.addEventListener("click",function(){
+      var st=quizState[qid];if(st.done||opt.disabled)return;
+      var fb=$("fb-"+qid);
+      if(opt.dataset.ok==="1"){
+        st.done=true;opt.classList.add("right");
+        box.querySelectorAll(".opt").forEach(function(o){o.disabled=true;});
+        if(fb){fb.className="fb ok";fb.innerHTML="✅ 答对了！"+(fbOk||"");}
+        st.earned=Math.max(Math.round(points*0.4),st.left);
+        if(onDone)onDone(st.earned);
+      }else{
+        opt.classList.add("wrong");opt.disabled=true;
+        st.left-=Math.round(points*0.35);
+        if(fb){fb.className="fb no";fb.innerHTML="❌ 不对，再想想。"+(fbNo||"");}
+      }
+    });
+  });
+}
+function levelScoreFromQuizzes(level,qids,extra){
+  var sum=extra||0,all=true;
+  qids.forEach(function(q){var st=quizState[q];if(!st||!st.done)all=false;else sum+=st.earned||0;});
+  if(all)completeLevel(level,sum);
+}
+
+/* 第1关 */
+bindQuiz("f1",1,50,function(){levelScoreFromQuizzes(1,["f1","f2"]);},
+  "用「光合作用」解释光合作用，听的人还是不知道发生了什么。真讲法：植物吃阳光+水+空气，长出糖，把能量存起来。",
+  "提示：哪句把要解释的词又说了一遍？");
+bindQuiz("f2",1,50,function(){levelScoreFromQuizzes(1,["f1","f2"]);},
+  "有画面、有例子，听的人一下就懂，这就是费曼法。",
+  "「这是规定」和「抵消了」都是糊弄——换成生活里的画面试试。");
+
+/* 第2关 */
+document.querySelectorAll(".fcard").forEach(function(c){
+  c.addEventListener("click",function(){c.classList.toggle("flip");});
+});
+$("coverBtn").addEventListener("click",function(){
+  $("memCards").style.display="none";
+  this.style.display="none";
+  $("recallQuiz").style.display="block";
+});
+bindQuiz("r1",2,34,function(){levelScoreFromQuizzes(2,["r1","r2","r3"]);},"合上书想起来的，才是真记住的。","在脑子里把卡片翻出来看看。");
+bindQuiz("r2",2,33,function(){levelScoreFromQuizzes(2,["r1","r2","r3"]);} ,"environment = 环境，这个词以后用间隔复习巩固。","想想卡片上英语那张。");
+bindQuiz("r3",2,33,function(){levelScoreFromQuizzes(2,["r1","r2","r3"]);} ,"3²+4²=25，斜边 5。公式会用了，才算记住。","a²+b²=c²，代进去算。");
+
+/* 第3关 排计划 */
+(function(){
+  var order=["1","3","7","15"],filled=[],wrong=0,done=false;
+  var slots=document.querySelectorAll("#slots .slot");
+  var chips=document.querySelectorAll("#dayChips .chip");
+  function render(){
+    slots.forEach(function(s,i){
+      if(filled[i]){s.className="slot filled";s.textContent=filled[i]+" 天后 ✓";}
+      else{s.className="slot";s.textContent="第 "+(i+1)+" 次复习";}
+    });
+    chips.forEach(function(c){
+      c.classList.toggle("used",filled.indexOf(c.dataset.day)>=0);
+    });
+  }
+  slots.forEach(function(s){
+    s.addEventListener("click",function(){
+      var i=+s.dataset.slot;
+      if(done||!filled[i])return;
+      filled=filled.slice(0,i);render();
+    });
+  });
+  chips.forEach(function(c){
+    c.addEventListener("click",function(){
+      if(done||filled.indexOf(c.dataset.day)>=0)return;
+      var fb=$("fb-plan"),day=c.dataset.day;
+      if(day==="exam"||day==="daily"){
+        wrong++;c.classList.add("bad");
+        fb.className="fb no";
+        fb.innerHTML=day==="exam"?"❌ 考前突击记得快忘得也快，而且没时间补漏洞。":"❌ 每天从头看一遍太费时间，还大多是「看着眼熟」假复习。";
+        return;
+      }
+      if(day!==order[filled.length]){
+        wrong++;c.classList.add("bad");
+        setTimeout(function(){c.classList.remove("bad");},900);
+        fb.className="fb no";fb.innerHTML="❌ 顺序不对：间隔要越拉越长，先短后长。";
+        return;
+      }
+      filled.push(day);render();
+      if(filled.length===4){
+        done=true;
+        fb.className="fb ok";
+        fb.innerHTML="✅ 计划排对了：1 天后 → 3 天后 → 7 天后 → 15 天后。只复习 4 次，比每天看一遍省时，记得还牢。";
+        completeLevel(3,Math.max(40,100-wrong*15));
+      }else{
+        fb.className="fb info";fb.innerHTML="对，继续排下一次。";
+      }
+    });
+  });
+  render();
+})();
+
+/* 第4关 番茄钟 */
+(function(){
+  var totalSec=25*60,leftSec=totalSec,timer=null,endAt=0,challenge=false,challengeSpoiled=false,running=false;
+  var CIRC=703.7;
+  function fmt(s){s=Math.max(0,Math.ceil(s));return ("0"+Math.floor(s/60)).slice(-2)+":"+("0"+(s%60)).slice(-2);}
+  function render(){
+    $("ringTime").textContent=fmt(leftSec);
+    $("ring").style.strokeDashoffset=String(CIRC*(1-leftSec/totalSec));
+    $("ring").style.stroke=challenge?"#f59e0b":"#0e7490";
+    $("pomoCount").textContent=S.pomo||0;
+  }
+  function beep(){
+    try{
+      var ctx=new (window.AudioContext||window.webkitAudioContext)();
+      [0,0.35,0.7].forEach(function(t){
+        var o=ctx.createOscillator(),g=ctx.createGain();
+        o.connect(g);g.connect(ctx.destination);
+        o.frequency.value=880;g.gain.value=0.15;
+        o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+0.25);
+      });
+    }catch(e){}
+    if(navigator.vibrate)navigator.vibrate([200,100,200]);
+  }
+  function stopTimer(){if(timer)clearInterval(timer);timer=null;running=false;$("pomoPause").disabled=true;$("pomoStart").disabled=false;}
+  function finish(){
+    stopTimer();leftSec=0;render();beep();
+    var fb=$("fb-pomo");
+    if(challenge){
+      fb.className="fb ok";
+      fb.innerHTML="✅ 60 秒专注挑战完成！这就是番茄钟的感觉：一个任务、一段时间、不碰手机。平时用 25 分钟版。";
+      completeLevel(4,challengeSpoiled?80:100);
+      challenge=false;
+    }else{
+      S.pomo=(S.pomo||0)+1;S.updatedAt=new Date().toISOString();saveLocal();syncCloud();render();
+      fb.className="fb ok";
+      fb.innerHTML="🍅 一个番茄完成！休息 5 分钟：站起来、喝水、看远处，别刷手机。";
+      $("ringMode").textContent="完成，休息一下";
+    }
+  }
+  function tick(){
+    leftSec=(endAt-Date.now())/1000;
+    if(leftSec<=0){finish();return;}
+    render();
+  }
+  $("pomoStart").addEventListener("click",function(){
+    if(leftSec<=0)leftSec=totalSec;
+    endAt=Date.now()+leftSec*1000;running=true;
+    timer=setInterval(tick,250);
+    this.disabled=true;$("pomoPause").disabled=false;
+    var task=($("pomoTask").value||"").trim();
+    $("ringMode").textContent=(challenge?"⚡ 专注挑战中":"专注中")+(task?"："+task:"");
+  });
+  $("pomoPause").addEventListener("click",function(){
+    if(challenge){challengeSpoiled=true;
+      var fb=$("fb-pomo");fb.className="fb info";fb.innerHTML="挑战中暂停了，这次完成得 80 分。真番茄钟里，暂停=这一轮作废，重新来。";}
+    stopTimer();$("ringMode").textContent="已暂停";
+  });
+  $("pomoReset").addEventListener("click",function(){
+    stopTimer();leftSec=totalSec;render();$("ringMode").textContent="准备开始";
+  });
+  document.querySelectorAll(".preset").forEach(function(p){
+    p.addEventListener("click",function(){
+      document.querySelectorAll(".preset").forEach(function(x){x.classList.remove("on");});
+      p.classList.add("on");
+      stopTimer();
+      challenge=(p.dataset.min==="1");
+      if(challenge)challengeSpoiled=false;
+      totalSec=(+p.dataset.min)*60;leftSec=totalSec;render();
+      $("ringMode").textContent=challenge?"60 秒挑战，准备好点开始":(+p.dataset.min===5?"休息时间":"准备开始");
+    });
+  });
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden&&running&&challenge){
+      challengeSpoiled=true;
+      var fb=$("fb-pomo");fb.className="fb info";fb.innerHTML="切走了！挑战完成得 80 分。专注就是不切走。";
+    }
+  });
+  render();
+})();
+
+/* 第5关 错题归类 */
+(function(){
+  var CATS=["概念不清","方法不会","审题漏看","计算粗心"];
+  var ITEMS=[
+    {q:"数学：解方程 2x+6=14，写成 2x=14+6。",a:"概念不清",why:"移项要变号，规则没懂透，不是粗心。"},
+    {q:"数学：应用题问「还剩多少」，算出了「一共多少」就交卷。",a:"审题漏看",why:"会做，但没看清问什么。圈出问题再动笔。"},
+    {q:"数学：几何证明，条件都懂，就是想不到作辅助线。",a:"方法不会",why:"概念没问题，缺的是解题套路，记下这类题的突破口。"},
+    {q:"数学：竖式 36×7 算成 242（正确 252），步骤全对。",a:"计算粗心",why:"方法概念都没问题，纯计算失误，验算能救。"},
+    {q:"英语：Yesterday I ___ to school. 选了 go。",a:"概念不清",why:"过去时概念没过关，yesterday 是信号词。"},
+    {q:"语文：阅读题问「作者为什么写这段」，答成了这段写了什么。",a:"审题漏看",why:"答非所问，先分清问的是内容还是作用。"}
+  ];
+  var box=$("mistakes"),answered=0,score=0;
+  ITEMS.forEach(function(item,idx){
+    var div=document.createElement("div");div.className="mistake";
+    div.innerHTML='<div class="mq"><b>错题 '+(idx+1)+"：</b>"+item.q+"</div>";
+    var row=document.createElement("div");row.className="catrow";
+    var tried=false;
+    CATS.forEach(function(cat){
+      var b=document.createElement("button");b.className="cat";b.textContent=cat;
+      b.addEventListener("click",function(){
+        if(b.disabled)return;
+        if(cat===item.a){
+          b.classList.add("right");
+          row.querySelectorAll(".cat").forEach(function(x){x.disabled=true;});
+          score+=tried?8:17;answered++;
+          var fb=$("fb-mistake");fb.className="fb ok";fb.innerHTML="✅ "+item.why;
+          if(answered===ITEMS.length){
+            fb.innerHTML="✅ 6 道全归类完了，得分 "+Math.min(100,score)+"。记住：先归类，再隔几天重做，做对才算过。";
+            completeLevel(5,Math.min(100,score));
+          }
+        }else{
+          tried=true;b.classList.add("wrong");b.disabled=true;
+          var fb=$("fb-mistake");fb.className="fb no";fb.innerHTML="❌ 再想想：是没懂、没想到方法、没看清题，还是算错了？";
+        }
+      });
+      row.appendChild(b);
+    });
+    div.appendChild(row);box.appendChild(div);
+  });
+})();
+
+/* 第6关 小目标打卡 */
+(function(){
+  var quizDone=false,checked=false;
+  function maybeDone(){if(quizDone&&checked)completeLevel(6,(quizState.g1.earned||0)+50);}
+  bindQuiz("g1",6,50,function(){quizDone=true;maybeDone();},
+    "小到每天都能完成，连胜才攒得起来。",
+    "目标太大或太集中，第一天就容易放弃。");
+  document.querySelectorAll("#goalChips .chip").forEach(function(c){
+    c.addEventListener("click",function(){$("goalInput").value=c.textContent.trim();});
+  });
+  if(S.goal)$("goalInput").value=S.goal;
+  function renderWeek(){
+    var row=$("weekRow");row.innerHTML="";
+    var names=["日","一","二","三","四","五","六"];
+    for(var i=6;i>=0;i--){
+      var d=new Date();d.setDate(d.getDate()-i);
+      var on=S.days.indexOf(todayStr(d))>=0;
+      var div=document.createElement("div");
+      div.className="day"+(on?" on":"")+(i===0?" today":"");
+      div.innerHTML='<div class="d-ico">'+(on?"🔥":"·")+"</div><div>周"+names[d.getDay()]+"</div>";
+      row.appendChild(div);
+    }
+    renderMap();
+  }
+  function refreshCheckin(){
+    var t=todayStr(),done=S.days.indexOf(t)>=0;
+    checked=done;
+    var btn=$("checkinBtn");
+    btn.disabled=done;
+    btn.textContent=done?"✅ 今天已打卡，明天继续":"🔥 完成今日目标，打卡";
+    renderWeek();
+  }
+  $("checkinBtn").addEventListener("click",function(){
+    var goal=($("goalInput").value||"").trim();
+    var fb=$("fb-checkin");
+    if(!goal){fb.className="fb no";fb.innerHTML="先定个今天的小目标（点上面的卡片或自己写），再打卡。";return;}
+    S.goal=goal;
+    var t=todayStr();
+    if(S.days.indexOf(t)<0)S.days.push(t);
+    S.days.sort();S.updatedAt=new Date().toISOString();
+    saveLocal();syncCloud();refreshCheckin();
+    fb.className="fb ok";
+    fb.innerHTML="🔥 打卡成功！连胜 "+streak()+" 天。明天同一时间再来，别让火灭了。";
+    maybeDone();
+  });
+  refreshCheckin();
+  if(S.days.indexOf(todayStr())>=0&&quizState.g1&&quizState.g1.done)maybeDone();
+})();
+
+/* 结算 */
+function showSettle(){
+  var total=totalScore();
+  var grade=total>=540?"S":total>=450?"A":total>=360?"B":"C";
+  var tips={
+    S:"六招全掌握。接下来别贪多：这周只用番茄钟+错题本，下周加上间隔复习，习惯一个个装。",
+    A:"很强了。看看哪关分最低，那招就是你的短板，这周重点练它。",
+    B:"方法都认识了，差的是用起来。先挑一招（推荐番茄钟）连用 7 天打卡。",
+    C:"没关系，方法这东西知道≠会用。重练一轮，或者先从每天打卡小目标开始。"
+  };
+  $("gradeLetter").textContent=grade;
+  $("gradeText").textContent="总分 "+total+" / 600 · 打卡连胜 "+streak()+" 天";
+  var html="";
+  LEVELS.forEach(function(l){
+    html+="<tr><td>"+l.ico+" 第"+l.n+"关 "+l.name+"</td><td>"+stars(S.scores[l.n])+" "+(S.scores[l.n]==null?"未完成":S.scores[l.n]+" 分")+"</td></tr>";
+  });
+  $("settleTable").innerHTML=html;
+  $("gradeTip").textContent=tips[grade];
+  $("settle").classList.add("show");
+  $("settle").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("finishBtn").addEventListener("click",showSettle);
+$("againBtn").addEventListener("click",function(){location.reload();});
+if(doneCount()===6)$("finishBtn").disabled=false;
+
+/* ---------- 账号与云同步（与词力竞技场/每日学习同一账号） ---------- */
+function renderAuth(){
+  var bar=$("authbar");
+  if(AUTH.token){
+    bar.innerHTML='<span>👤 <b>'+AUTH.user+"</b></span><span class=\"syncmsg\">"+(AUTH.status||"进度云同步中")+'</span><button class="btn ghost" id="logoutBtn" style="min-height:48px;padding:8px 18px;font-size:16px">退出</button>';
+    $("logoutBtn").addEventListener("click",function(){
+      AUTH.token="";AUTH.user="";AUTH.cloud=false;AUTH.status="";
+      try{localStorage.removeItem("learn-token");localStorage.removeItem("learn-current-user");}catch(e){}
+      renderAuth();
+    });
+  }else{
+    bar.innerHTML='<input id="authUser" type="text" placeholder="用户名" autocomplete="username">'
+      +'<input id="authPass" type="password" placeholder="密码" autocomplete="current-password">'
+      +'<button class="btn" id="loginBtn" style="min-height:52px">登录</button>'
+      +'<button class="btn ghost" id="regBtn" style="min-height:52px">注册</button>'
+      +'<span class="syncmsg">和词力竞技场、每日学习同一账号，登录后闯关进度和打卡跨设备同步；不登录也能玩，进度记本机。</span>';
+    $("loginBtn").addEventListener("click",function(){authRequest("/api/login");});
+    $("regBtn").addEventListener("click",function(){authRequest("/api/register");});
+  }
+}
+function authRequest(path){
+  var user=($("authUser").value||"").trim(),pass=$("authPass").value||"";
+  if(user.length<2){AUTH.status="用户名至少 2 位";alert(AUTH.status);return;}
+  if(pass.length<6){alert("密码至少 6 位");return;}
+  fetch(path,{method:"POST",headers:{"content-type":"application/json"},
+    body:JSON.stringify({username:user,password:pass})})
+  .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d};});})
+  .then(function(res){
+    if(!res.ok||!res.d.token)throw new Error(res.d.error||"登录失败");
+    AUTH.user=res.d.username;AUTH.token=res.d.token;
+    try{localStorage.setItem("learn-token",AUTH.token);localStorage.setItem("learn-current-user",AUTH.user);}catch(e){}
+    AUTH.status="已登录，同步中…";renderAuth();pullCloud();
+  }).catch(function(e){alert(e.message||"连接失败，进度先记本机");});
+}
+function mergeStudy(cloud,local){
+  var out=emptyState();
+  LEVELS.forEach(function(l){
+    var a=cloud.scores&&cloud.scores[l.n],b=local.scores&&local.scores[l.n];
+    var m=Math.max(a==null?-1:a,b==null?-1:b);
+    if(m>=0)out.scores[l.n]=m;
+  });
+  out.unlocked=Math.max(cloud.unlocked||1,local.unlocked||1);
+  var set={};(cloud.days||[]).concat(local.days||[]).forEach(function(d){if(/^\d{4}-\d{2}-\d{2}$/.test(d))set[d]=1;});
+  out.days=Object.keys(set).sort().slice(-400);
+  out.goal=local.goal||cloud.goal||"";
+  out.pomo=Math.max(cloud.pomo||0,local.pomo||0);
+  out.updatedAt=new Date().toISOString();
+  return out;
+}
+function pullCloud(){
+  if(!AUTH.token)return;
+  fetch("/api/progress",{headers:{"Authorization":"Bearer "+AUTH.token}})
+  .then(function(r){
+    if(r.status===401){AUTH.token="";AUTH.user="";AUTH.status="";
+      try{localStorage.removeItem("learn-token");localStorage.removeItem("learn-current-user");}catch(e){}
+      renderAuth();return null;}
+    if(!r.ok)throw new Error(r.status);
+    return r.json();
+  }).then(function(d){
+    if(!d)return;
+    var cloud=(d.progress&&d.progress.study)||{};
+    S=mergeStudy(cloud,S);saveLocal();
+    AUTH.cloud=true;AUTH.status="☁️ 云端已同步";
+    renderAuth();renderMap();showLevel(1,false);
+    if(doneCount()===6)$("finishBtn").disabled=false;
+    syncCloud();
+  }).catch(function(){AUTH.cloud=false;AUTH.status="云同步失败，进度记本机";renderAuth();});
+}
+function syncCloud(){
+  if(!AUTH.token)return;
+  fetch("/api/progress",{method:"POST",
+    headers:{"content-type":"application/json","Authorization":"Bearer "+AUTH.token},
+    body:JSON.stringify({study:S})})
+  .then(function(r){
+    if(r.status===401){AUTH.cloud=false;AUTH.status="登录已过期，进度记本机";renderAuth();return;}
+    if(!r.ok)throw new Error(r.status);
+    AUTH.cloud=true;AUTH.status="☁️ 云端已同步";renderAuth();
+  }).catch(function(){AUTH.cloud=false;AUTH.status="云同步失败，进度记本机";renderAuth();});
+}
+
+renderAuth();renderMap();showLevel(1,false);
+if(AUTH.token)pullCloud();
+})();
+</script>
+</Layout>

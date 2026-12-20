@@ -3,8 +3,9 @@ import { json, authUser, readBody, dbMissing } from "./_lib.js";
 // progress.data is a shared JSON object:
 //   numeric keys { "0": true, ... }  -> learn page lesson progress
 //   "game" sub-object                -> English game progress (streak/mistakes/modes)
-// Each client only sends its own part; the server merges so neither
-// overwrites the other.
+//   "study" sub-object               -> study-methods page (level scores/check-in days)
+// Each client only sends its own part; the server merges so none
+// overwrites the others.
 
 function cleanLearn(progress) {
   const clean = {};
@@ -54,6 +55,24 @@ function cleanGame(game) {
   return out;
 }
 
+function cleanStudy(study) {
+  if (!study || typeof study !== "object" || Array.isArray(study)) return null;
+  const out = { scores: {}, unlocked: 1, days: [], goal: "", pomo: 0 };
+  if (study.scores && typeof study.scores === "object" && !Array.isArray(study.scores)) {
+    for (const [k, v] of Object.entries(study.scores).slice(0, 20)) {
+      if (/^[1-9]\d?$/.test(k)) out.scores[k] = Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+    }
+  }
+  out.unlocked = Math.max(1, Math.min(6, Math.round(Number(study.unlocked) || 1)));
+  if (Array.isArray(study.days)) {
+    out.days = [...new Set(study.days.filter((d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort().slice(-400);
+  }
+  if (typeof study.goal === "string") out.goal = study.goal.slice(0, 60);
+  out.pomo = Math.max(0, Math.min(100000, Math.round(Number(study.pomo) || 0)));
+  if (typeof study.updatedAt === "string") out.updatedAt = study.updatedAt.slice(0, 40);
+  return out;
+}
+
 async function loadData(env, userId) {
   const row = await env.DB.prepare("SELECT data FROM progress WHERE user_id = ?").bind(userId).first();
   if (!row) return {};
@@ -78,7 +97,7 @@ export async function onRequestPost({ request, env }) {
   const user = await authUser(request, env);
   if (!user) return json({ error: "未登录或登录已过期" }, 401);
   const body = await readBody(request);
-  if (!body || (body.progress === undefined && body.game === undefined)) {
+  if (!body || (body.progress === undefined && body.game === undefined && body.study === undefined)) {
     return json({ error: "进度格式不对" }, 400);
   }
 
@@ -101,6 +120,14 @@ export async function onRequestPost({ request, env }) {
     merged.game = game;
   } else if (existing.game && typeof existing.game === "object") {
     merged.game = existing.game;
+  }
+
+  if (body.study !== undefined) {
+    const study = cleanStudy(body.study);
+    if (study === null) return json({ error: "学习进度格式不对" }, 400);
+    merged.study = study;
+  } else if (existing.study && typeof existing.study === "object") {
+    merged.study = existing.study;
   }
 
   await env.DB.prepare(
