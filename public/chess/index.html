@@ -39,8 +39,6 @@
   #scene.flat .piece{height:114%}
   .piece svg{width:100%;height:100%;display:block;overflow:visible}
   .piece svg path,.piece svg circle{stroke-linejoin:round;stroke-width:1.7}
-  .piece.w svg path,.piece.w svg circle{fill:url(#pieceGradW);stroke:#7a5c33}
-  .piece.b svg path,.piece.b svg circle{fill:url(#pieceGradB);stroke:#0d0906}
   .piece svg .detail{stroke:none}
   .piece.w svg .detail{fill:rgba(110,78,38,.45)}
   .piece.b svg .detail{fill:rgba(255,232,195,.4)}
@@ -86,14 +84,6 @@
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<linearGradient id="pieceGradW" x1="0" y1="0" x2="1" y2="0">
-<stop offset="0" stop-color="#fffdf6"/><stop offset=".38" stop-color="#f4e3c0"/><stop offset=".72" stop-color="#d3ab72"/><stop offset="1" stop-color="#a97e46"/>
-</linearGradient>
-<linearGradient id="pieceGradB" x1="0" y1="0" x2="1" y2="0">
-<stop offset="0" stop-color="#7d6248"/><stop offset=".38" stop-color="#42301f"/><stop offset=".72" stop-color="#20150d"/><stop offset="1" stop-color="#0e0906"/>
-</linearGradient>
-</defs></svg>
 <div class="wrap">
   <a class="back" href="/learn/">← 返回每日学习</a>
   <h1>♟️ 国际象棋</h1>
@@ -383,11 +373,22 @@ var PIECE_SHAPES={
  q:'<circle cx="29" cy="27" r="4.2"/><circle cx="40" cy="18" r="4.2"/><circle cx="50" cy="15" r="4.2"/><circle cx="60" cy="18" r="4.2"/><circle cx="71" cy="27" r="4.2"/><path d="M27 36 L33 23 L41 33 L50 20 L59 33 L67 23 L73 36 Q71 49 62 55 H38 Q29 49 27 36 Z"/><path d="M38 55 h24 q4 13 7 24 H31 q3-11 7-24 Z"/>'+PIECE_BASE,
  k:'<path d="M46.5 7 h7 v7 h7 v7 h-7 v7 h-7 v-7 h-7 v-7 h7 Z"/><path d="M31 46 Q31 29 50 29 Q69 29 69 46 Q69 55 60 59 H40 Q31 55 31 46 Z"/><path d="M40 59 h20 q4 10 7 20 H33 q3-10 7-20 Z"/>'+PIECE_BASE
 };
-function pieceSVG(t){return '<svg viewBox="0 0 100 100" aria-hidden="true">'+PIECE_SHAPES[t]+'</svg>';}
+var pieceUid=0;
+function pieceSVG(t,color){
+  pieceUid++;
+  var id="pg"+pieceUid;
+  var stops=color==="w"
+    ?'<stop offset="0" stop-color="#fffdf6"/><stop offset=".38" stop-color="#f4e3c0"/><stop offset=".72" stop-color="#d3ab72"/><stop offset="1" stop-color="#a97e46"/>'
+    :'<stop offset="0" stop-color="#7d6248"/><stop offset=".38" stop-color="#42301f"/><stop offset=".72" stop-color="#20150d"/><stop offset="1" stop-color="#0e0906"/>';
+  var stroke=color==="w"?"#7a5c33":"#0d0906";
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="'+id
+    +'" x1="0" y1="0" x2="1" y2="0">'+stops+'</linearGradient></defs><g fill="url(#'+id
+    +')" stroke="'+stroke+'">'+PIECE_SHAPES[t]+'</g></svg>';
+}
 function pieceEl(p){
   var sh=document.createElement("span");sh.className="pshadow";
   var sp=document.createElement("span");sp.className="piece "+colorOf(p);
-  sp.innerHTML=pieceSVG(p.toLowerCase());
+  sp.innerHTML=pieceSVG(p.toLowerCase(),colorOf(p));
   return [sh,sp];
 }
 var CNAME={k:"王",q:"后",r:"车",b:"象",n:"马",p:"兵"};
