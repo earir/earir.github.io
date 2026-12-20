@@ -7,88 +7,92 @@
 <meta name="description" content="国际象棋入门对弈：初级难度起步，赢一局升一级，带规则讲解和提示。">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(120% 80% at 50% 0%,#fdf9f0,#f1e7d2 70%,#e7d9bd);color:#263238;font-size:18px}
+  body{margin:0;font-family:"Nunito","PingFang SC","Microsoft YaHei",-apple-system,sans-serif;background:#fffdf5;color:#3c3c3c;font-size:18px;font-weight:600}
   .wrap{max-width:1060px;margin:0 auto;padding:18px 16px 90px}
-  a.back{color:#0e7490;text-decoration:none;font-weight:700;font-size:17px}
-  h1{font-size:32px;margin:10px 0 4px}
-  .sub{color:#5b6b73;margin:0 0 14px}
-  #authbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border:1.5px solid #e2ddd0;border-radius:16px;padding:12px 14px;margin-bottom:16px}
-  #authbar input{font-size:17px;padding:12px;border:1.5px solid #cbd5e1;border-radius:12px;min-height:52px;flex:1 1 140px}
-  .syncmsg{color:#64748b;font-size:15px;flex:1 1 220px}
+  a.back{color:#1cb0f6;text-decoration:none;font-weight:900;font-size:17px;text-transform:uppercase;letter-spacing:.5px}
+  h1{font-size:34px;margin:10px 0 4px;font-weight:900;color:#3c3c3c}
+  .sub{color:#777;margin:0 0 14px;line-height:1.55}
+  #authbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border:2px solid #e5e5e5;border-bottom-width:4px;border-radius:20px;padding:12px 14px;margin-bottom:16px}
+  #authbar input{font-size:17px;padding:12px;border:2px solid #e5e5e5;border-radius:14px;min-height:52px;flex:1 1 140px;font-family:inherit;font-weight:700}
+  .syncmsg{color:#777;font-size:15px;flex:1 1 220px}
   .layout{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
-  .boardbox{flex:0 0 auto;width:min(94vw,640px);margin:0 auto;container-type:inline-size;background:radial-gradient(130% 95% at 50% 0%,#96754e,#73552f 55%,#573d20);border-radius:22px;padding:14px 14px 8px;box-shadow:0 24px 48px rgba(70,45,18,.38),inset 0 2px 3px rgba(255,230,190,.45),inset 0 -6px 14px rgba(0,0,0,.35)}
-  #scene{perspective:1250px;perspective-origin:50% 32%;padding:10% 1.5% 0;margin-bottom:-4.5%}
-  #scene.flat{perspective:none;padding:0;margin-bottom:0}
-  #frame{position:relative;padding:2.4%;border-radius:12px;background:repeating-linear-gradient(93deg,rgba(0,0,0,.07) 0 2px,transparent 2px 9px),linear-gradient(145deg,#8a5f36,#6d4725 45%,#54351a);box-shadow:0 38px 46px rgba(35,20,8,.55),0 10px 18px rgba(35,20,8,.4),inset 0 2px 3px rgba(255,232,195,.6),inset 0 -3px 6px rgba(0,0,0,.45);transform:rotateX(32deg);transform-style:preserve-3d;transition:transform .55s ease}
-  #frame::after{content:"";position:absolute;left:4px;right:4px;bottom:-1px;height:2.6cqw;min-height:10px;background:linear-gradient(180deg,#4c3016,#2f1c0b);border-radius:0 0 10px 10px;transform-origin:50% 100%;transform:rotateX(-90deg)}
-  #scene.flat #frame{transform:none}
-  #scene.flat #frame::after{display:none}
-  #board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1/1;container-type:inline-size;border-radius:4px;touch-action:manipulation;user-select:none;-webkit-user-select:none;transform-style:preserve-3d;box-shadow:inset 0 0 0 2px rgba(60,38,16,.55),inset 0 0 34px rgba(90,55,20,.35)}
-  .sq{position:relative;cursor:pointer;min-width:0;min-height:0;transform-style:preserve-3d}
-  .sq.light{background:repeating-linear-gradient(88deg,rgba(160,110,55,.06) 0 2px,transparent 2px 8px),linear-gradient(150deg,#f6e2ba,#ecd3a4 60%,#e2c48d);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 3px rgba(146,104,55,.25),inset 0 0 0 1px rgba(120,80,35,.14)}
-  .sq.dark{background:repeating-linear-gradient(88deg,rgba(40,20,5,.09) 0 2px,transparent 2px 8px),linear-gradient(150deg,#b57f4e,#9a683c 60%,#85552c);box-shadow:inset 0 1px 0 rgba(255,220,180,.4),inset 0 -3px 5px rgba(70,40,15,.35),inset 0 0 0 1px rgba(60,35,12,.2)}
-  .sq.sel{box-shadow:inset 0 0 0 4px #0891b2,inset 0 0 22px rgba(8,145,178,.55)}
-  .sq.last{box-shadow:inset 0 0 0 4px rgba(234,179,8,.9),inset 0 0 20px rgba(234,179,8,.45)}
-  .sq.check{box-shadow:inset 0 0 0 4px #dc2626,inset 0 0 24px rgba(220,38,38,.65);background:linear-gradient(145deg,#fecaca,#f87171)}
-  .sq .dot{position:absolute;width:30%;height:30%;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.75),rgba(14,116,144,.55) 65%);box-shadow:0 2px 5px rgba(0,0,0,.3);pointer-events:none;z-index:2}
-  .sq .ring{position:absolute;inset:4%;border:5px solid rgba(14,116,144,.65);border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.28),inset 0 2px 6px rgba(0,0,0,.2);pointer-events:none;z-index:2}
-  .sq .coord{position:absolute;left:3px;bottom:1px;font-size:11px;font-weight:700;opacity:.75;pointer-events:none;z-index:3}
-  .sq.light .coord{color:#9a6a38}.sq.dark .coord{color:#f3ddba}
-  .piece{position:absolute;left:50%;bottom:1%;width:124%;height:188%;transform:translateX(-50%);transform-origin:50% 100%;pointer-events:none;z-index:2;filter:drop-shadow(2px 5px 4px rgba(30,18,6,.35))}
-  #scene:not(.flat) .piece{transform:translateX(-50%) rotateX(-32deg)}
-  #scene.flat .piece{height:114%}
+  .boardbox{flex:0 0 auto;width:min(94vw,640px);margin:0 auto;container-type:inline-size;background:#58cc02;border-radius:28px;padding:16px 16px 10px;box-shadow:0 6px 0 #46a302}
+  #scene{padding:0}
+  #frame{position:relative;padding:2.2%;border-radius:20px;background:#46a302}
+  #board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1/1;container-type:inline-size;border-radius:14px;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .sq{position:relative;cursor:pointer;min-width:0;min-height:0}
+  .sq.light{background:#fffff0}
+  .sq.dark{background:#8ee000}
+  .sq.sel{box-shadow:inset 0 0 0 5px #1cb0f6}
+  .sq.last{box-shadow:inset 0 0 0 5px #ffc800}
+  .sq.check{background:#ffb2b2;box-shadow:inset 0 0 0 5px #ff4b4b}
+  .sq .dot{position:absolute;left:50%;top:50%;width:32%;height:32%;transform:translate(-50%,-50%);border-radius:50%;background:rgba(28,176,246,.55);pointer-events:none;z-index:2}
+  .sq .ring{position:absolute;inset:5%;border:6px solid rgba(28,176,246,.7);border-radius:50%;pointer-events:none;z-index:2}
+  .sq .coord{position:absolute;left:4px;bottom:2px;font-size:11px;font-weight:900;opacity:.8;pointer-events:none;z-index:3}
+  .sq.light .coord{color:#58a700}.sq.dark .coord{color:#fff}
+  .piece{position:absolute;left:50%;bottom:3%;width:96%;height:96%;transform:translateX(-50%);pointer-events:none;z-index:2;transition:transform .15s}
+  .sq.sel .piece{transform:translateX(-50%) translateY(-6%) scale(1.08)}
   .piece svg{width:100%;height:100%;display:block;overflow:visible}
-  .piece svg path,.piece svg circle{stroke-linejoin:round;stroke-width:1.7}
+  .piece svg path,.piece svg circle,.piece svg ellipse{stroke-linejoin:round;stroke-linecap:round;stroke-width:3.2}
   .piece svg .detail{stroke:none}
-  .piece.w svg .detail{fill:rgba(110,78,38,.45)}
-  .piece.b svg .detail{fill:rgba(255,232,195,.4)}
-  .piece svg .hi{stroke:none;fill:rgba(255,255,255,.5)}
-  .piece.b svg .hi{fill:rgba(255,240,215,.28)}
-  .pshadow{position:absolute;left:50%;bottom:2%;width:82%;height:24%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at center,rgba(35,20,8,.5),rgba(35,20,8,.18) 60%,transparent 72%);pointer-events:none;z-index:1}
-  .sq.sel .piece{filter:drop-shadow(0 0 7px rgba(8,145,178,.85)) brightness(1.07)}
+  .piece.w svg .detail{fill:#d9d9d9}
+  .piece.b svg .detail{fill:#5a5a5a}
+  .piece svg .eye{stroke:none;fill:#3c3c3c}
+  .piece.b svg .eye{fill:#fff}
+  .piece svg .hi{stroke:none;fill:rgba(255,255,255,.55)}
+  .pshadow{position:absolute;left:50%;bottom:4%;width:70%;height:16%;transform:translateX(-50%);border-radius:50%;background:rgba(0,0,0,.14);pointer-events:none;z-index:1}
   .panel{flex:1 1 300px;min-width:280px}
-  .card{background:linear-gradient(180deg,#fff,#fbf8f1);border:1.5px solid #e2ddd0;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 6px 16px rgba(80,60,30,.10),inset 0 1px 0 #fff}
-  #status{font-size:21px;font-weight:800;margin:0 0 6px}
-  #tip{color:#5b6b73;margin:0;min-height:26px}
+  .card{background:#fff;border:2px solid #e5e5e5;border-bottom-width:4px;border-radius:20px;padding:16px;margin-bottom:14px}
+  #status{font-size:22px;font-weight:900;margin:0 0 6px}
+  #tip{color:#777;margin:0;min-height:26px;line-height:1.5}
   .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-  button{font-size:17px;font-weight:700;border:none;border-radius:14px;padding:14px 20px;min-height:56px;cursor:pointer;background:linear-gradient(180deg,#1493b3,#0e7490);color:#fff;box-shadow:0 4px 10px rgba(14,116,144,.35),inset 0 1px 0 rgba(255,255,255,.45)}button:active{transform:translateY(1px);box-shadow:0 2px 6px rgba(14,116,144,.35)}
-  button.ghost{background:#eef2f5;color:#334155;border:1.5px solid #cbd5e1}
+  button{font-family:inherit;font-size:16px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;border:none;border-radius:16px;padding:14px 20px;min-height:54px;cursor:pointer;background:#58cc02;color:#fff;box-shadow:0 4px 0 #46a302;transition:filter .1s}
+  button:hover{filter:brightness(1.06)}
+  button:active{transform:translateY(3px);box-shadow:0 1px 0 #46a302}
+  button.ghost{background:#fff;color:#1cb0f6;border:2px solid #e5e5e5;box-shadow:0 4px 0 #e5e5e5}
+  button.ghost:active{box-shadow:0 1px 0 #e5e5e5}
   button:disabled{opacity:.45;cursor:default}
   .levels{display:flex;flex-wrap:wrap;gap:8px}
-  .levels button{background:#eef2f5;color:#334155;border:1.5px solid #cbd5e1;min-height:52px;padding:10px 14px}
-  .levels button.on{background:#0e7490;color:#fff;border-color:#0e7490}
-  .cap{font-size:26px;min-height:34px;letter-spacing:2px}
-  .cap .w{color:#fff;text-shadow:0 0 2px #000,0 1px 2px rgba(0,0,0,.5)}
-  .cap .b{color:#211408;text-shadow:0 1px 2px rgba(255,235,200,.55)}
+  .levels button{background:#fff;color:#777;border:2px solid #e5e5e5;box-shadow:0 4px 0 #e5e5e5;min-height:52px;padding:10px 14px}
+  .levels button.on{background:#1cb0f6;color:#fff;border-color:#1cb0f6;box-shadow:0 4px 0 #1899d6}
+  .cap{font-size:26px;min-height:34px;letter-spacing:2px;color:#fff}
+  .cap .w{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+  .cap .b{color:#3c3c3c}
   #moves{max-height:190px;overflow:auto;font-size:16px;line-height:1.9;margin:0;padding-left:22px}
-  details.card summary{font-size:19px;font-weight:800;cursor:pointer;min-height:40px}
+  details.card summary{font-size:19px;font-weight:900;cursor:pointer;min-height:40px}
   details.card li{margin:8px 0;line-height:1.6}
-  #promo{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;z-index:9995;padding:20px}
-  #promo .box{background:#fff;border-radius:20px;padding:22px;text-align:center;max-width:440px;width:100%}
+  #promo{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9995;padding:20px}
+  #promo .box{background:#fff;border-radius:24px;padding:22px;text-align:center;max-width:440px;width:100%}
   #promo .opts{display:flex;gap:10px;justify-content:center;margin-top:14px}
-  #promo .opts button{font-size:44px;padding:10px 18px;background:#f0d9b5;color:#1a1a1a;border:2px solid #b58863}
-  .record{font-size:16px;color:#475569}
+  #promo .opts button{font-size:44px;padding:10px 18px;background:#ddf4ff;color:#3c3c3c;box-shadow:0 4px 0 #84d8ff}
+  .record{font-size:16px;color:#777}
   #reviewCard{display:none}
   #reviewCard.show{display:block}
   #reviewText{font-size:18px;line-height:1.65;margin:8px 0}
-  .tag{display:inline-block;border-radius:999px;padding:3px 12px;font-size:15px;font-weight:800;margin-right:8px}
-  .tag.good{background:#dcfce7;color:#166534}.tag.ok{background:#e0f2fe;color:#075985}
-  .tag.bad{background:#fee2e2;color:#991b1b}.tag.mid{background:#fef9c3;color:#854d0e}
-  #tacBoard{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:min(88vw,420px);aspect-ratio:1/1;container-type:inline-size;border:10px solid #6d4725;border-radius:12px;margin:14px auto 10px;touch-action:manipulation;user-select:none;-webkit-user-select:none;background:#6d4c2f;box-shadow:0 12px 26px rgba(60,38,18,.35),inset 0 2px 3px rgba(255,235,200,.5)}
-  #tacBoard .piece{height:116%}
+  .tag{display:inline-block;border-radius:999px;padding:3px 12px;font-size:15px;font-weight:900;margin-right:8px}
+  .tag.good{background:#d7ffb8;color:#58a700}.tag.ok{background:#ddf4ff;color:#1899d6}
+  .tag.bad{background:#ffdfe0;color:#ea2b2b}.tag.mid{background:#fff3c4;color:#e6a817}
+  #tacBoard{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:min(88vw,420px);aspect-ratio:1/1;container-type:inline-size;border:8px solid #58cc02;border-radius:20px;overflow:hidden;margin:14px auto 10px;touch-action:manipulation;user-select:none;-webkit-user-select:none;background:#58cc02}
   .taclist{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-  .taclist button{background:#eef2f5;color:#334155;border:1.5px solid #cbd5e1;min-height:52px;padding:8px 12px;font-size:16px}
-  .taclist button.done{background:#dcfce7;border-color:#86efac}
-  .taclist button.on{background:#0e7490;color:#fff;border-color:#0e7490}
-  .taclist button.locked{opacity:.45}
+  .taclist button{background:#fff;color:#777;border:2px solid #e5e5e5;box-shadow:0 4px 0 #e5e5e5;min-height:52px;padding:8px 12px;font-size:15px}
+  .taclist button.done{background:#d7ffb8;border-color:#a5ed6e;color:#58a700;box-shadow:0 4px 0 #a5ed6e}
+  .taclist button.on{background:#1cb0f6;color:#fff;border-color:#1cb0f6;box-shadow:0 4px 0 #1899d6}
+  .taclist button.locked{opacity:.5}
+  .hud{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fff;border:2px solid #e5e5e5;border-bottom-width:4px;border-radius:20px;padding:12px 16px;margin-bottom:16px}
+  .hud .flame{font-size:22px;font-weight:900;color:#ff9600}
+  .hud .gem{font-size:20px;font-weight:900;color:#1cb0f6}
+  .pbar{flex:1 1 180px;height:18px;background:#e5e5e5;border-radius:999px;overflow:hidden}
+  .pbar i{display:block;height:100%;background:#58cc02;border-radius:999px;transition:width .4s}
+  .hud .plabel{font-size:15px;font-weight:900;color:#777}
 </style>
 </head>
 <body>
 <div class="wrap">
   <a class="back" href="/learn/">← 返回每日学习</a>
   <h1>♟️ 国际象棋</h1>
-  <p class="sub">刚入门从初级开始，赢一局自动升一级。点一下自己的棋子，亮起的格子就是能走到的地方。立体视角看不清时，点「视角」切平面。</p>
+  <p class="sub">刚入门从初级开始，赢一局自动升一级。点一下自己的棋子，亮起的格子就是能走到的地方。点自己的棋子，蓝点就是能走到的地方。</p>
   <div id="authbar"></div>
+  <div class="hud"><span class="flame" id="hudWins">🔥 0 胜</span><div class="pbar"><i id="hudBar" style="width:20%"></i></div><span class="plabel" id="hudLevel">难度 1/5 · 初级</span><span class="gem" id="hudTac">💎 战术 0/12</span></div>
   <div class="layout">
     <div class="boardbox">
       <div class="cap" id="capTop"></div>
@@ -105,7 +109,7 @@
           <button id="hintBtn" class="ghost">提示一步</button>
           <button id="sideBtn" class="ghost">改执黑方</button>
           <button id="reviewBtn" class="ghost">复盘讲解</button>
-          <button id="viewBtn" class="ghost">视角：立体</button>
+          <button id="viewBtn" class="ghost" style="display:none">棋盘</button>
         </div>
       </div>
       <div class="card" id="reviewCard">
@@ -363,27 +367,21 @@ function bestMoveClean(st,depth){
 
 /* ---------- 界面与对局 ---------- */
 var GLYPH={k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"};
-/* 原创立体棋子造型（SVG 光影，非任何系统素材） */
-var PIECE_BASE='<path d="M24 93 L76 93 L71 83 Q50 77 29 83 Z"/><ellipse class="detail" cx="50" cy="84" rx="21" ry="3.2"/>';
+/* 原创圆润卡通棋子（粗描边+扁平色，风格致敬学习类 App，非任何品牌素材） */
+var PIECE_BASE='<rect x="24" y="82" width="52" height="12" rx="6"/>';
+var EYES='<circle class="eye" cx="43" cy="58" r="3"/><circle class="eye" cx="57" cy="58" r="3"/>';
 var PIECE_SHAPES={
- p:'<circle cx="50" cy="25" r="12.5"/><circle class="hi" cx="45" cy="20" r="4"/><path d="M37 41 Q50 34 63 41 L59 52 Q50 47 41 52 Z"/><path d="M41 52 L59 52 Q62 67 67 79 L33 79 Q38 67 41 52 Z"/>'+PIECE_BASE,
- r:'<path d="M31 15 h10 v10 h5 V15 h8 v10 h5 V15 h10 v24 H31 Z"/><path d="M34 39 h32 l-3 9 H37 Z"/><path d="M37 48 h26 q3 15 5 31 H32 q2-16 5-31 Z"/>'+PIECE_BASE,
- n:'<path d="M69 84 L69 59 Q69 45 58 34 L45 20 Q41 15 36 18 L31 11 Q27 8 26 14 L25 24 Q15 31 13 41 Q12 48 19 49 L30 50 Q35 50 36 55 L34 67 Q33 77 31 84 Z"/><path class="detail" d="M58 34 Q66 44 65 58 L69 59 Q69 45 58 34 Z"/><circle class="detail" cx="33" cy="30" r="2.6"/><circle class="detail" cx="19" cy="43" r="2"/>'+PIECE_BASE,
- b:'<circle cx="50" cy="13" r="5.5"/><path d="M50 19 Q67 33 65 52 Q63 67 50 71 Q37 67 35 52 Q33 33 50 19 Z"/><path class="detail" d="M43 33 L59 53 l-5.5 4.5 L37.5 37.5 Z"/><path d="M36 71 h28 l-3 9 H39 Z"/>'+PIECE_BASE,
- q:'<circle cx="29" cy="27" r="4.2"/><circle cx="40" cy="18" r="4.2"/><circle cx="50" cy="15" r="4.2"/><circle cx="60" cy="18" r="4.2"/><circle cx="71" cy="27" r="4.2"/><path d="M27 36 L33 23 L41 33 L50 20 L59 33 L67 23 L73 36 Q71 49 62 55 H38 Q29 49 27 36 Z"/><path d="M38 55 h24 q4 13 7 24 H31 q3-11 7-24 Z"/>'+PIECE_BASE,
- k:'<path d="M46.5 7 h7 v7 h7 v7 h-7 v7 h-7 v-7 h-7 v-7 h7 Z"/><path d="M31 46 Q31 29 50 29 Q69 29 69 46 Q69 55 60 59 H40 Q31 55 31 46 Z"/><path d="M40 59 h20 q4 10 7 20 H33 q3-10 7-20 Z"/>'+PIECE_BASE
+ p:'<circle cx="50" cy="34" r="17"/><path d="M38 52 Q50 45 62 52 L66 82 L34 82 Z"/>'+PIECE_BASE,
+ r:'<path d="M30 22 h12 v10 h6 V22 h12 v10 h6 V22 h12 v22 H30 Z"/><path d="M35 44 h30 l4 38 H31 Z"/>'+EYES+PIECE_BASE,
+ n:'<path d="M70 82 L70 58 Q70 42 57 31 L44 18 Q39 13 34 17 L29 9 Q24 6 23 13 L22 24 Q11 32 10 43 Q9 51 17 52 L29 53 Q35 53 36 59 L33 82 Z"/><circle class="eye" cx="32" cy="32" r="3.2"/><circle class="eye" cx="18" cy="45" r="2.2"/>'+PIECE_BASE,
+ b:'<circle cx="50" cy="15" r="7"/><path d="M50 22 Q68 37 66 56 Q64 73 50 77 Q36 73 34 56 Q32 37 50 22 Z"/><path class="detail" d="M42 38 L60 58 l-6 5 L36 43 Z"/>'+EYES+PIECE_BASE,
+ q:'<circle cx="27" cy="28" r="6"/><circle cx="39" cy="18" r="6"/><circle cx="50" cy="14" r="6"/><circle cx="61" cy="18" r="6"/><circle cx="73" cy="28" r="6"/><path d="M25 38 L32 25 L41 36 L50 22 L59 36 L68 25 L75 38 Q73 53 62 59 H38 Q27 53 25 38 Z"/><path d="M38 59 h24 l6 23 H32 Z"/>'+EYES+PIECE_BASE,
+ k:'<path d="M45 6 h10 v8 h8 v10 h-8 v8 H45 v-8 h-8 V14 h8 Z"/><path d="M29 50 Q29 31 50 31 Q71 31 71 50 Q71 61 60 65 H40 Q29 61 29 50 Z"/><path d="M40 65 h20 l6 17 H34 Z"/>'+EYES+PIECE_BASE
 };
-var pieceUid=0;
 function pieceSVG(t,color){
-  pieceUid++;
-  var id="pg"+pieceUid;
-  var stops=color==="w"
-    ?'<stop offset="0" stop-color="#fffdf6"/><stop offset=".38" stop-color="#f4e3c0"/><stop offset=".72" stop-color="#d3ab72"/><stop offset="1" stop-color="#a97e46"/>'
-    :'<stop offset="0" stop-color="#7d6248"/><stop offset=".38" stop-color="#42301f"/><stop offset=".72" stop-color="#20150d"/><stop offset="1" stop-color="#0e0906"/>';
-  var stroke=color==="w"?"#7a5c33":"#0d0906";
-  return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="'+id
-    +'" x1="0" y1="0" x2="1" y2="0">'+stops+'</linearGradient></defs><g fill="url(#'+id
-    +')" stroke="'+stroke+'">'+PIECE_SHAPES[t]+'</g></svg>';
+  var fill=color==="w"?"#ffffff":"#4b4b4b";
+  var stroke=color==="w"?"#3c3c3c":"#2b2b2b";
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="'+fill+'" stroke="'+stroke+'">'+PIECE_SHAPES[t]+'</g></svg>';
 }
 function pieceEl(p){
   var sh=document.createElement("span");sh.className="pshadow";
@@ -462,6 +460,10 @@ function render(){
   renderLevels();
   $("record").textContent="战绩：胜 "+P.wins+" · 负 "+P.losses+" · 和 "+P.draws
     +"　|　当前难度 "+levelObj().name+"，最高打到 "+LEVELS[P.maxLevel-1].name;
+  $("hudWins").textContent="🔥 "+P.wins+" 胜";
+  $("hudBar").style.width=(P.level/5*100)+"%";
+  $("hudLevel").textContent="难度 "+P.level+"/5 · "+levelObj().name;
+  $("hudTac").textContent="💎 战术 "+(P.tactics||0)+"/12";
   $("sideBtn").textContent=playerColor==="w"?"改执黑方":"改执白方";
   $("undoBtn").disabled=thinking||moveHistory.length===0;
   if(typeof renderTacList==="function"&&$("tacList"))renderTacList();
@@ -920,7 +922,7 @@ var view3d=true;
 try{view3d=localStorage.getItem("chess-view")!=="flat";}catch(e){}
 function applyView(){
   $("scene").className=view3d?"":"flat";
-  $("viewBtn").textContent=view3d?"视角：立体":"视角：平面";
+  $("viewBtn").textContent="棋盘：清新绿";
 }
 $("viewBtn").addEventListener("click",function(){
   view3d=!view3d;
