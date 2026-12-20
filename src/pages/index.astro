@@ -29,6 +29,18 @@ const mqPlaceholder = `📅 ${mqGet("month")}月${mqGet("day")}日 ${mqGet("week
   .post{transition:transform .25s,background .25s;border-radius:12px;padding-left:12px;padding-right:12px}
   .post:hover{transform:translateX(6px);background:rgba(255,255,255,.55)}
   .topic{transition:transform .25s} .topic:hover{transform:translateY(-4px) scale(1.015)}
+  .contact{margin-top:44px;background:rgba(255,255,255,.58);backdrop-filter:blur(8px);border-radius:16px;padding:20px 22px}
+  .contact summary{cursor:pointer;font-size:19px;font-weight:700;list-style:none}
+  .contact summary::-webkit-details-marker{display:none}
+  .contact summary::after{content:" ▾";color:var(--accent)}
+  .contact[open ] summary::after{content:" ▴"}
+  .contact p{color:#374151;font-size:15px;line-height:1.7}
+  .contact form{display:grid;gap:12px;margin-top:14px}
+  .contact label{font-size:14px;color:#374151;display:grid;gap:6px}
+  .contact input,.contact textarea{font:inherit;font-size:16px;padding:11px 13px;border:1px solid rgba(0,0,0,.14);border-radius:10px;background:rgba(255,255,255,.85);width:100%;box-sizing:border-box}
+  .contact button{font:inherit;font-size:16px;font-weight:700;padding:12px;border:none;border-radius:999px;background:var(--accent);color:#fff;cursor:pointer}
+  .contact button:disabled{opacity:.55;cursor:default}
+  #contact-status{font-size:14.5px;min-height:1.4em}
 </style>
 <header><div class="headcard">
     <div class="logo">e</div>
@@ -69,6 +81,40 @@ const mqPlaceholder = `📅 ${mqGet("month")}月${mqGet("day")}日 ${mqGet("week
       </a>
     ))}
   </section>
+
+  <details class="contact" id="contact">
+    <summary>联系方式</summary>
+    <p>有话想说？在下面留言，会直接转到我的邮箱。也可以发邮件到 <a href="mailto:sun@earir.com">sun@earir.com</a>。</p>
+    <form id="contact-form">
+      <input type="text" name="website" autocomplete="off" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px" />
+      <label>你的名字<input type="text" name="name" required maxlength="100" placeholder="怎么称呼你" /></label>
+      <label>回复邮箱<input type="email" name="email" required maxlength="200" placeholder="我回复到这个邮箱" /></label>
+      <label>留言<textarea name="message" rows="5" required maxlength="5000" placeholder="想说什么都可以"></textarea></label>
+      <p id="contact-status" role="status" aria-live="polite"></p>
+      <button type="submit">发送留言</button>
+    </form>
+  </details>
+<script is:inline>
+(function(){
+  var form=document.getElementById('contact-form'); if(!form) return;
+  var status=document.getElementById('contact-status');
+  var startedAt=Date.now();
+  form.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var btn=form.querySelector('button'); btn.disabled=true;
+    status.textContent='正在发送…';
+    var data={name:form.name.value,email:form.email.value,message:form.message.value,website:form.website.value,startedAt:startedAt};
+    fetch('/api/contact',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)})
+      .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
+      .then(function(res){
+        if(res.ok&&res.j.success){status.textContent='留言已收到，谢谢你 ☀️';form.reset();startedAt=Date.now();}
+        else{status.textContent=(res.j&&res.j.error)||'没发出去，稍后再试';}
+      })
+      .catch(function(){status.textContent='没发出去，稍后再试，或发邮件到 sun@earir.com';})
+      .finally(function(){btn.disabled=false;});
+  });
+})();
+</script>
 <script is:inline>
 
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');
