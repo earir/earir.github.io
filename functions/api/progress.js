@@ -83,6 +83,7 @@ function cleanChess(chess) {
     wins: Math.max(0, Math.min(100000, Math.round(Number(chess.wins) || 0))),
     losses: Math.max(0, Math.min(100000, Math.round(Number(chess.losses) || 0))),
     draws: Math.max(0, Math.min(100000, Math.round(Number(chess.draws) || 0))),
+    tactics: Math.max(0, Math.min(12, Math.round(Number(chess.tactics) || 0))),
   };
   out.maxLevel = Math.max(out.maxLevel, out.level);
   if (typeof chess.updatedAt === "string") out.updatedAt = chess.updatedAt.slice(0, 40);

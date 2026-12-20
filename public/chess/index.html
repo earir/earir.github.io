@@ -51,6 +51,19 @@
   #promo .opts{display:flex;gap:10px;justify-content:center;margin-top:14px}
   #promo .opts button{font-size:44px;padding:10px 18px;background:#f0d9b5;color:#1a1a1a;border:2px solid #b58863}
   .record{font-size:16px;color:#475569}
+  #reviewCard{display:none}
+  #reviewCard.show{display:block}
+  #reviewText{font-size:18px;line-height:1.65;margin:8px 0}
+  .tag{display:inline-block;border-radius:999px;padding:3px 12px;font-size:15px;font-weight:800;margin-right:8px}
+  .tag.good{background:#dcfce7;color:#166534}.tag.ok{background:#e0f2fe;color:#075985}
+  .tag.bad{background:#fee2e2;color:#991b1b}.tag.mid{background:#fef9c3;color:#854d0e}
+  #tacBoard{display:grid;grid-template-columns:repeat(8,1fr);width:min(88vw,420px);aspect-ratio:1;border:5px solid #8a6d4b;border-radius:8px;overflow:hidden;margin:10px auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  #tacBoard .piece{font-size:clamp(24px,7vw,42px)}
+  .taclist{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .taclist button{background:#eef2f5;color:#334155;border:1.5px solid #cbd5e1;min-height:52px;padding:8px 12px;font-size:16px}
+  .taclist button.done{background:#dcfce7;border-color:#86efac}
+  .taclist button.on{background:#0e7490;color:#fff;border-color:#0e7490}
+  .taclist button.locked{opacity:.45}
 </style>
 </head>
 <body>
@@ -74,6 +87,18 @@
           <button id="undoBtn" class="ghost">悔棋</button>
           <button id="hintBtn" class="ghost">提示一步</button>
           <button id="sideBtn" class="ghost">改执黑方</button>
+          <button id="reviewBtn" class="ghost">复盘讲解</button>
+        </div>
+      </div>
+      <div class="card" id="reviewCard">
+        <p style="margin:0;font-weight:800;font-size:20px">🔍 复盘讲解</p>
+        <p id="reviewStep" class="record" style="margin:6px 0 0"></p>
+        <p id="reviewText">点「下一步」逐步回放，看看每步棋好在哪、亏在哪。</p>
+        <div class="btnrow">
+          <button id="revPrev" class="ghost">上一步</button>
+          <button id="revNext">下一步</button>
+          <button id="revPlay" class="ghost">自动播放</button>
+          <button id="revExit" class="ghost">退出复盘</button>
         </div>
       </div>
       <div class="card">
@@ -84,6 +109,19 @@
       <div class="card">
         <p style="margin:0 0 6px;font-weight:800">走棋记录</p>
         <ol id="moves"></ol>
+      </div>
+      <div class="card">
+        <p style="margin:0;font-weight:800;font-size:20px">⚔️ 战术练习</p>
+        <p class="record" style="margin:6px 0 0">循序渐进学战术：吃子 → 将军 → 双重攻击 → 牵制 → 串击 → 闷杀。做对一题解锁下一题；对局难度升级也会解锁更多。</p>
+        <div class="taclist" id="tacList"></div>
+        <p id="tacTitle" style="font-weight:800;margin:8px 0 0"></p>
+        <p id="tacPrompt" style="margin:4px 0"></p>
+        <div id="tacBoard"></div>
+        <p id="tacMsg" style="min-height:28px;margin:6px 0"></p>
+        <div class="btnrow">
+          <button id="tacHint" class="ghost">给个提示</button>
+          <button id="tacNext" style="display:none">下一题</button>
+        </div>
       </div>
       <details class="card">
         <summary>📖 学规则（棋子怎么走）</summary>
@@ -308,12 +346,13 @@ function bestMoveClean(st,depth){
 var GLYPH={k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"};
 var CNAME={k:"王",q:"后",r:"车",b:"象",n:"马",p:"兵"};
 function $(id){return document.getElementById(id);}
-var P={level:1,maxLevel:1,wins:0,losses:0,draws:0,updatedAt:""};
+var P={level:1,maxLevel:1,wins:0,losses:0,draws:0,tactics:0,updatedAt:""};
 try{var saved=JSON.parse(localStorage.getItem("chess-progress-v1")||"null");if(saved&&typeof saved==="object")P=Object.assign(P,saved);}catch(e){}
 var AUTH={token:"",user:"",cloud:false,status:""};
 try{AUTH.token=localStorage.getItem("learn-token")||"";AUTH.user=localStorage.getItem("learn-current-user")||"";}catch(e){}
 
-var st=startState(),history=[],log=[],playerColor="w",selected=-1,selMoves=[],lastMove=null,over=false,thinking=false,hintSq=null;
+var st=startState(),history=[],log=[],gameMoves=[],playerColor="w",selected=-1,selMoves=[],lastMove=null,over=false,thinking=false,hintSq=null;
+var reviewMode=false,reviewIdx=0,reviewNotes=[],reviewTimer=null;
 function saveLocal(){try{localStorage.setItem("chess-progress-v1",JSON.stringify(P));}catch(e){}}
 function levelObj(){return LEVELS[Math.max(1,Math.min(5,P.level))-1];}
 
@@ -327,9 +366,9 @@ function notation(m,ns){
   else if(inCheck(ns,ns.turn))s+=" 将军！";
   return s;
 }
-function capturedLists(){
+function capturedLists(disp){
   var start={p:8,n:2,b:2,r:2,q:1},curW={p:0,n:0,b:0,r:0,q:0},curB={p:0,n:0,b:0,r:0,q:0};
-  st.b.forEach(function(p){if(!p)return;var t=p.toLowerCase();if(t==="k")return;
+  disp.b.forEach(function(p){if(!p)return;var t=p.toLowerCase();if(t==="k")return;
     if(colorOf(p)==="w")curW[t]++;else curB[t]++;});
   function missing(cur,oppCur){var out=[];["q","r","b","n","p"].forEach(function(t){
     var n=start[t]-cur[t];for(var i=0;i<n;i++)out.push(t);});return out;}
@@ -340,21 +379,23 @@ function capHtml(list,color){
 }
 function render(){
   var board=$("board");board.innerHTML="";
+  var disp=reviewMode?(reviewIdx===0?gameMoves[0].before:gameMoves[reviewIdx-1].after):st;
+  var dispLast=reviewMode?(reviewIdx>0?gameMoves[reviewIdx-1].m:null):lastMove;
   var checkSq=-1;
-  if(inCheck(st,st.turn))checkSq=findKing(st.b,st.turn);
+  if(inCheck(disp,disp.turn))checkSq=findKing(disp.b,disp.turn);
   var rows=playerColor==="w"?[0,1,2,3,4,5,6,7]:[7,6,5,4,3,2,1,0];
   var cols=playerColor==="w"?[0,1,2,3,4,5,6,7]:[7,6,5,4,3,2,1,0];
   rows.forEach(function(r){cols.forEach(function(f){
     var sq=r*8+f,div=document.createElement("div");
     div.className="sq "+(((r+f)%2===0)?"light":"dark");
     if(sq===selected)div.className+=" sel";
-    if(lastMove&&(sq===lastMove.from||sq===lastMove.to))div.className+=" last";
+    if(dispLast&&(sq===dispLast.from||sq===dispLast.to))div.className+=" last";
     if(hintSq&&(sq===hintSq.from||sq===hintSq.to))div.className+=" sel";
     if(sq===checkSq)div.className+=" check";
     if(f===(playerColor==="w"?0:7)||r===(playerColor==="w"?7:0)){
       var co=document.createElement("span");co.className="coord";co.textContent=sqName(sq);div.appendChild(co);
     }
-    var p=st.b[sq];
+    var p=disp.b[sq];
     if(p){var sp=document.createElement("span");sp.className="piece "+colorOf(p);
       sp.textContent=GLYPH[p.toLowerCase()];div.appendChild(sp);}
     var tgt=selMoves.filter(function(m){return m.to===sq;})[0];
@@ -362,7 +403,7 @@ function render(){
     div.addEventListener("click",function(){onSquare(sq);});
     board.appendChild(div);
   });});
-  var caps=capturedLists();
+  var caps=capturedLists(disp);
   // 上方显示对方吃掉的你的棋子，下方显示你吃掉的对方棋子
   $("capTop").innerHTML=capHtml(playerColor==="w"?caps.whiteLost:caps.blackLost,playerColor);
   $("capBottom").innerHTML=capHtml(playerColor==="w"?caps.blackLost:caps.whiteLost,opp(playerColor));
@@ -377,6 +418,7 @@ function render(){
     +"　|　当前难度 "+levelObj().name+"，最高打到 "+LEVELS[P.maxLevel-1].name;
   $("sideBtn").textContent=playerColor==="w"?"改执黑方":"改执白方";
   $("undoBtn").disabled=thinking||history.length===0;
+  if(typeof renderTacList==="function"&&$("tacList"))renderTacList();
   $("hintBtn").disabled=thinking||over||st.turn!==playerColor;
 }
 function renderLevels(){
@@ -395,9 +437,9 @@ function renderLevels(){
 }
 function setStatus(s,tip){$("status").textContent=s;if(tip!==undefined)$("tip").textContent=tip;}
 function onSquare(sq){
-  if(over||thinking||st.turn!==playerColor)return;
+  if(over||thinking||reviewMode||st.turn!==playerColor)return;
   hintSq=null;
-  var p=st.b[sq];
+  var p=disp.b[sq];
   if(selected>=0){
     var cand=selMoves.filter(function(m){return m.to===sq;});
     if(cand.length>1){showPromo(cand);return;}
@@ -422,9 +464,9 @@ function showPromo(cand){
   $("promo").style.display="flex";
 }
 function doMove(m){
-  history.push({st:st,log:log.slice(),last:lastMove});
-  var ns=applyMove(st,m);
-  log.push(notation(m,ns));
+  history.push({st:st,log:log.slice(),last:lastMove,gm:gameMoves.slice()});
+  var prev=st,ns=applyMove(st,m),note=notation(m,ns);
+  log.push(note);gameMoves.push({m:m,before:prev,after:ns,note:note,color:colorOf(m.piece)});
   st=ns;lastMove=m;selected=-1;selMoves=[];hintSq=null;
   render();
   if(checkEnd())return;
@@ -435,9 +477,9 @@ function doMove(m){
       var am=aiMove(st,levelObj());
       thinking=false;
       if(am){
-        history.push({st:st,log:log.slice(),last:lastMove});
-        var ns2=applyMove(st,am);
-        log.push(notation(am,ns2));
+        history.push({st:st,log:log.slice(),last:lastMove,gm:gameMoves.slice()});
+        var prev2=st,ns2=applyMove(st,am),note2=notation(am,ns2);
+        log.push(note2);gameMoves.push({m:am,before:prev2,after:ns2,note:note2,color:colorOf(am.piece)});
         st=ns2;lastMove=am;
       }
       render();
@@ -460,10 +502,10 @@ function checkEnd(){
       var up=P.level<5;
       if(up){P.level++;P.maxLevel=Math.max(P.maxLevel,P.level);}
       setStatus("🎉 将死，你赢了！",
-        up?"难度自动升到「"+levelObj().name+"」，下一局电脑会更强一点。点「新对局」继续。":"已经是最高难度「高手」了，太厉害了！");
+        up?"难度自动升到「"+levelObj().name+"」，下一局电脑会更强一点。点「复盘讲解」看看这盘下得怎么样，再开新对局。":"已经是最高难度「高手」了，太厉害了！");
     }else{
       P.losses++;
-      setStatus("将死，这局电脑赢了","没关系，难度不降。点「悔棋」可以退回去重想，或开新对局再来。");
+      setStatus("将死，这局电脑赢了","没关系，难度不降。点「悔棋」可以退回去重想，或点「复盘讲解」看看输在哪。");
     }
   }else{
     P.draws++;
@@ -475,15 +517,17 @@ function checkEnd(){
   return true;
 }
 function newGame(){
-  st=startState();history=[];log=[];selected=-1;selMoves=[];lastMove=null;over=false;thinking=false;hintSq=null;
+  st=startState();history=[];log=[];gameMoves=[];exitReview();selected=-1;selMoves=[];lastMove=null;over=false;thinking=false;hintSq=null;
   render();
   if(playerColor==="b"){
     setStatus("你执黑方，电脑（白方）先走","等电脑走完，点一个黑棋开始。");
     thinking=true;render();
     setTimeout(function(){
       var am=aiMove(st,levelObj());thinking=false;
-      if(am){history.push({st:st,log:log.slice(),last:lastMove});
-        var ns=applyMove(st,am);log.push(notation(am,ns));st=ns;lastMove=am;}
+      if(am){history.push({st:st,log:log.slice(),last:lastMove,gm:gameMoves.slice()});
+        var prev3=st,ns=applyMove(st,am),note3=notation(am,ns);
+        log.push(note3);gameMoves.push({m:am,before:prev3,after:ns,note:note3,color:colorOf(am.piece)});
+        st=ns;lastMove=am;}
       setStatus("轮到你走（黑方）","点一个黑棋，亮起的格子能走。");
       render();
     },400);
@@ -500,7 +544,7 @@ $("undoBtn").addEventListener("click",function(){
   // 退一整轮：回到上一次轮到你走之前
   var snap=history.pop();
   if(snap.st.turn!==playerColor&&history.length)snap=history.pop();
-  st=snap.st;log=snap.log;lastMove=snap.last;over=false;selected=-1;selMoves=[];hintSq=null;
+  st=snap.st;log=snap.log;gameMoves=snap.gm||[];lastMove=snap.last;over=false;selected=-1;selMoves=[];hintSq=null;
   setStatus("已悔棋，轮到你重新走","想想有没有更好的走法。");
   render();
 });
@@ -552,6 +596,7 @@ function mergeChess(cloud,local){
     wins:Math.max(cloud.wins||0,local.wins||0),
     losses:Math.max(cloud.losses||0,local.losses||0),
     draws:Math.max(cloud.draws||0,local.draws||0),
+    tactics:Math.max(cloud.tactics||0,local.tactics||0),
     updatedAt:new Date().toISOString()};
   out.level=Math.min(5,out.level);out.maxLevel=Math.min(5,Math.max(out.maxLevel,out.level));
   return out;
@@ -583,7 +628,250 @@ function syncCloud(){
     AUTH.cloud=true;AUTH.status="☁️ 云端已同步";renderAuth();
   }).catch(function(){AUTH.cloud=false;AUTH.status="云同步失败，进度记本机";renderAuth();});
 }
-renderAuth();render();
+
+/* ---------- 复盘讲解 ---------- */
+function scoreOfMove(before,m){return -search(applyMove(before,m),1,-Infinity,Infinity,1);}
+function analyzePlayerMove(gm){
+  var moves=orderMoves(legalMoves(gm.before,gm.color));
+  var best=null,bestScore=-Infinity;
+  moves.forEach(function(m){var sc=scoreOfMove(gm.before,m);if(sc>bestScore){bestScore=sc;best=m;}});
+  var playedScore=scoreOfMove(gm.before,gm.m);
+  var loss=Math.max(0,bestScore-playedScore);
+  var m=gm.m,gs=gameStatus(gm.after);
+  var tag,cls,text;
+  var bestDesc=best?("把"+CNAME[best.piece.toLowerCase()]+"从 "+sqName(best.from)+" 走到 "+sqName(best.to)+(best.captured?"吃掉对方的"+CNAME[best.captured.toLowerCase()]:"")):"";
+  if(gs.over&&gs.result==="checkmate"&&gs.winner===gm.color){
+    tag="绝杀";cls="good";text="这步直接将死，赢了！";
+  }else if(bestScore>90000&&playedScore<90000){
+    tag="错过绝杀";cls="bad";text="这里本来有一步将死的机会："+bestDesc+"。下次看到对方王被围住，先想想能不能一步将死。";
+  }else if(loss<=30){
+    tag="好棋";cls="good";
+    if(m.castle)text="王车易位把王藏到角落，又安全又把车带出来，好习惯。";
+    else if(m.promo)text="兵升变成功，多了一个强子。";
+    else if(m.captured&&VAL[m.captured.toLowerCase()]>=VAL[m.piece.toLowerCase()])
+      text="吃掉了对方的"+CNAME[m.captured.toLowerCase()]+"，不亏还赚，干得好。";
+    else if(inCheck(gm.after,gm.after.turn))text="将军！逼对方先应付你的攻击，主动权在你手里。";
+    else if((m.piece.toLowerCase()==="n"||m.piece.toLowerCase()==="b")&&Math.floor(m.from/8)===(gm.color==="w"?7:0))
+      text="把"+CNAME[m.piece.toLowerCase()]+"出动到战场中间，开局先出小子是对的。";
+    else if(m.piece.toLowerCase()==="p"&&"de".indexOf(sqName(m.to)[0])>=0)
+      text="兵占住中心，控制的地盘变大了。";
+    else text="这步很稳，局面一点不吃亏。";
+  }else if(loss<=90){
+    tag="不错";cls="ok";text="这步没问题。稍微更好一点的是："+bestDesc+"。";
+  }else{
+    // 找原因：送子 / 错过吃子 / 其他
+    var replies=legalMoves(gm.after,gm.after.turn);
+    var hang=replies.filter(function(r){return r.to===m.to&&r.captured;})[0];
+    if(hang&&(VAL[m.piece.toLowerCase()]>VAL[hang.piece.toLowerCase()]||hang.piece.toLowerCase()==="k")){
+      tag="送子了";cls="bad";
+      text="这步把"+CNAME[m.piece.toLowerCase()]+"送到了对方"+CNAME[hang.piece.toLowerCase()]+"嘴边，下一步就会被吃掉，白亏一个子。走之前先看：落点有没有对方的棋子盯着？更好的走法："+bestDesc+"。";
+    }else if(best&&best.captured&&!m.captured){
+      tag="错过吃子";cls=loss>220?"bad":"mid";
+      text="这里本来可以"+bestDesc+"，白赚一个子，可惜没看见。下棋先扫一遍有没有能吃的子。";
+    }else if(loss<=220){
+      tag="有点亏";cls="mid";text="这步让局面变差了一点。更好的走法："+bestDesc+"。";
+    }else{
+      tag="失误";cls="bad";text="这步亏得比较多。更好的走法："+bestDesc+"。记住走之前想一想：对方下一步会怎么打我？";
+    }
+  }
+  return {tag:tag,cls:cls,text:text,loss:loss};
+}
+function analyzeAll(){
+  reviewNotes=gameMoves.map(function(gm){
+    if(gm.color===playerColor)return analyzePlayerMove(gm);
+    var m=gm.m,gs=gameStatus(gm.after),text="电脑这步";
+    if(gs.over&&gs.result==="checkmate")text+="将死了，要小心王的安全。";
+    else if(m.captured)text+="吃掉了你的"+CNAME[m.captured.toLowerCase()]+"。想想：这个子为什么没人保护？";
+    else if(inCheck(gm.after,gm.after.turn))text+="在将军，逼你先躲王。";
+    else if(m.castle)text+="王车易位，把王藏好了。";
+    else text+="在慢慢改善局面。";
+    return {tag:"电脑",cls:"ok",text:text,loss:0};
+  });
+}
+function reviewSummary(){
+  var good=0,bad=0,worst=-1,worstLoss=0;
+  reviewNotes.forEach(function(n,i){
+    if(gameMoves[i].color!==playerColor)return;
+    if(n.cls==="good")good++;
+    if(n.cls==="bad"){bad++;if(n.loss>worstLoss){worstLoss=n.loss;worst=i;}}
+  });
+  return "这盘你走了 "+gameMoves.filter(function(g){return g.color===playerColor;}).length
+    +" 步，好棋 "+good+" 步，明显失误 "+bad+" 步。"
+    +(worst>=0?"最亏的是第 "+(Math.floor(worst/2)+1)+" 回合那步，点「下一步」慢慢看。":"下得很稳，继续保持！");
+}
+function showReview(){
+  $("reviewStep").textContent=reviewIdx===0?"开始局面（共 "+gameMoves.length+" 步）"
+    :"第 "+reviewIdx+" / "+gameMoves.length+" 步："+gameMoves[reviewIdx-1].note;
+  if(reviewIdx===0){
+    $("reviewText").innerHTML=reviewSummary();
+  }else{
+    var n=reviewNotes[reviewIdx-1];
+    $("reviewText").innerHTML='<span class="tag '+n.cls+'">'+n.tag+"</span>"+n.text;
+  }
+  $("revPrev").disabled=reviewIdx===0;
+  $("revNext").disabled=reviewIdx>=gameMoves.length;
+  render();
+}
+function enterReview(){
+  if(!gameMoves.length){setStatus("还没下棋，没法复盘","先下一盘，或者下几步再点复盘。");return;}
+  if(thinking)return;
+  reviewMode=true;reviewIdx=0;selected=-1;selMoves=[];hintSq=null;
+  $("reviewCard").className="card show";
+  $("reviewText").textContent="正在分析每一步…";
+  $("reviewStep").textContent="";
+  render();
+  setTimeout(function(){analyzeAll();showReview();},30);
+}
+function exitReview(){
+  reviewMode=false;
+  if(reviewTimer){clearInterval(reviewTimer);reviewTimer=null;$("revPlay").textContent="自动播放";}
+  var card=$("reviewCard");if(card)card.className="card";
+}
+$("reviewBtn").addEventListener("click",enterReview);
+$("revExit").addEventListener("click",function(){exitReview();render();});
+$("revPrev").addEventListener("click",function(){if(reviewIdx>0){reviewIdx--;showReview();}});
+$("revNext").addEventListener("click",function(){if(reviewIdx<gameMoves.length){reviewIdx++;showReview();}});
+$("revPlay").addEventListener("click",function(){
+  if(reviewTimer){clearInterval(reviewTimer);reviewTimer=null;this.textContent="自动播放";return;}
+  if(reviewIdx>=gameMoves.length)reviewIdx=0;
+  this.textContent="暂停";
+  var btn=this;
+  reviewTimer=setInterval(function(){
+    if(reviewIdx>=gameMoves.length){clearInterval(reviewTimer);reviewTimer=null;btn.textContent="自动播放";return;}
+    reviewIdx++;showReview();
+  },2400);
+});
+
+/* ---------- 战术练习（循序渐进） ---------- */
+/*TACTICS-START*/
+var TACTICS=[
+ {tactic:"吃子",title:"白吃一个车",pieces:{e1:"K",d1:"Q",a8:"k",d5:"r"},solution:["d1","d5"],
+  prompt:"黑车没人保护，找出来吃掉它。",
+  explain:"后直接吃掉没人保护的车，白赚一个车。下棋先扫一遍：对方有没有没人保护的棋子？"},
+ {tactic:"吃子",title:"兵吃象",pieces:{e1:"K",e4:"P",e8:"k",d5:"b"},solution:["e4","d5"],
+  prompt:"黑象站在你的兵斜前方。",
+  explain:"兵斜着吃子，e4 的兵吃掉 d5 的象。记住：兵直走、斜吃。"},
+ {tactic:"将军",title:"底线将死",pieces:{g1:"K",e1:"R",g8:"k",f7:"p",g7:"p",h7:"p"},solution:["e1","e8"],
+  prompt:"黑王被自己的兵堵在底线，一步将死它。",
+  explain:"车冲到底线将军，黑王被自己的三个兵堵住，无路可逃。这叫底线将死，王前面的兵有时反而是牢笼。"},
+ {tactic:"将军",title:"后吃 f7 将死",pieces:{e1:"K",h5:"Q",c4:"B",e4:"P",e8:"k",d8:"q",c8:"b",c6:"n",f7:"p",e5:"p"},solution:["h5","f7"],
+  prompt:"f7 是黑王身边最弱的一点，只有王自己守着。",
+  explain:"后吃 f7 将军，象在 c4 保护着后，黑王吃不掉也逃不掉。f7（黑方）/f2（白方）是开局最弱的格子，经常是突破口。"},
+ {tactic:"双重攻击",title:"马的双重攻击",pieces:{e1:"K",b5:"N",e8:"k",a8:"r"},solution:["b5","c7"],
+  prompt:"马跳一步，同时攻击黑王和黑车。",
+  explain:"马跳到 c7 将军，同时攻击 a8 的车。黑王必须先躲，下一步你就吃车。一个棋子同时打两个目标，叫双重攻击。"},
+ {tactic:"双重攻击",title:"马叉王和后",pieces:{g1:"K",g5:"N",h8:"k",d8:"q"},solution:["g5","f7"],
+  prompt:"马跳一步，同时攻击黑王和黑后。",
+  explain:"马跳 f7 将军，同时攻击 d8 的后。黑王躲开后，你吃掉后。马的双重攻击最难防，因为马能跳。"},
+ {tactic:"牵制",title:"象牵制马",pieces:{e1:"K",f1:"B",d2:"P",e8:"k",c6:"n"},solution:["f1","b5"],
+  prompt:"象走到一条斜线上，让黑马动不了。",
+  explain:"象到 b5，斜线正对黑王，中间的黑马一动王就被将军，所以马被钉住了，这叫牵制。下一步就能吃掉它。"},
+ {tactic:"牵制",title:"车牵制马",pieces:{g1:"K",d1:"R",e8:"k",e5:"n"},solution:["d1","e1"],
+  prompt:"车站到黑马和黑王同一条竖线上。",
+  explain:"车到 e1，黑马挡在车和王中间，动了王就被将军，只能乖乖被吃。牵制就是把对方棋子钉在原地。"},
+ {tactic:"串击",title:"车串击王和后",pieces:{g1:"K",d1:"R",e5:"k",e8:"q"},solution:["d1","e1"],
+  prompt:"黑王和黑后在同一条竖线上，王在前面。",
+  explain:"车到 e1 将军，黑王必须躲开，躲开就露出后面的后，车下一步吃后。王在前、贵重棋子在后，叫串击。"},
+ {tactic:"串击",title:"横线串击",pieces:{g1:"K",a1:"R",d5:"k",h5:"r"},solution:["a1","a5"],
+  prompt:"黑王和黑车在同一条横线上。",
+  explain:"车到 a5 将军，黑王躲开后露出 h5 的车，下一步吃掉。串击和牵制是一对：牵制是贵重的在后面挡，串击是王在前面被赶走。"},
+ {tactic:"闷杀",title:"马的闷杀",pieces:{g1:"K",g5:"N",h8:"k",g8:"r",g7:"p",h7:"p"},solution:["g5","f7"],
+  prompt:"黑王被自己的车和兵围得严严实实，马一步将死。",
+  explain:"马跳 f7 将军，黑王四周全是自己的棋子，逃不掉也吃不到马。这叫闷杀——被自己的棋子闷死的。"},
+ {tactic:"闷杀",title:"封锁将死",pieces:{g1:"K",e7:"N",a5:"R",h7:"k",g7:"p",e8:"r"},solution:["a5","h5"],
+  prompt:"马已经封住黑王的逃路，车一步将死。",
+  explain:"车横移到 h5 将军，马封住了 g8 和 g6 两个逃格，黑王无处可去。先封逃路、再将军，是将死的常用套路。"}
+];
+/*TACTICS-END*/
+
+var tacIdx=0,tacState=null,tacSel=-1,tacSelMoves=[],tacSolved=false,tacWrong=0;
+function tacUnlocked(){return Math.min(TACTICS.length,Math.max((P.tactics||0)+1,P.level*2));}
+function sqFromName(s){return "abcdefgh".indexOf(s[0])+(8-Number(s[1]))*8;}
+function renderTacList(){
+  var box=$("tacList");if(!box)return;box.innerHTML="";
+  var unlocked=tacUnlocked();
+  TACTICS.forEach(function(ex,i){
+    var b=document.createElement("button");
+    var done=i<(P.tactics||0),locked=i>=unlocked;
+    b.textContent=(done?"✅ ":locked?"🔒 ":"")+(i+1)+". "+ex.tactic;
+    b.className=(i===tacIdx?"on":done?"done":locked?"locked":"");
+    b.addEventListener("click",function(){
+      if(locked){$("tacMsg").textContent="这题还没解锁：做对前面的题，或者在对局里赢一局升难度，就能解锁更多。";return;}
+      loadTac(i);
+    });
+    box.appendChild(b);
+  });
+}
+function loadTac(i){
+  tacIdx=i;tacSel=-1;tacSelMoves=[];tacSolved=false;tacWrong=0;
+  var ex=TACTICS[i];
+  tacState=startState();tacState.b=new Array(64).fill(null);
+  tacState.castling={K:false,Q:false,k:false,q:false};tacState.turn="w";
+  Object.keys(ex.pieces).forEach(function(s){tacState.b[sqFromName(s)]=ex.pieces[s];});
+  $("tacTitle").textContent="第 "+(i+1)+" 题 · "+ex.tactic+"："+ex.title+"（你执白，一步制胜）";
+  $("tacPrompt").textContent=ex.prompt;
+  $("tacMsg").textContent="点一个白棋，再点要走到的格子。";
+  $("tacNext").style.display="none";
+  renderTacList();renderTacBoard();
+}
+function renderTacBoard(){
+  var board=$("tacBoard");board.innerHTML="";
+  for(var r=0;r<8;r++)for(var f=0;f<8;f++){
+    (function(sq){
+      var div=document.createElement("div");
+      div.className="sq "+(((Math.floor(sq/8)+sq%8)%2===0)?"light":"dark");
+      if(sq===tacSel)div.className+=" sel";
+      var p=tacState.b[sq];
+      if(p){var sp=document.createElement("span");sp.className="piece "+colorOf(p);
+        sp.textContent=GLYPH[p.toLowerCase()];div.appendChild(sp);}
+      var tgt=tacSelMoves.filter(function(m){return m.to===sq;})[0];
+      if(tgt){var d=document.createElement("span");d.className=p?"ring":"dot";div.appendChild(d);}
+      div.addEventListener("click",function(){onTacSquare(sq);});
+      board.appendChild(div);
+    })(r*8+f);
+  }
+}
+function onTacSquare(sq){
+  if(tacSolved)return;
+  var ex=TACTICS[tacIdx],p=tacState.b[sq];
+  if(tacSel>=0){
+    var cand=tacSelMoves.filter(function(m){return m.to===sq;});
+    if(cand.length){
+      var m=cand.filter(function(x){return !x.promo||x.promo==="Q";})[0]||cand[0];
+      if(sqName(m.from)===ex.solution[0]&&sqName(m.to)===ex.solution[1]){
+        tacState=applyMove(tacState,m);tacSel=-1;tacSelMoves=[];tacSolved=true;
+        if(tacIdx+1>(P.tactics||0)){P.tactics=tacIdx+1;P.updatedAt=new Date().toISOString();saveLocal();syncCloud();}
+        $("tacMsg").innerHTML="✅ 答对了！"+ex.explain;
+        if(tacIdx+1<TACTICS.length)$("tacNext").style.display="";
+        else $("tacMsg").innerHTML+=" 🎉 12 道战术题全部完成！去对局里用出来吧。";
+        renderTacList();renderTacBoard();
+      }else{
+        tacWrong++;tacSel=-1;tacSelMoves=[];
+        $("tacMsg").textContent=tacWrong>=2
+          ?"还不是这步。提示：动 "+sqName(sqFromName(ex.solution[0]))+" 的"+CNAME[ex.pieces[ex.solution[0]].toLowerCase()]+"。"+ex.prompt
+          :"还不是这步，再想想。"+ex.prompt;
+        renderTacBoard();
+      }
+      return;
+    }
+  }
+  if(p&&colorOf(p)==="w"){
+    tacSel=sq;
+    tacSelMoves=legalMoves(tacState,"w").filter(function(m){return m.from===sq;});
+  }else{tacSel=-1;tacSelMoves=[];}
+  renderTacBoard();
+}
+$("tacHint").addEventListener("click",function(){
+  var ex=TACTICS[tacIdx];
+  $("tacMsg").textContent="提示：动 "+ex.solution[0]+" 的"+CNAME[ex.pieces[ex.solution[0]].toLowerCase()]
+    +"，想想它能同时威胁什么，或者能走到哪条线上。";
+});
+$("tacNext").addEventListener("click",function(){
+  if(tacIdx+1<tacUnlocked())loadTac(tacIdx+1);
+  else $("tacMsg").textContent="下一题还没解锁：在对局里赢一局升难度，就能解锁更多战术题。";
+});
+
+renderAuth();render();loadTac(Math.min(P.tactics||0,TACTICS.length-1));
 if(AUTH.token)pullCloud();
 </script>
 <script src="/study-guard.js" defer></script>
