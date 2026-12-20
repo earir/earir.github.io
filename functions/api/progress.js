@@ -4,6 +4,7 @@ import { json, authUser, readBody, dbMissing } from "./_lib.js";
 //   numeric keys { "0": true, ... }  -> learn page lesson progress
 //   "game" sub-object                -> English game progress (streak/mistakes/modes)
 //   "study" sub-object               -> study-methods page (level scores/check-in days)
+//   "chess" sub-object               -> chess page (difficulty level / record)
 // Each client only sends its own part; the server merges so none
 // overwrites the others.
 
@@ -73,6 +74,21 @@ function cleanStudy(study) {
   return out;
 }
 
+function cleanChess(chess) {
+  if (!chess || typeof chess !== "object" || Array.isArray(chess)) return null;
+  const clampLevel = (v) => Math.max(1, Math.min(5, Math.round(Number(v) || 1)));
+  const out = {
+    level: clampLevel(chess.level),
+    maxLevel: clampLevel(chess.maxLevel),
+    wins: Math.max(0, Math.min(100000, Math.round(Number(chess.wins) || 0))),
+    losses: Math.max(0, Math.min(100000, Math.round(Number(chess.losses) || 0))),
+    draws: Math.max(0, Math.min(100000, Math.round(Number(chess.draws) || 0))),
+  };
+  out.maxLevel = Math.max(out.maxLevel, out.level);
+  if (typeof chess.updatedAt === "string") out.updatedAt = chess.updatedAt.slice(0, 40);
+  return out;
+}
+
 async function loadData(env, userId) {
   const row = await env.DB.prepare("SELECT data FROM progress WHERE user_id = ?").bind(userId).first();
   if (!row) return {};
@@ -97,7 +113,7 @@ export async function onRequestPost({ request, env }) {
   const user = await authUser(request, env);
   if (!user) return json({ error: "未登录或登录已过期" }, 401);
   const body = await readBody(request);
-  if (!body || (body.progress === undefined && body.game === undefined && body.study === undefined)) {
+  if (!body || (body.progress === undefined && body.game === undefined && body.study === undefined && body.chess === undefined)) {
     return json({ error: "进度格式不对" }, 400);
   }
 
@@ -128,6 +144,14 @@ export async function onRequestPost({ request, env }) {
     merged.study = study;
   } else if (existing.study && typeof existing.study === "object") {
     merged.study = existing.study;
+  }
+
+  if (body.chess !== undefined) {
+    const chess = cleanChess(body.chess);
+    if (chess === null) return json({ error: "象棋进度格式不对" }, 400);
+    merged.chess = chess;
+  } else if (existing.chess && typeof existing.chess === "object") {
+    merged.chess = existing.chess;
   }
 
   await env.DB.prepare(

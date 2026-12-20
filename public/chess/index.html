@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>♟️ 国际象棋 · 每日学习</title>
+<meta name="description" content="国际象棋入门对弈：初级难度起步，赢一局升一级，带规则讲解和提示。">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f6f3ec;color:#263238;font-size:18px}
+  .wrap{max-width:1060px;margin:0 auto;padding:18px 16px 90px}
+  a.back{color:#0e7490;text-decoration:none;font-weight:700;font-size:17px}
+  h1{font-size:32px;margin:10px 0 4px}
+  .sub{color:#5b6b73;margin:0 0 14px}
+  #authbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border:1.5px solid #e2ddd0;border-radius:16px;padding:12px 14px;margin-bottom:16px}
+  #authbar input{font-size:17px;padding:12px;border:1.5px solid #cbd5e1;border-radius:12px;min-height:52px;flex:1 1 140px}
+  .syncmsg{color:#64748b;font-size:15px;flex:1 1 220px}
+  .layout{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+  .boardbox{flex:0 1 640px;width:min(94vw,640px);margin:0 auto}
+  #board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1;border:6px solid #8a6d4b;border-radius:10px;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .sq{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .sq.light{background:#f0d9b5}.sq.dark{background:#b58863}
+  .sq.sel{box-shadow:inset 0 0 0 4px #0e7490}
+  .sq.last{box-shadow:inset 0 0 0 4px rgba(234,179,8,.85)}
+  .sq.check{box-shadow:inset 0 0 0 4px #dc2626;background:#fca5a5}
+  .sq .dot{position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(14,116,144,.45);pointer-events:none}
+  .sq .ring{position:absolute;inset:4%;border:5px solid rgba(14,116,144,.55);border-radius:50%;pointer-events:none}
+  .sq .coord{position:absolute;left:4px;top:2px;font-size:12px;font-weight:700;opacity:.65;pointer-events:none}
+  .piece{font-size:clamp(30px,8.5vw,58px);line-height:1;pointer-events:none}
+  .piece.w{color:#fff;text-shadow:0 0 2px #000,0 2px 3px rgba(0,0,0,.55)}
+  .piece.b{color:#1a1a1a;text-shadow:0 1px 2px rgba(255,255,255,.35)}
+  .panel{flex:1 1 300px;min-width:280px}
+  .card{background:#fff;border:1.5px solid #e2ddd0;border-radius:16px;padding:16px;margin-bottom:14px}
+  #status{font-size:21px;font-weight:800;margin:0 0 6px}
+  #tip{color:#5b6b73;margin:0;min-height:26px}
+  .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  button{font-size:17px;font-weight:700;border:none;border-radius:14px;padding:14px 20px;min-height:56px;cursor:pointer;background:#0e7490;color:#fff}
+  button.ghost{background:#eef2f5;color:#334155;border:1.5px solid #cbd5e1}
+  button:disabled{opacity:.45;cursor:default}
+  .levels{display:flex;flex-wrap:wrap;gap:8px}
+  .levels button{background:#eef2f5;color:#334155;border:1.5px solid #cbd5e1;min-height:52px;padding:10px 14px}
+  .levels button.on{background:#0e7490;color:#fff;border-color:#0e7490}
+  .cap{font-size:26px;min-height:34px;letter-spacing:2px}
+  .cap .w{color:#fff;text-shadow:0 0 2px #000,0 1px 2px rgba(0,0,0,.5)}
+  .cap .b{color:#1a1a1a}
+  #moves{max-height:190px;overflow:auto;font-size:16px;line-height:1.9;margin:0;padding-left:22px}
+  details.card summary{font-size:19px;font-weight:800;cursor:pointer;min-height:40px}
+  details.card li{margin:8px 0;line-height:1.6}
+  #promo{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;z-index:9995;padding:20px}
+  #promo .box{background:#fff;border-radius:20px;padding:22px;text-align:center;max-width:440px;width:100%}
+  #promo .opts{display:flex;gap:10px;justify-content:center;margin-top:14px}
+  #promo .opts button{font-size:44px;padding:10px 18px;background:#f0d9b5;color:#1a1a1a;border:2px solid #b58863}
+  .record{font-size:16px;color:#475569}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/learn/">← 返回每日学习</a>
+  <h1>♟️ 国际象棋</h1>
+  <p class="sub">刚入门从初级开始，赢一局自动升一级。点一下自己的棋子，亮起的格子就是能走到的地方。</p>
+  <div id="authbar"></div>
+  <div class="layout">
+    <div class="boardbox">
+      <div class="cap" id="capTop"></div>
+      <div id="board"></div>
+      <div class="cap" id="capBottom"></div>
+    </div>
+    <div class="panel">
+      <div class="card">
+        <p id="status">轮到你走（白方）</p>
+        <p id="tip">先点一个白棋试试，比如 e2 的兵。</p>
+        <div class="btnrow">
+          <button id="newBtn">新对局</button>
+          <button id="undoBtn" class="ghost">悔棋</button>
+          <button id="hintBtn" class="ghost">提示一步</button>
+          <button id="sideBtn" class="ghost">改执黑方</button>
+        </div>
+      </div>
+      <div class="card">
+        <p style="margin:0 0 10px;font-weight:800">难度（赢了自动升级，也可以手动选）</p>
+        <div class="levels" id="levels"></div>
+        <p class="record" id="record" style="margin:12px 0 0"></p>
+      </div>
+      <div class="card">
+        <p style="margin:0 0 6px;font-weight:800">走棋记录</p>
+        <ol id="moves"></ol>
+      </div>
+      <details class="card">
+        <summary>📖 学规则（棋子怎么走）</summary>
+        <ul>
+          <li><b>兵 ♟</b>：向前走一格，第一步可以走两格；吃子时斜着向前吃。走到对方底线可以升变为后、车、象或马（一般选后）。</li>
+          <li><b>马 ♞</b>：走「日」字（横竖两格再拐一格），是唯一能跳过其他棋子的。</li>
+          <li><b>象 ♝</b>：沿斜线走任意格。</li>
+          <li><b>车 ♜</b>：沿横线、竖线走任意格。</li>
+          <li><b>后 ♛</b>：车+象的合体，横竖斜都能走任意格，最厉害。</li>
+          <li><b>王 ♚</b>：向任何方向走一格。王被攻击叫「将军」，必须马上躲开、挡住或吃掉攻击者；无路可逃就是「将死」，输了。</li>
+          <li><b>王车易位</b>：王和车都没动过、中间没棋子、王不被将军时，王向车方向走两格，车跳到王旁边，一次把王藏到角落。</li>
+          <li><b>吃过路兵</b>：对方兵第一步走两格、刚好停在你的兵旁边时，你可以斜吃它，就像它只走了一格（只能紧接着的下一步）。</li>
+          <li><b>小窍门</b>：先出马和象，尽快王车易位把王藏好；不要把同一个棋子走来走去；每一步先看对方在威胁什么。</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</div>
+<div id="promo"><div class="box">
+  <p style="font-size:20px;font-weight:800;margin:0">兵升变！选一个棋子</p>
+  <div class="opts" id="promoOpts"></div>
+</div></div>
+<script>
+"use strict";
+/*ENGINE-START*/
+/* ---------- 国际象棋引擎（完整规则） ---------- */
+var VAL={p:100,n:320,b:330,r:500,q:900,k:20000};
+var PST={
+ p:[0,0,0,0,0,0,0,0,50,50,50,50,50,50,50,50,10,10,20,30,30,20,10,10,5,5,10,25,25,10,5,5,0,0,0,20,20,0,0,0,5,-5,-10,0,0,-10,-5,5,5,10,10,-20,-20,10,10,5,0,0,0,0,0,0,0,0],
+ n:[-50,-40,-30,-30,-30,-30,-40,-50,-40,-20,0,0,0,0,-20,-40,-30,0,10,15,15,10,0,-30,-30,5,15,20,20,15,5,-30,-30,0,15,20,20,15,0,-30,-30,5,10,15,15,10,5,-30,-40,-20,0,5,5,0,-20,-40,-50,-40,-30,-30,-30,-30,-40,-50],
+ b:[-20,-10,-10,-10,-10,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,10,10,5,0,-10,-10,5,5,10,10,5,5,-10,-10,0,10,10,10,10,0,-10,-10,10,10,10,10,10,10,-10,-10,5,0,0,0,0,5,-10,-20,-10,-10,-10,-10,-10,-10,-20],
+ r:[0,0,0,0,0,0,0,0,5,10,10,10,10,10,10,5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,0,0,0,5,5,0,0,0],
+ q:[-20,-10,-10,-5,-5,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,5,5,5,0,-10,-5,0,5,5,5,5,0,-5,0,0,5,5,5,5,0,-5,-10,5,5,5,5,5,0,-10,-10,0,5,0,0,0,0,-10,-20,-10,-10,-5,-5,-10,-10,-20],
+ k:[-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-20,-30,-30,-40,-40,-30,-30,-20,-10,-20,-20,-20,-20,-20,-20,-10,20,20,0,0,0,0,20,20,20,30,10,0,0,10,30,20]
+};
+function startState(){
+  var back="rnbqkbnr",b=new Array(64).fill(null);
+  for(var f=0;f<8;f++){b[f]=back[f];b[8+f]="p";b[48+f]="P";b[56+f]=back[f].toUpperCase();}
+  return {b:b,turn:"w",castling:{K:true,Q:true,k:true,q:true},ep:-1,half:0,full:1};
+}
+function colorOf(p){return p===p.toUpperCase()?"w":"b";}
+function opp(c){return c==="w"?"b":"w";}
+function rc(sq){return [Math.floor(sq/8),sq%8];}
+function sqName(sq){var r=rc(sq);return "abcdefgh"[r[1]]+(8-r[0]);}
+function isAttacked(b,sq,by){
+  var r=Math.floor(sq/8),f=sq%8,i,rr,ff,p;
+  // pawns
+  var pr = by==="w" ? r+1 : r-1;
+  if(pr>=0&&pr<8){for(var df=-1;df<=1;df+=2){ff=f+df;if(ff>=0&&ff<8){p=b[pr*8+ff];if(p&&p.toLowerCase()==="p"&&colorOf(p)===by)return true;}}}
+  var kn=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+  for(i=0;i<8;i++){rr=r+kn[i][0];ff=f+kn[i][1];if(rr>=0&&rr<8&&ff>=0&&ff<8){p=b[rr*8+ff];if(p&&p.toLowerCase()==="n"&&colorOf(p)===by)return true;}}
+  for(var dr=-1;dr<=1;dr++)for(var df2=-1;df2<=1;df2++){if(!dr&&!df2)continue;rr=r+dr;ff=f+df2;
+    if(rr>=0&&rr<8&&ff>=0&&ff<8){p=b[rr*8+ff];if(p&&p.toLowerCase()==="k"&&colorOf(p)===by)return true;}}
+  var dirs=[[1,0,"rq"],[-1,0,"rq"],[0,1,"rq"],[0,-1,"rq"],[1,1,"bq"],[1,-1,"bq"],[-1,1,"bq"],[-1,-1,"bq"]];
+  for(i=0;i<8;i++){rr=r;ff=f;while(true){rr+=dirs[i][0];ff+=dirs[i][1];
+    if(rr<0||rr>7||ff<0||ff>7)break;p=b[rr*8+ff];
+    if(p){if(colorOf(p)===by&&dirs[i][2].indexOf(p.toLowerCase())>=0)return true;break;}}}
+  return false;
+}
+function findKing(b,c){var k=c==="w"?"K":"k";for(var i=0;i<64;i++)if(b[i]===k)return i;return -1;}
+function inCheck(st,c){return isAttacked(st.b,findKing(st.b,c),opp(c));}
+function pseudoMoves(st,c){
+  var b=st.b,moves=[],sq,p,r,f,i;
+  for(sq=0;sq<64;sq++){p=b[sq];if(!p||colorOf(p)!==c)continue;
+    r=Math.floor(sq/8);f=sq%8;var t=p.toLowerCase();
+    function push(to,extra){var m={from:sq,to:to,piece:p,captured:b[to]||null};if(extra)for(var k in extra)m[k]=extra[k];moves.push(m);}
+    if(t==="p"){
+      var dir=c==="w"?-1:1,startRow=c==="w"?6:1,promoRow=c==="w"?0:7;
+      var one=(r+dir)*8+f;
+      if(r+dir>=0&&r+dir<8&&!b[one]){
+        if(r+dir===promoRow){["q","r","b","n"].forEach(function(pr){push(one,{promo:c==="w"?pr.toUpperCase():pr});});}
+        else push(one);
+        var two=(r+2*dir)*8+f;
+        if(r===startRow&&!b[two])push(two,{double:true});
+      }
+      for(var df=-1;df<=1;df+=2){var ff=f+df,rr=r+dir;if(ff<0||ff>7||rr<0||rr>7)continue;
+        var to=rr*8+ff;
+        if(b[to]&&colorOf(b[to])!==c){
+          if(rr===promoRow){["q","r","b","n"].forEach(function(pr){push(to,{promo:c==="w"?pr.toUpperCase():pr});});}
+          else push(to);
+        }else if(to===st.ep){push(to,{epCapture:true,captured:c==="w"?"p":"P"});}
+      }
+    }else if(t==="n"||t==="k"){
+      var steps=t==="n"?[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]
+                       :[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+      for(i=0;i<steps.length;i++){var r2=r+steps[i][0],f2=f+steps[i][1];
+        if(r2<0||r2>7||f2<0||f2>7)continue;var to2=r2*8+f2;
+        if(!b[to2]||colorOf(b[to2])!==c)push(to2);}
+      if(t==="k"){
+        var home=c==="w"?60:4;
+        if(sq===home&&!inCheck(st,c)){
+          var rights=c==="w"?["K","Q"]:["k","q"];
+          // kingside
+          if(st.castling[rights[0]]&&!b[home+1]&&!b[home+2]&&b[home+3]===(c==="w"?"R":"r")
+             &&!isAttacked(b,home+1,opp(c))&&!isAttacked(b,home+2,opp(c)))
+            push(home+2,{castle:"K"});
+          if(st.castling[rights[1]]&&!b[home-1]&&!b[home-2]&&!b[home-3]&&b[home-4]===(c==="w"?"R":"r")
+             &&!isAttacked(b,home-1,opp(c))&&!isAttacked(b,home-2,opp(c)))
+            push(home-2,{castle:"Q"});
+        }
+      }
+    }else{
+      var dirs=t==="b"?[[1,1],[1,-1],[-1,1],[-1,-1]]
+              :t==="r"?[[1,0],[-1,0],[0,1],[0,-1]]
+              :[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+      for(i=0;i<dirs.length;i++){var r3=r,f3=f;while(true){r3+=dirs[i][0];f3+=dirs[i][1];
+        if(r3<0||r3>7||f3<0||f3>7)break;var to3=r3*8+f3;
+        if(!b[to3])push(to3);
+        else{if(colorOf(b[to3])!==c)push(to3);break;}}}
+    }
+  }
+  return moves;
+}
+function applyMove(st,m){
+  var ns={b:st.b.slice(),turn:opp(st.turn),
+    castling:{K:st.castling.K,Q:st.castling.Q,k:st.castling.k,q:st.castling.q},
+    ep:-1,half:st.half+1,full:st.full+(st.turn==="b"?1:0)};
+  var c=colorOf(m.piece);
+  if(m.captured||m.piece.toLowerCase()==="p")ns.half=0;
+  ns.b[m.from]=null;
+  if(m.epCapture)ns.b[m.to+(c==="w"?8:-8)]=null;
+  ns.b[m.to]=m.promo||m.piece;
+  if(m.castle==="K"){var h=c==="w"?60:4;ns.b[h+1]=ns.b[h+3];ns.b[h+3]=null;}
+  if(m.castle==="Q"){var h2=c==="w"?60:4;ns.b[h2-1]=ns.b[h2-4];ns.b[h2-4]=null;}
+  if(m.double)ns.ep=(m.from+m.to)/2;
+  if(m.piece==="K"){ns.castling.K=ns.castling.Q=false;}
+  if(m.piece==="k"){ns.castling.k=ns.castling.q=false;}
+  var rookSq={63:"K",56:"Q",7:"k",0:"q"};
+  if(rookSq[m.from]!==undefined)ns.castling[rookSq[m.from]]=false;
+  if(rookSq[m.to]!==undefined)ns.castling[rookSq[m.to]]=false;
+  return ns;
+}
+function legalMoves(st,c){
+  c=c||st.turn;
+  return pseudoMoves(st,c).filter(function(m){
+    var ns=applyMove(st,m);
+    return !isAttacked(ns.b,findKing(ns.b,c),opp(c));
+  });
+}
+function insufficient(b){
+  var rest=b.filter(function(p){return p&&p.toLowerCase()!=="k";});
+  if(rest.length===0)return true;
+  if(rest.length===1&&"bn".indexOf(rest[0].toLowerCase())>=0)return true;
+  return false;
+}
+function gameStatus(st){
+  var moves=legalMoves(st,st.turn);
+  if(moves.length===0){
+    if(inCheck(st,st.turn))return {over:true,result:"checkmate",winner:opp(st.turn)};
+    return {over:true,result:"stalemate",winner:null};
+  }
+  if(st.half>=100)return {over:true,result:"draw50",winner:null};
+  if(insufficient(st.b))return {over:true,result:"drawMaterial",winner:null};
+  return {over:false,check:inCheck(st,st.turn)};
+}
+function evaluate(st){
+  var s=0;
+  for(var i=0;i<64;i++){var p=st.b[i];if(!p)continue;
+    var t=p.toLowerCase(),r=Math.floor(i/8),f=i%8;
+    var pstIdx=colorOf(p)==="w"?i:(7-r)*8+f;
+    var v=VAL[t]+(PST[t]?PST[t][pstIdx]:0);
+    s+=colorOf(p)==="w"?v:-v;
+  }
+  return st.turn==="w"?s:-s;
+}
+function orderMoves(moves){
+  moves.sort(function(a,b){
+    var sa=(a.captured?VAL[a.captured.toLowerCase()]*10-VAL[a.piece.toLowerCase()]/10:0)+(a.promo?900:0);
+    var sb=(b.captured?VAL[b.captured.toLowerCase()]*10-VAL[b.piece.toLowerCase()]/10:0)+(b.promo?900:0);
+    return sb-sa;
+  });
+  return moves;
+}
+function search(st,depth,alpha,beta,ply){
+  if(depth===0)return evaluate(st);
+  var moves=orderMoves(legalMoves(st,st.turn));
+  if(moves.length===0){
+    if(inCheck(st,st.turn))return -100000+ply;
+    return 0;
+  }
+  if(st.half>=100||insufficient(st.b))return 0;
+  var best=-Infinity;
+  for(var i=0;i<moves.length;i++){
+    var sc=-search(applyMove(st,moves[i]),depth-1,-beta,-alpha,ply+1);
+    if(sc>best)best=sc;
+    if(best>alpha)alpha=best;
+    if(alpha>=beta)break;
+  }
+  return best;
+}
+var LEVELS=[
+  {n:1,name:"初级",depth:1,noise:350,blunder:0.25},
+  {n:2,name:"入门+",depth:2,noise:180,blunder:0.12},
+  {n:3,name:"进阶",depth:2,noise:70,blunder:0.04},
+  {n:4,name:"中级",depth:3,noise:25,blunder:0},
+  {n:5,name:"高手",depth:3,noise:0,blunder:0}
+];
+function aiMove(st,level){
+  var moves=orderMoves(legalMoves(st,st.turn));
+  if(!moves.length)return null;
+  if(Math.random()<level.blunder)return moves[Math.floor(Math.random()*moves.length)];
+  var scored=moves.map(function(m){
+    return {m:m,sc:-search(applyMove(st,m),level.depth-1,-Infinity,Infinity,1)
+      +(level.noise?(Math.random()*2-1)*level.noise:0)};
+  });
+  scored.sort(function(a,b){return b.sc-a.sc;});
+  return scored[0].m;
+}
+function bestMoveClean(st,depth){
+  var moves=orderMoves(legalMoves(st,st.turn));
+  if(!moves.length)return null;
+  var best=null,bs=-Infinity;
+  moves.forEach(function(m){
+    var sc=-search(applyMove(st,m),depth-1,-Infinity,Infinity,1);
+    if(sc>bs){bs=sc;best=m;}
+  });
+  return best;
+}
+/*ENGINE-END*/
+
+/* ---------- 界面与对局 ---------- */
+var GLYPH={k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"};
+var CNAME={k:"王",q:"后",r:"车",b:"象",n:"马",p:"兵"};
+function $(id){return document.getElementById(id);}
+var P={level:1,maxLevel:1,wins:0,losses:0,draws:0,updatedAt:""};
+try{var saved=JSON.parse(localStorage.getItem("chess-progress-v1")||"null");if(saved&&typeof saved==="object")P=Object.assign(P,saved);}catch(e){}
+var AUTH={token:"",user:"",cloud:false,status:""};
+try{AUTH.token=localStorage.getItem("learn-token")||"";AUTH.user=localStorage.getItem("learn-current-user")||"";}catch(e){}
+
+var st=startState(),history=[],log=[],playerColor="w",selected=-1,selMoves=[],lastMove=null,over=false,thinking=false,hintSq=null;
+function saveLocal(){try{localStorage.setItem("chess-progress-v1",JSON.stringify(P));}catch(e){}}
+function levelObj(){return LEVELS[Math.max(1,Math.min(5,P.level))-1];}
+
+function notation(m,ns){
+  var s;
+  if(m.castle)s="王车易位"+(m.castle==="K"?"（短）":"（长）");
+  else s=CNAME[m.piece.toLowerCase()]+sqName(m.from)+(m.captured?"×":"→")+sqName(m.to)
+    +(m.promo?" 升变"+CNAME[m.promo.toLowerCase()]:"");
+  var gs=gameStatus(ns);
+  if(gs.over&&gs.result==="checkmate")s+=" 将死！";
+  else if(inCheck(ns,ns.turn))s+=" 将军！";
+  return s;
+}
+function capturedLists(){
+  var start={p:8,n:2,b:2,r:2,q:1},curW={p:0,n:0,b:0,r:0,q:0},curB={p:0,n:0,b:0,r:0,q:0};
+  st.b.forEach(function(p){if(!p)return;var t=p.toLowerCase();if(t==="k")return;
+    if(colorOf(p)==="w")curW[t]++;else curB[t]++;});
+  function missing(cur,oppCur){var out=[];["q","r","b","n","p"].forEach(function(t){
+    var n=start[t]-cur[t];for(var i=0;i<n;i++)out.push(t);});return out;}
+  return {whiteLost:missing(curW),blackLost:missing(curB)};
+}
+function capHtml(list,color){
+  return list.map(function(t){return '<span class="'+color+'">'+GLYPH[t]+"</span>";}).join("");
+}
+function render(){
+  var board=$("board");board.innerHTML="";
+  var checkSq=-1;
+  if(inCheck(st,st.turn))checkSq=findKing(st.b,st.turn);
+  var rows=playerColor==="w"?[0,1,2,3,4,5,6,7]:[7,6,5,4,3,2,1,0];
+  var cols=playerColor==="w"?[0,1,2,3,4,5,6,7]:[7,6,5,4,3,2,1,0];
+  rows.forEach(function(r){cols.forEach(function(f){
+    var sq=r*8+f,div=document.createElement("div");
+    div.className="sq "+(((r+f)%2===0)?"light":"dark");
+    if(sq===selected)div.className+=" sel";
+    if(lastMove&&(sq===lastMove.from||sq===lastMove.to))div.className+=" last";
+    if(hintSq&&(sq===hintSq.from||sq===hintSq.to))div.className+=" sel";
+    if(sq===checkSq)div.className+=" check";
+    if(f===(playerColor==="w"?0:7)||r===(playerColor==="w"?7:0)){
+      var co=document.createElement("span");co.className="coord";co.textContent=sqName(sq);div.appendChild(co);
+    }
+    var p=st.b[sq];
+    if(p){var sp=document.createElement("span");sp.className="piece "+colorOf(p);
+      sp.textContent=GLYPH[p.toLowerCase()];div.appendChild(sp);}
+    var tgt=selMoves.filter(function(m){return m.to===sq;})[0];
+    if(tgt){var d=document.createElement("span");d.className=p?"ring":"dot";div.appendChild(d);}
+    div.addEventListener("click",function(){onSquare(sq);});
+    board.appendChild(div);
+  });});
+  var caps=capturedLists();
+  // 上方显示对方吃掉的你的棋子，下方显示你吃掉的对方棋子
+  $("capTop").innerHTML=capHtml(playerColor==="w"?caps.whiteLost:caps.blackLost,playerColor);
+  $("capBottom").innerHTML=capHtml(playerColor==="w"?caps.blackLost:caps.whiteLost,opp(playerColor));
+  var html="";
+  for(var i=0;i<log.length;i+=2){
+    html+="<li>"+log[i]+(log[i+1]?"　·　"+log[i+1]:"")+"</li>";
+  }
+  $("moves").innerHTML=html||'<li style="list-style:none;color:#94a3b8">还没开始走</li>';
+  $("moves").scrollTop=$("moves").scrollHeight;
+  renderLevels();
+  $("record").textContent="战绩：胜 "+P.wins+" · 负 "+P.losses+" · 和 "+P.draws
+    +"　|　当前难度 "+levelObj().name+"，最高打到 "+LEVELS[P.maxLevel-1].name;
+  $("sideBtn").textContent=playerColor==="w"?"改执黑方":"改执白方";
+  $("undoBtn").disabled=thinking||history.length===0;
+  $("hintBtn").disabled=thinking||over||st.turn!==playerColor;
+}
+function renderLevels(){
+  var box=$("levels");box.innerHTML="";
+  LEVELS.forEach(function(l){
+    var b=document.createElement("button");
+    b.textContent=l.n+". "+l.name;
+    if(l.n===P.level)b.className="on";
+    b.addEventListener("click",function(){
+      P.level=l.n;P.maxLevel=Math.max(P.maxLevel,l.n);saveLocal();syncCloud();
+      setStatus("难度选了「"+l.name+"」，开新对局生效，也可以继续下完这盘。");
+      render();
+    });
+    box.appendChild(b);
+  });
+}
+function setStatus(s,tip){$("status").textContent=s;if(tip!==undefined)$("tip").textContent=tip;}
+function onSquare(sq){
+  if(over||thinking||st.turn!==playerColor)return;
+  hintSq=null;
+  var p=st.b[sq];
+  if(selected>=0){
+    var cand=selMoves.filter(function(m){return m.to===sq;});
+    if(cand.length>1){showPromo(cand);return;}
+    if(cand.length===1){doMove(cand[0]);return;}
+  }
+  if(p&&colorOf(p)===playerColor){
+    selected=sq;
+    selMoves=legalMoves(st,playerColor).filter(function(m){return m.from===sq;});
+    if(!selMoves.length)setStatus("这个"+CNAME[p.toLowerCase()]+"现在走不了","可能被自己的棋子挡住，或者走了王会被将军。换一个试试。");
+    render();
+  }else{selected=-1;selMoves=[];render();}
+}
+function showPromo(cand){
+  var box=$("promoOpts");box.innerHTML="";
+  cand.forEach(function(m){
+    var b=document.createElement("button");
+    b.textContent=GLYPH[m.promo.toLowerCase()];
+    b.title=CNAME[m.promo.toLowerCase()];
+    b.addEventListener("click",function(){$("promo").style.display="none";doMove(m);});
+    box.appendChild(b);
+  });
+  $("promo").style.display="flex";
+}
+function doMove(m){
+  history.push({st:st,log:log.slice(),last:lastMove});
+  var ns=applyMove(st,m);
+  log.push(notation(m,ns));
+  st=ns;lastMove=m;selected=-1;selMoves=[];hintSq=null;
+  render();
+  if(checkEnd())return;
+  if(st.turn!==playerColor){
+    thinking=true;render();
+    setStatus("电脑思考中…","难度："+levelObj().name);
+    setTimeout(function(){
+      var am=aiMove(st,levelObj());
+      thinking=false;
+      if(am){
+        history.push({st:st,log:log.slice(),last:lastMove});
+        var ns2=applyMove(st,am);
+        log.push(notation(am,ns2));
+        st=ns2;lastMove=am;
+      }
+      render();
+      if(!checkEnd()){
+        var chk=inCheck(st,playerColor);
+        setStatus(chk?"将军！你的王被攻击了":"轮到你走（"+(playerColor==="w"?"白方":"黑方")+"）",
+          chk?"赶紧躲开王、挡住攻击，或者吃掉攻击你的棋子。":"点一个自己的棋子，亮起的格子能走。");
+      }
+      render();
+    },350);
+  }
+}
+function checkEnd(){
+  var gs=gameStatus(st);
+  if(!gs.over)return false;
+  over=true;
+  if(gs.result==="checkmate"){
+    if(gs.winner===playerColor){
+      P.wins++;
+      var up=P.level<5;
+      if(up){P.level++;P.maxLevel=Math.max(P.maxLevel,P.level);}
+      setStatus("🎉 将死，你赢了！",
+        up?"难度自动升到「"+levelObj().name+"」，下一局电脑会更强一点。点「新对局」继续。":"已经是最高难度「高手」了，太厉害了！");
+    }else{
+      P.losses++;
+      setStatus("将死，这局电脑赢了","没关系，难度不降。点「悔棋」可以退回去重想，或开新对局再来。");
+    }
+  }else{
+    P.draws++;
+    var why=gs.result==="stalemate"?"无子可走（逼和）":gs.result==="draw50"?"50 步没吃子没走兵":"双方子力不足将死对方";
+    setStatus("和棋","原因："+why+"。点「新对局」再来一盘。");
+  }
+  P.updatedAt=new Date().toISOString();
+  saveLocal();syncCloud();render();
+  return true;
+}
+function newGame(){
+  st=startState();history=[];log=[];selected=-1;selMoves=[];lastMove=null;over=false;thinking=false;hintSq=null;
+  render();
+  if(playerColor==="b"){
+    setStatus("你执黑方，电脑（白方）先走","等电脑走完，点一个黑棋开始。");
+    thinking=true;render();
+    setTimeout(function(){
+      var am=aiMove(st,levelObj());thinking=false;
+      if(am){history.push({st:st,log:log.slice(),last:lastMove});
+        var ns=applyMove(st,am);log.push(notation(am,ns));st=ns;lastMove=am;}
+      setStatus("轮到你走（黑方）","点一个黑棋，亮起的格子能走。");
+      render();
+    },400);
+  }else{
+    setStatus("轮到你走（白方）","先点一个白棋试试，比如 e2 的兵。难度："+levelObj().name);
+  }
+}
+$("newBtn").addEventListener("click",newGame);
+$("sideBtn").addEventListener("click",function(){
+  playerColor=opp(playerColor);newGame();
+});
+$("undoBtn").addEventListener("click",function(){
+  if(thinking||!history.length)return;
+  // 退一整轮：回到上一次轮到你走之前
+  var snap=history.pop();
+  if(snap.st.turn!==playerColor&&history.length)snap=history.pop();
+  st=snap.st;log=snap.log;lastMove=snap.last;over=false;selected=-1;selMoves=[];hintSq=null;
+  setStatus("已悔棋，轮到你重新走","想想有没有更好的走法。");
+  render();
+});
+$("hintBtn").addEventListener("click",function(){
+  if(over||thinking||st.turn!==playerColor)return;
+  var m=bestMoveClean(st,2);
+  if(!m)return;
+  hintSq=m;selected=-1;selMoves=[];
+  setStatus("提示：试试这一步","把"+CNAME[m.piece.toLowerCase()]+"从 "+sqName(m.from)+" 走到 "+sqName(m.to)+(m.captured?"，吃掉对方的"+CNAME[m.captured.toLowerCase()]:"")+"。");
+  render();
+});
+
+/* ---------- 账号与云同步（与每日学习同一账号） ---------- */
+function renderAuth(){
+  var bar=$("authbar");
+  if(AUTH.token){
+    bar.innerHTML='<span>👤 <b>'+AUTH.user+'</b></span><span class="syncmsg">'+(AUTH.status||"难度和战绩云同步中")+'</span><button class="ghost" id="logoutBtn" style="min-height:48px;padding:8px 18px">退出</button>';
+    $("logoutBtn").addEventListener("click",function(){
+      AUTH.token="";AUTH.user="";AUTH.cloud=false;AUTH.status="";
+      try{localStorage.removeItem("learn-token");localStorage.removeItem("learn-current-user");}catch(e){}
+      renderAuth();
+    });
+  }else{
+    bar.innerHTML='<input id="authUser" type="text" placeholder="用户名" autocomplete="username">'
+      +'<input id="authPass" type="password" placeholder="密码" autocomplete="current-password">'
+      +'<button id="loginBtn">登录</button><button class="ghost" id="regBtn">注册</button>'
+      +'<span class="syncmsg">和每日学习同一账号，登录后难度和战绩跨设备同步；不登录也能玩，记在本机。</span>';
+    $("loginBtn").addEventListener("click",function(){authRequest("/api/login");});
+    $("regBtn").addEventListener("click",function(){authRequest("/api/register");});
+  }
+}
+function authRequest(path){
+  var user=($("authUser").value||"").trim(),pass=$("authPass").value||"";
+  if(user.length<2){alert("用户名至少 2 位");return;}
+  if(pass.length<6){alert("密码至少 6 位");return;}
+  fetch(path,{method:"POST",headers:{"content-type":"application/json"},
+    body:JSON.stringify({username:user,password:pass})})
+  .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d};});})
+  .then(function(res){
+    if(!res.ok||!res.d.token)throw new Error(res.d.error||"登录失败");
+    AUTH.user=res.d.username;AUTH.token=res.d.token;
+    try{localStorage.setItem("learn-token",AUTH.token);localStorage.setItem("learn-current-user",AUTH.user);}catch(e){}
+    AUTH.status="已登录，同步中…";renderAuth();pullCloud();
+  }).catch(function(e){alert(e.message||"连接失败，进度先记本机");});
+}
+function mergeChess(cloud,local){
+  var out={level:Math.max(cloud.level||1,local.level||1),
+    maxLevel:Math.max(cloud.maxLevel||1,local.maxLevel||1),
+    wins:Math.max(cloud.wins||0,local.wins||0),
+    losses:Math.max(cloud.losses||0,local.losses||0),
+    draws:Math.max(cloud.draws||0,local.draws||0),
+    updatedAt:new Date().toISOString()};
+  out.level=Math.min(5,out.level);out.maxLevel=Math.min(5,Math.max(out.maxLevel,out.level));
+  return out;
+}
+function pullCloud(){
+  if(!AUTH.token)return;
+  fetch("/api/progress",{headers:{"Authorization":"Bearer "+AUTH.token}})
+  .then(function(r){
+    if(r.status===401){AUTH.token="";AUTH.user="";AUTH.status="";
+      try{localStorage.removeItem("learn-token");localStorage.removeItem("learn-current-user");}catch(e){}
+      renderAuth();return null;}
+    if(!r.ok)throw new Error(r.status);
+    return r.json();
+  }).then(function(d){
+    if(!d)return;
+    P=mergeChess((d.progress&&d.progress.chess)||{},P);
+    saveLocal();AUTH.cloud=true;AUTH.status="☁️ 云端已同步";
+    renderAuth();render();syncCloud();
+  }).catch(function(){AUTH.cloud=false;AUTH.status="云同步失败，进度记本机";renderAuth();});
+}
+function syncCloud(){
+  if(!AUTH.token)return;
+  fetch("/api/progress",{method:"POST",
+    headers:{"content-type":"application/json","Authorization":"Bearer "+AUTH.token},
+    body:JSON.stringify({chess:P})})
+  .then(function(r){
+    if(r.status===401){AUTH.cloud=false;AUTH.status="登录已过期，进度记本机";renderAuth();return;}
+    if(!r.ok)throw new Error(r.status);
+    AUTH.cloud=true;AUTH.status="☁️ 云端已同步";renderAuth();
+  }).catch(function(){AUTH.cloud=false;AUTH.status="云同步失败，进度记本机";renderAuth();});
+}
+renderAuth();render();
+if(AUTH.token)pullCloud();
+</script>
+<script src="/study-guard.js" defer></script>
+</body>
+</html>
