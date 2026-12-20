@@ -182,6 +182,38 @@ print("10+20 =", add(10, 20))`,
 `,
     expect: "36",
   },
+  {
+    title: "第11课：函数返回值与作用域",
+    intro: `<p><b>上一课认识了 return，这一课把它用透。</b>把函数想成一台加工机器：参数是送进去的原料，return 是送出来的成品。只在函数里 print，相当于机器把结果喊了一声，喊完就没了；return 则是把成品交到你手里，能存进变量、传给别的函数、参与下一步计算。写函数时先想清楚：它只是负责显示，还是要把结果交回来？</p><p><b>return 的三条规矩。</b>第一，一执行到 return，函数立刻结束，后面的代码不会再跑，所以它常放在末尾，或在条件成立时提前结束。第二，没有写 return 的函数，Python 会自动返回特殊值 None，表示「什么都没有」。第三，一次可以返回多个值：<code>return 最大值, 最小值</code>，外面用两个变量一次接住。统计数据时非常方便。</p><p><b>作用域：变量住在哪间屋子。</b>在函数外面定义的叫全局变量，整个程序都能看见；在函数里面定义的叫局部变量，只在函数运行期间存在，函数结束就消失，外面喊它的名字会报 NameError。就像客厅的东西大家都能拿，某个房间里临时放的东西，出了房间就找不到了。参数也是局部变量，只在函数内部有效。</p><p><b>函数里能不能改全局变量？</b>读可以，直接用就行；但只要在函数里给同名变量赋值，Python 就把它当成新的局部变量，不会改外面的那个。确实要改时，先声明 <code>global 变量名</code>，但初学阶段尽量少用：更好的习惯是把数据用参数传进去、把结果用 return 交出来，出问题时最好排查。</p><p><b>逐行看示例：</b>counter 是全局变量，记录调用次数；show() 里用 global 声明后把它加一并返回新值，所以每次调用都在原基础上增加，不会随函数结束消失。calc(a, b) 同时返回和与差，外面用 s、d 接住。no_return() 只打印一句话、没有 return，所以接住它的 x 是 None。</p><p><b>常见错误：</b>以为 print 等于 return，接到的却是 None；return 后面还写代码，以为会执行；到函数外面使用局部变量；想改全局变量却忘了 global；返回两个值却只用一个变量接。</p>`,
+    code: `counter = 0
+
+def show():
+    global counter
+    counter += 1
+    return counter
+
+def calc(a, b):
+    return a + b, a - b
+
+def no_return():
+    print("我只显示，不交货")
+
+print("第", show(), "次调用")
+print("第", show(), "次调用")
+s, d = calc(10, 3)
+print("和 =", s, "差 =", d)
+x = no_return()
+print("x =", x)`,
+    exercise: "练习：定义函数 min_max(nums)，返回列表里的最小值和最大值两个值；然后用 small, big 接住 min_max([3, 9, 1, 7]) 并 print 输出 big，应该是 9。",
+    exerciseCode: `def min_max(nums):
+    # 在下面写 return，同时返回最小值和最大值
+    pass
+
+small, big = min_max([3, 9, 1, 7])
+print(big)
+`,
+    expect: "9",
+  },
 ];
 ---
 <Layout title="📚 每日学习 · 交互式 Python" description="边学边练：浏览器里直接运行 Python 代码">
