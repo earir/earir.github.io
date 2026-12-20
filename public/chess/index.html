@@ -146,6 +146,7 @@
 </div></div>
 <script>
 "use strict";
+(function(){
 /*ENGINE-START*/
 /* ---------- 国际象棋引擎（完整规则） ---------- */
 var VAL={p:100,n:320,b:330,r:500,q:900,k:20000};
@@ -351,7 +352,7 @@ try{var saved=JSON.parse(localStorage.getItem("chess-progress-v1")||"null");if(s
 var AUTH={token:"",user:"",cloud:false,status:""};
 try{AUTH.token=localStorage.getItem("learn-token")||"";AUTH.user=localStorage.getItem("learn-current-user")||"";}catch(e){}
 
-var st=startState(),history=[],log=[],gameMoves=[],playerColor="w",selected=-1,selMoves=[],lastMove=null,over=false,thinking=false,hintSq=null;
+var st=startState(),moveHistory=[],log=[],gameMoves=[],playerColor="w",selected=-1,selMoves=[],lastMove=null,over=false,thinking=false,hintSq=null;
 var reviewMode=false,reviewIdx=0,reviewNotes=[],reviewTimer=null;
 function saveLocal(){try{localStorage.setItem("chess-progress-v1",JSON.stringify(P));}catch(e){}}
 function levelObj(){return LEVELS[Math.max(1,Math.min(5,P.level))-1];}
@@ -417,7 +418,7 @@ function render(){
   $("record").textContent="战绩：胜 "+P.wins+" · 负 "+P.losses+" · 和 "+P.draws
     +"　|　当前难度 "+levelObj().name+"，最高打到 "+LEVELS[P.maxLevel-1].name;
   $("sideBtn").textContent=playerColor==="w"?"改执黑方":"改执白方";
-  $("undoBtn").disabled=thinking||history.length===0;
+  $("undoBtn").disabled=thinking||moveHistory.length===0;
   if(typeof renderTacList==="function"&&$("tacList"))renderTacList();
   $("hintBtn").disabled=thinking||over||st.turn!==playerColor;
 }
@@ -439,7 +440,7 @@ function setStatus(s,tip){$("status").textContent=s;if(tip!==undefined)$("tip").
 function onSquare(sq){
   if(over||thinking||reviewMode||st.turn!==playerColor)return;
   hintSq=null;
-  var p=disp.b[sq];
+  var p=st.b[sq];
   if(selected>=0){
     var cand=selMoves.filter(function(m){return m.to===sq;});
     if(cand.length>1){showPromo(cand);return;}
@@ -464,7 +465,7 @@ function showPromo(cand){
   $("promo").style.display="flex";
 }
 function doMove(m){
-  history.push({st:st,log:log.slice(),last:lastMove,gm:gameMoves.slice()});
+  moveHistory.push({st:st,log:log.slice(),last:lastMove,gm:gameMoves.slice()});
   var prev=st,ns=applyMove(st,m),note=notation(m,ns);
   log.push(note);gameMoves.push({m:m,before:prev,after:ns,note:note,color:colorOf(m.piece)});
   st=ns;lastMove=m;selected=-1;selMoves=[];hintSq=null;
@@ -477,7 +478,7 @@ function doMove(m){
       var am=aiMove(st,levelObj());
       thinking=false;
       if(am){
-        history.push({st:st,log:log.slice(),last:lastMove,gm:gameMoves.slice()});
+        moveHistory.push({st:st,log:log.slice(),last:lastMove,gm:gameMoves.slice()});
         var prev2=st,ns2=applyMove(st,am),note2=notation(am,ns2);
         log.push(note2);gameMoves.push({m:am,before:prev2,after:ns2,note:note2,color:colorOf(am.piece)});
         st=ns2;lastMove=am;
@@ -517,14 +518,14 @@ function checkEnd(){
   return true;
 }
 function newGame(){
-  st=startState();history=[];log=[];gameMoves=[];exitReview();selected=-1;selMoves=[];lastMove=null;over=false;thinking=false;hintSq=null;
+  st=startState();moveHistory=[];log=[];gameMoves=[];exitReview();selected=-1;selMoves=[];lastMove=null;over=false;thinking=false;hintSq=null;
   render();
   if(playerColor==="b"){
     setStatus("你执黑方，电脑（白方）先走","等电脑走完，点一个黑棋开始。");
     thinking=true;render();
     setTimeout(function(){
       var am=aiMove(st,levelObj());thinking=false;
-      if(am){history.push({st:st,log:log.slice(),last:lastMove,gm:gameMoves.slice()});
+      if(am){moveHistory.push({st:st,log:log.slice(),last:lastMove,gm:gameMoves.slice()});
         var prev3=st,ns=applyMove(st,am),note3=notation(am,ns);
         log.push(note3);gameMoves.push({m:am,before:prev3,after:ns,note:note3,color:colorOf(am.piece)});
         st=ns;lastMove=am;}
@@ -540,10 +541,10 @@ $("sideBtn").addEventListener("click",function(){
   playerColor=opp(playerColor);newGame();
 });
 $("undoBtn").addEventListener("click",function(){
-  if(thinking||!history.length)return;
+  if(thinking||!moveHistory.length)return;
   // 退一整轮：回到上一次轮到你走之前
-  var snap=history.pop();
-  if(snap.st.turn!==playerColor&&history.length)snap=history.pop();
+  var snap=moveHistory.pop();
+  if(snap.st.turn!==playerColor&&moveHistory.length)snap=moveHistory.pop();
   st=snap.st;log=snap.log;gameMoves=snap.gm||[];lastMove=snap.last;over=false;selected=-1;selMoves=[];hintSq=null;
   setStatus("已悔棋，轮到你重新走","想想有没有更好的走法。");
   render();
@@ -873,6 +874,7 @@ $("tacNext").addEventListener("click",function(){
 
 renderAuth();render();loadTac(Math.min(P.tactics||0,TACTICS.length-1));
 if(AUTH.token)pullCloud();
+})();
 </script>
 <script src="/study-guard.js" defer></script>
 </body>
