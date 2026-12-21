@@ -1,0 +1,137 @@
+---
+import Layout from "../../layouts/Layout.astro";
+---
+<Layout title="🌸 每日心理测验 · 治愈生活" description="每天一套人格心理学趣味测验，温暖治愈，非诊断">
+<a class="back" href="/learn/">← 返回每日学习</a>
+<div class="pagecard quizcard">
+  <h1>🌸 每日心理测验</h1>
+  <p class="sub">基于人格心理学趣味测验，每天一套，答完可以再换一套一直做。结果只是了解自己的一面镜子，不是心理诊断。右下角唱片可以播放背景音乐。</p>
+  <div class="authbar">
+    <span id="who">游客模式（结果只存在本机）</span>
+    <span class="authform" id="authform">
+      <input id="user" placeholder="用户名" autocomplete="username">
+      <input id="pass" type="password" placeholder="密码" autocomplete="current-password">
+      <button id="login">登录</button><button id="reg" class="ghost">注册</button>
+    </span>
+    <button id="logout" class="ghost" hidden>退出</button>
+  </div>
+  <p id="msg"></p>
+  <div id="main"></div>
+  <h2>我的测验记录</h2>
+  <div id="history"><p class="sub">还没有记录。</p></div>
+</div>
+<style>
+  .quizcard{max-width:860px;margin:0 auto}
+  .sub{color:var(--muted);line-height:1.7}
+  .authbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#fff7ed;border:1px solid #fed7aa;border-radius:16px;padding:14px;margin:16px 0}
+  .authform{display:flex;gap:8px;flex-wrap:wrap}
+  .authform input{padding:11px 12px;border:1px solid var(--line);border-radius:12px;font-size:16px;min-width:120px}
+  button{padding:12px 20px;border:0;border-radius:999px;background:#f59e0b;color:#fff;font-size:16px;cursor:pointer;min-height:48px}
+  button.ghost{background:#fff;color:#92400e;border:1px solid #f59e0b}
+  #msg{color:#b45309;min-height:24px}
+  .qbox{background:linear-gradient(160deg,#fff7ed,#fdf2f8);border:1px solid #fde68a;border-radius:22px;padding:24px;margin:18px 0}
+  .qbox h2{margin:4px 0 8px}
+  .prog{height:10px;background:#fde68a;border-radius:99px;overflow:hidden;margin:14px 0}
+  .prog i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#ec4899);transition:width .3s}
+  .opts{display:grid;gap:12px;margin-top:16px}
+  .opt{text-align:left;background:#fff;color:#374151;border:2px solid #fde68a;border-radius:16px;padding:16px 18px;font-size:17px;line-height:1.5}
+  .opt:hover{border-color:#f59e0b;background:#fffbeb}
+  .result{text-align:center;padding:28px 18px}
+  .result .emoji{font-size:64px}
+  .result h2{font-size:32px;margin:10px 0}
+  .kw span{display:inline-block;background:#fff;border:1px solid #f59e0b;color:#92400e;border-radius:999px;padding:5px 14px;margin:4px}
+  .hist{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin:10px 0;line-height:1.7}
+  @media(max-width:640px){.qbox{padding:18px}.result h2{font-size:26px}.authform input{flex:1}}
+</style>
+<script is:inline>
+var SETS=[
+{title:"你是哪种治愈系人格",emoji:"🌸",results:[["慢生活探索家","🌿","爱出门也爱宅家，节奏不慌不忙，总能发现生活里的小美好。",["松弛","好奇","治愈"]],["行动派阳光型","☀️","想到就做，热情直接，是朋友圈里的太阳。",["果断","热情","活力"]],["安静思考者","🌙","话不多但想得深，独处时最能充电。",["沉稳","洞察","独立"]],["温暖照顾者","🧡","先想到别人，细心体贴，是大家的定心丸。",["体贴","可靠","温柔"]]],
+qs:[["周末你更想怎么过？",["出门逛逛","约朋友热闹一下","一个人看书听歌","给家人做顿饭"]],["朋友遇到烦心事，你通常？",["陪他散散步聊聊","立刻帮他想办法","先安静听他说完","给他带点好吃的"]],["你的桌面通常是？",["乱中有序","随手放但找得到","井井有条","放着小植物和照片"]],["遇到新工具你会？",["先看评价再试","立刻装了再说","研究透原理","问问用过的人"]],["你更喜欢哪种天气？",["微风阴天","晴空万里","下雨天宅家","下雪的傍晚"]],["理想夜晚是？",["听音乐放空","刷剧吃零食","折腾新项目","早睡早起"]],["别人眼中的你是？",["好相处","有主见","靠谱","暖心"]]]},
+{title:"你的情绪充电方式",emoji:"🔋",results:[["自然充电型","🌳","去公园走走、晒晒太阳，电量就回来了。",["亲近自然","松弛"]],["社交充电型","🎉","和朋友聊聊天笑一笑，烦恼就散了。",["外向","乐观"]],["独处充电型","🛋️","关上门安静待着，是你最有效的恢复。",["内向","自洽"]],["创作充电型","🎨","做点东西出来，心情就亮了。",["动手","成就感"]]],
+qs:[["累了一天，你最想？",["去楼下散步","约朋友吃饭","一个人躺着","做点手工或美食"]],["心情不好时你会？",["看看风景","找人倾诉","听歌发呆","整理房间"]],["假期你更想？",["去山里湖边","热闹的城市游","在家不出门","学个新技能"]],["哪种声音最治愈？",["鸟鸣流水","朋友的笑声","安静的夜晚","键盘和工具声"]],["你恢复精力靠？",["睡眠和阳光","聊天和热闹","独处和阅读","完成一件小事"]],["理想的房间是？",["窗边有绿植","能招待朋友","安静的小角落","有工作台"]],["压力大时你先？",["深呼吸出门走走","说出来","躲一会儿","列清单逐个解决"]]]},
+{title:"你的人际相处风格",emoji:"🤝",results:[["随和亲和型","😊","好说话、不较劲，和谁都能聊得来。",["随和","亲和"]],["直率坦诚型","💬","有话直说，不绕弯子，朋友觉得你真实。",["坦诚","干脆"]],["倾听共情型","👂","先理解再回应，是很好的倾听者。",["共情","耐心"]],["边界清晰型","🧭","温和但有原则，知道自己的底线。",["原则","清醒"]]],
+qs:[["意见不同时你会？",["先听听对方的","直接说我的想法","理解他的难处","坚持底线但语气平和"]],["朋友借东西没还，你？",["算了不计较","直接提醒他","他可能忘了","下次先说好规则"]],["聚会里你通常是？",["到处聊天","带动气氛","陪聊天的那个","观察大家"]],["被误解时你？",["笑笑解释一下","立刻说清楚","有点委屈但会沟通","用事实说话"]],["你交朋友看重？",["相处舒服","真诚","懂我","靠谱有分寸"]],["领导催进度，你？",["好好好马上","说明真实情况","先安抚再汇报","给明确时间表"]],["你最怕哪种相处？",["冷场","虚伪","不被理解","没边界"]]]},
+{title:"你的做事风格",emoji:"🛠️",results:[["稳扎稳打型","🐢","一步一个脚印，慢但很少返工。",["踏实","细致"]],["效率优先型","⚡","先完成再完美，速度就是你的武器。",["高效","果断"]],["灵感驱动型","💡","有感觉时爆发力惊人，创意源源不断。",["创意","灵活"]],["规划大师型","🗂️","先想清楚再动手，清单是你的安全感。",["条理","前瞻"]]],
+qs:[["接到新任务你先？",["拆成小步慢慢做","立刻动手","想想有没有巧办法","列计划排时间"]],["你的待办清单？",["做完划掉很满足","在脑子里","随灵感增减","分类排优先级"]],["遇到难题你？",["一点点啃","换个方法试","放一放等灵感","查资料做方案"]],["你最讨厌？",["返工","拖沓","无聊重复","没计划"]],["deadline 前你？",["早就做完了","冲刺完成","灵感爆发","按计划交付"]],["买东西你？",["用熟的牌子","快速决定","看颜值和新意","比参数做功课"]],["别人夸你？",["靠谱","能干","有想法","有条理"]]]},
+{title:"你的内心小孩",emoji:"🧸",results:[["好奇宝宝型","🔍","对什么都好奇，快乐来得很简单。",["好奇","天真"]],["小太阳型","🌞","爱笑爱闹，快乐会传染。",["开朗","感染力"]],["小猫咪型","🐱","需要自己的空间，熟了才黏人。",["独立","慢热"]],["小棉袄型","🧣","心软体贴，见不得别人难过。",["心软","善良"]]],
+qs:[["看到可爱小动物你？",["凑近看看","拍照分享","远远欣赏","想带回家照顾"]],["收到小礼物你？",["研究怎么玩","开心到转圈","珍藏起来","想着回礼"]],["下雨天你想？",["踩水坑","和朋友吃火锅","窝着听雨","给家人煮姜茶"]],["你最喜欢的夸奖？",["你真有趣","你真开心","你真特别","你真暖心"]],["无聊时你？",["探索新东西","找人玩","发呆听歌","整理旧照片"]],["你的快乐来源？",["新鲜事","热闹","安静","被需要"]],["小时候的你？",["问题很多","孩子王","安静乖巧","懂事贴心"]]]},
+{title:"你的压力应对模式",emoji:"🌈",results:[["化压力为动力型","🚀","越忙越有劲，压力是你的燃料。",["抗压","进取"]],["顺其自然型","🍃","船到桥头自然直，心态稳得很。",["淡定","乐观"]],["提前准备型","☂️","凡事预则立，准备好就不慌。",["谨慎","周全"]],["倾诉释放型","💧","说出来就好一半，不憋在心里。",["表达","真实"]]],
+qs:[["事情堆一起时你？",["越战越勇","一件件来不急","先排优先级","先吐槽两句"]],["考试/汇报前你？",["兴奋","平常心","反复检查","和朋友聊聊"]],["计划被打乱你？",["立刻调整","随缘吧","启动备选方案","有点烦但能接受"]],["你解压靠？",["运动出汗","睡觉","做计划","聊天"]],["面对未知你？",["跃跃欲试","走一步看一步","多做准备","找人商量"]],["你最怕？",["无能为力","被催促","没准备","憋着"]],["困难过去后你？",["总结经验","忘了就好","更新预案","感谢陪伴的人"]]]},
+{title:"你适合的慢生活方式",emoji:"🍵",results:[["田园慢活型","🌾","种花种菜、逛菜市场，日子有烟火气。",["烟火气","踏实"]],["文艺慢活型","📚","书、音乐、咖啡，精神世界很富足。",["文艺","细腻"]],["极简慢活型","🤍","东西少、欲望低，心里反而宽敞。",["极简","清醒"]],["陪伴慢活型","👨‍👩‍👧","和家人朋友在一起，就是最好的时光。",["陪伴","珍惜"]]],
+qs:[["理想清晨是？",["逛早市买菜","咖啡配书","自然醒无安排","和家人吃早餐"]],["你想养什么？",["一盆菜","一只猫","什么都不养","一条狗"]],["周末下午你？",["打理阳台","看展听音乐","断舍离","陪孩子家人"]],["你向往的住所？",["带院子的小屋","有书房的公寓","干净简洁","热闹温馨"]],["花钱你更愿意？",["食材和工具","书和课程","存起来","请家人吃饭"]],["你羡慕的生活？",["自给自足","自由创作","无债一身轻","儿孙绕膝"]],["慢下来对你意味着？",["好好吃饭","好好感受","好好放空","好好陪伴"]]]}
+];
+var token="",user="",history=[],cur=null,answers=[],offset=0;
+try{token=localStorage.getItem("learn-token")||"";user=localStorage.getItem("learn-current-user")||"";}catch(e){}
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dayIndex(){var d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)}
+function renderAuth(){
+  $("who").textContent=user?("👋 "+user+"，结果会记录到你的账号"):"游客模式（结果只存在本机）";
+  $("authform").style.display=user?"none":"flex";$("logout").hidden=!user;
+}
+function renderHistory(){
+  if(!history.length){$("history").innerHTML='<p class="sub">还没有记录，做完一套就会出现在这里。</p>';return}
+  $("history").innerHTML=history.slice().reverse().map(function(h){
+    return '<div class="hist"><b>'+esc(h.date)+'</b> · '+esc(h.title)+' → <b>'+esc(h.result)+'</b><br><span class="sub">'+esc(h.answers.join(" / "))+'</span></div>'}).join("");
+}
+function start(){
+  var idx=((dayIndex()+offset)%SETS.length+SETS.length)%SETS.length;
+  cur=SETS[idx];answers=[];renderQ();
+}
+function renderQ(){
+  var i=answers.length;
+  if(i>=cur.qs.length)return finish();
+  var q=cur.qs[i];
+  $("main").innerHTML='<div class="qbox"><div>'+cur.emoji+' 今日测验 · '+today()+'</div><h2>'+esc(cur.title)+'</h2>'+
+  '<div class="prog"><i style="width:'+(i/cur.qs.length*100)+'%"></i></div>'+
+  '<p class="sub">第 '+(i+1)+' / '+cur.qs.length+' 题</p><h3>'+esc(q[0])+'</h3><div class="opts">'+
+  q[1].map(function(o,j){return '<button class="opt" data-j="'+j+'">'+"ABCD"[j]+". "+esc(o)+'</button>'}).join("")+'</div></div>';
+  document.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){answers.push(+b.dataset.j);renderQ()}});
+}
+function finish(){
+  var score=[0,0,0,0];answers.forEach(function(a){score[a]++});
+  var best=score.indexOf(Math.max.apply(null,score));
+  var r=cur.results[best];
+  var rec={date:today(),title:cur.title,result:r[0],answers:answers.map(function(a,i){return cur.qs[i][1][a]}),at:new Date().toISOString()};
+  history.push(rec);history=history.slice(-200);renderHistory();save();
+  $("main").innerHTML='<div class="qbox result"><div class="emoji">'+r[1]+'</div><div>你的结果是</div><h2>'+esc(r[0])+'</h2><p>'+esc(r[2])+'</p><div class="kw">'+r[3].map(function(k){return "<span>"+esc(k)+"</span>"}).join("")+'</div>'+
+  '<p class="sub">趣味测验，仅供了解自己，不是心理诊断。截图分享给朋友看看吧。</p>'+
+  '<button id="again">再来一套</button> <button id="redo" class="ghost">重做这套</button></div>';
+  $("again").onclick=function(){offset++;start()};
+  $("redo").onclick=function(){answers=[];renderQ()};
+}
+function save(){
+  try{localStorage.setItem("quiz-history",JSON.stringify(history))}catch(e){}
+  if(!token)return;
+  fetch("/api/progress",{method:"POST",headers:{"content-type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({quiz:{history:history,updatedAt:new Date().toISOString()}})}).catch(function(){});
+}
+function load(){
+  try{history=JSON.parse(localStorage.getItem("quiz-history")||"[]")}catch(e){history=[]}
+  renderHistory();
+  if(!token)return;
+  fetch("/api/progress",{headers:{"Authorization":"Bearer "+token}}).then(function(r){return r.json()}).then(function(d){
+    if(d&&d.progress&&d.progress.quiz&&Array.isArray(d.progress.quiz.history)&&d.progress.quiz.history.length){
+      history=d.progress.quiz.history;renderHistory();
+      try{localStorage.setItem("quiz-history",JSON.stringify(history))}catch(e){}
+    }
+  }).catch(function(){});
+}
+function auth(path){
+  var u=$("user").value.trim(),p=$("pass").value;
+  if(!u||!p){$("msg").textContent="先填用户名和密码";return}
+  fetch(path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({username:u,password:p})})
+  .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
+  .then(function(x){
+    if(!x.ok||!x.d.token){$("msg").textContent=x.d.error||"登录失败";return}
+    token=x.d.token;user=x.d.username||u;
+    try{localStorage.setItem("learn-token",token);localStorage.setItem("learn-current-user",user)}catch(e){}
+    $("msg").textContent="登录成功，结果会记录到你的账号。";renderAuth();load();save();
+  }).catch(function(){$("msg").textContent="网络错误，稍后再试"});
+}
+$("login").onclick=function(){auth("/api/login")};
+$("reg").onclick=function(){auth("/api/register")};
+$("logout").onclick=function(){token="";user="";try{localStorage.removeItem("learn-token");localStorage.removeItem("learn-current-user")}catch(e){}renderAuth()};
+renderAuth();load();start();
+</script>
+</Layout>

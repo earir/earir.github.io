@@ -91,6 +91,22 @@ function cleanChess(chess) {
   return out;
 }
 
+function cleanQuiz(quiz) {
+  if (!quiz || typeof quiz !== "object" || Array.isArray(quiz)) return null;
+  const out = { history: [] };
+  if (Array.isArray(quiz.history)) {
+    out.history = quiz.history.slice(-200).filter(h=>h&&typeof h==="object").map(h=>({
+      date: String(h.date||"").slice(0,10),
+      title: String(h.title||"").slice(0,60),
+      result: String(h.result||"").slice(0,60),
+      answers: Array.isArray(h.answers)?h.answers.slice(0,10).map(a=>String(a).slice(0,80)):[],
+      at: String(h.at||"").slice(0,40),
+    }));
+  }
+  if (typeof quiz.updatedAt === "string") out.updatedAt = quiz.updatedAt.slice(0, 40);
+  return out;
+}
+
 function cleanPython(python) {
   if (!python || typeof python !== "object" || Array.isArray(python)) return null;
   const out = { current: Math.max(0, Math.min(999, Math.round(Number(python.current) || 0))) };
@@ -122,7 +138,7 @@ export async function onRequestPost({ request, env }) {
   const user = await authUser(request, env);
   if (!user) return json({ error: "未登录或登录已过期" }, 401);
   const body = await readBody(request);
-  if (!body || (body.progress === undefined && body.game === undefined && body.study === undefined && body.chess === undefined && body.python === undefined)) {
+  if (!body || (body.progress === undefined && body.game === undefined && body.study === undefined && body.chess === undefined && body.python === undefined && body.quiz === undefined)) {
     return json({ error: "进度格式不对" }, 400);
   }
 
@@ -169,6 +185,14 @@ export async function onRequestPost({ request, env }) {
     merged.python = python;
   } else if (existing.python && typeof existing.python === "object") {
     merged.python = existing.python;
+  }
+
+  if (body.quiz !== undefined) {
+    const quiz = cleanQuiz(body.quiz);
+    if (quiz === null) return json({ error: "测验记录格式不对" }, 400);
+    merged.quiz = quiz;
+  } else if (existing.quiz && typeof existing.quiz === "object") {
+    merged.quiz = existing.quiz;
   }
 
   await env.DB.prepare(

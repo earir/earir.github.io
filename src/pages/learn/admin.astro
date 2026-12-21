@@ -45,14 +45,15 @@ import Layout from "../../layouts/Layout.astro";
       try { sessionStorage.setItem("learn-admin-pass", password); } catch (e) {}
       msg.textContent = "";
       var rows = data.users.map(function (u) {
-        return "<tr><td>" + u.id + "</td><td>" + esc(u.username) + "</td><td>" + u.done_lessons + " 课</td><td>" + fmt(u.created_at) + "</td><td>" + fmt(u.last_active) + "</td></tr>";
+        var q = u.quiz_latest ? (esc(u.quiz_latest.date) + " " + esc(u.quiz_latest.title) + " → " + esc(u.quiz_latest.result)) : "-";
+        return "<tr><td>" + u.id + "</td><td>" + esc(u.username) + "</td><td>" + u.done_lessons + " 课</td><td>" + (u.quiz_count||0) + " 次<br>" + q + "</td><td>" + fmt(u.created_at) + "</td><td>" + fmt(u.last_active) + "</td></tr>";
       }).join("");
       result.innerHTML =
         "<div class='admin-stats'>" +
         "<div class='admin-stat'><b>" + data.total_users + "</b><span>注册总人数</span></div>" +
         "<div class='admin-stat'><b>" + fmt(data.latest_registered_at) + "</b><span>最近注册</span></div></div>" +
-        "<table class='admin-table'><thead><tr><th>ID</th><th>用户名</th><th>已完成</th><th>注册时间</th><th>最近学习</th></tr></thead><tbody>" +
-        (rows || "<tr><td colspan='5'>还没有人注册</td></tr>") + "</tbody></table>";
+        "<table class='admin-table'><thead><tr><th>ID</th><th>用户名</th><th>已完成</th><th>每日心理测验</th><th>注册时间</th><th>最近学习</th></tr></thead><tbody>" +
+        (rows || "<tr><td colspan='6'>还没有人注册</td></tr>") + "</tbody></table>";
     } catch (e) { msg.textContent = "网络错误，稍后再试"; }
   }
   document.getElementById("admin-btn").addEventListener("click", load);
