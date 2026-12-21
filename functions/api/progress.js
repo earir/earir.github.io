@@ -153,6 +153,12 @@ function cleanRecords(rec) {
       if (/^[a-z0-9-]{3,40}$/.test(k) && typeof v === "string" && v.length <= 20000) out.saves[k] = v;
     }
   }
+  if (rec.lastProject && typeof rec.lastProject === "object" &&
+      /^\/(study|learn\/python|code-quest|game|word-shooter|circuit|chem-lab|chess)\/$/.test(String(rec.lastProject.href || ""))) {
+    out.lastProject = { href: String(rec.lastProject.href),
+      title: String(rec.lastProject.title || "").slice(0, 40),
+      at: String(rec.lastProject.at || "").slice(0, 40) };
+  }
   if (typeof rec.updatedAt === "string") out.updatedAt = rec.updatedAt.slice(0, 40);
   return out;
 }

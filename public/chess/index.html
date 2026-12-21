@@ -88,7 +88,7 @@
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="/learn/">← 返回每日学习</a>
+  <a class="back" href="/learn/?stay=1">← 返回每日学习</a>
   <h1>♟️ 国际象棋</h1>
   <p class="sub">刚入门从初级开始，赢一局自动升一级。点一下自己的棋子，亮起的格子就是能走到的地方。点自己的棋子，蓝点就是能走到的地方。</p>
   <div id="authbar"></div>
@@ -934,6 +934,7 @@ renderAuth();render();loadTac(Math.min(P.tactics||0,TACTICS.length-1));
 if(AUTH.token)pullCloud();
 })();
 </script>
+<script src="/learn-account.js"></script>
 <script src="/study-guard.js" defer></script>
 <script src="/bgm.js" defer></script>
 </body>

@@ -79,5 +79,14 @@ const upcoming = [
   </div>
 <script is:inline src="/learn-account.js"></script>
 <script is:inline>LearnAccount.mount(document.getElementById("learn-account"));</script>
+<script is:inline>
+  // 点哪个项目就记哪个为上次项目，下次进入每日学习直接打开它
+  document.querySelectorAll(".topic[href]").forEach(function (a) {
+    a.addEventListener("click", function () {
+      var h = a.querySelector("h3");
+      LearnAccount.setLastProject(new URL(a.href).pathname, h ? h.textContent.trim() : "");
+    });
+  });
+</script>
 <script src="/study-guard.js" defer></script>
 </Layout>

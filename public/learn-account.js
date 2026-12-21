@@ -2,7 +2,9 @@
    记录各游戏得分/对错/正确率，错题进错题本，同步到 D1 progress.records。
    用法：页面引入本脚本后 LearnAccount.record('word',{score,correct,wrong,mistakes:[{q,a,note}]})
          LearnAccount.syncSaves(['word-shooter-wrong']) 跨设备同步本地存档
-         LearnAccount.mount(el) 在 /learn/ 显示登录/注册 + 成绩 + 错题本 */
+         LearnAccount.mount(el) 在 /learn/ 显示登录/注册 + 成绩 + 错题本
+   上次项目：进任一学习项目自动记为 lastProject（账号存云端、游客存本机），
+   下次进 /learn/ 直接打开它；/learn/?stay=1 或本会话已自动打开过则停在列表选项目。 */
 (function () {
   "use strict";
   var GAME_NAMES = {
@@ -10,19 +12,26 @@
     chem: "🧪 化学实验室", game: "🔤 英语词力竞技场", chess: "♟️ 国际象棋",
     study: "🧠 学习方法", python: "🐍 Python", quiz: "🌸 心理测验"
   };
+  var PROJECTS = {
+    "/study/": "🧠 学习方法", "/learn/python/": "🐍 Python 单例项目",
+    "/code-quest/": "💻 编程闯关", "/game/": "🔤 英语",
+    "/word-shooter/": "🎯 单词行动", "/circuit/": "⚡ 是学霸就来连电路",
+    "/chem-lab/": "🧪 互动化学实验室", "/chess/": "♟️ 国际象棋"
+  };
   function lsGet(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
   function token() { return lsGet("learn-token"); }
   function user() { return lsGet("learn-current-user"); }
   function cacheKey() { return "learn-records-v1-" + (user() || "guest"); }
-  function emptyRecords() { return { games: {}, mistakes: [], log: [], saves: {}, updatedAt: "" }; }
+  function emptyRecords() { return { games: {}, mistakes: [], log: [], saves: {}, lastProject: null, updatedAt: "" }; }
   function loadLocal() {
     try {
       var r = JSON.parse(lsGet(cacheKey()) || "null");
       if (r && typeof r === "object") {
         r.games = r.games || {}; r.mistakes = r.mistakes || [];
         r.log = r.log || []; r.saves = r.saves || {};
+        if (!r.lastProject || !PROJECTS[r.lastProject.href]) r.lastProject = null;
         return r;
       }
     } catch (e) {}
@@ -68,6 +77,10 @@
         if (!dup) out.log.push(l);
       });
       Object.keys(r.saves || {}).forEach(function (k) { out.saves[k] = r.saves[k]; });
+      if (r.lastProject && PROJECTS[r.lastProject.href] &&
+          (!out.lastProject || (r.lastProject.at || "") > (out.lastProject.at || ""))) {
+        out.lastProject = { href: r.lastProject.href, title: r.lastProject.title || PROJECTS[r.lastProject.href], at: r.lastProject.at || "" };
+      }
     });
     out.log.sort(function (x, y) { return x.at < y.at ? -1 : 1; });
     out.log = out.log.slice(-200);
@@ -140,6 +153,35 @@
   function resolveMistake(game, q) {
     records.mistakes = records.mistakes.filter(function (x) { return !(x.game === game && x.q === q); });
     pushSoon();
+  }
+
+  /* 记住上次学习项目：本机立刻存（按账号分开，游客单独），登录账号再同步云端 */
+  function setLastProject(href, title) {
+    if (!PROJECTS[href]) return;
+    records.lastProject = { href: href, title: title || PROJECTS[href], at: new Date().toISOString() };
+    saveLocal();
+    ready().then(function () { pushSoon(); });
+  }
+  function lastProject() { return records.lastProject; }
+  function stayRequested() {
+    try { return /[?&]stay=1(&|$)/.test(location.search); } catch (e) { return false; }
+  }
+  function resumeDone() {
+    try { return sessionStorage.getItem("learn-resume-done") === "1"; } catch (e) { return false; }
+  }
+  function goLastProject() {
+    var lp = records.lastProject;
+    if (!lp || !PROJECTS[lp.href]) return false;
+    try { sessionStorage.setItem("learn-resume-done", "1"); } catch (e) {}
+    location.replace(lp.href);
+    return true;
+  }
+  function continueHtml() {
+    var lp = records.lastProject;
+    if (!lp || !PROJECTS[lp.href]) return "";
+    return '<div class="la-btns"><a class="la-continue" href="' + lp.href + '">▶ 继续上次：' +
+      esc(lp.title || PROJECTS[lp.href]) + "</a></div>" +
+      "<p>下次进入每日学习会自动打开它；想换项目直接选下面。</p>";
   }
 
   /* 跨设备同步游戏本地存档：登录后把云端存档写回本机（变化则刷新一次），之后本地变化上传 */
@@ -226,11 +268,47 @@
 
   function mount(el) {
     if (!el) return;
+    var style = document.createElement("style");
+    style.textContent =
+      ".la-box{background:rgba(255,255,255,.82);border:1px solid rgba(0,0,0,.08);border-radius:18px;padding:18px;margin:16px 0}" +
+      ".la-form{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}" +
+      ".la-form input{flex:1;min-width:160px;padding:14px;font-size:17px;border:1px solid #ccc;border-radius:12px}" +
+      ".la-btns{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}" +
+      ".la-btns button{min-height:52px;padding:12px 26px;font-size:17px;border-radius:999px;border:2px solid #f59e0b;background:#fff;cursor:pointer}" +
+      ".la-btns button.la-primary{background:#f59e0b;color:#fff}" +
+      ".la-msg{color:#b91c1c;min-height:22px}" +
+      ".la-continue{display:inline-block;min-height:52px;line-height:52px;padding:0 26px;font-size:18px;font-weight:700;border-radius:999px;background:#f59e0b;color:#fff;text-decoration:none}" +
+      ".la-table-wrap{overflow-x:auto}.la-table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}" +
+      ".la-table th,.la-table td{padding:10px;border-bottom:1px solid #eee;text-align:left;font-size:15px;white-space:nowrap}" +
+      ".la-entry{border-top:1px solid rgba(0,0,0,.08)}" +
+      ".la-entry summary{cursor:pointer;list-style:none;font-size:19px;font-weight:700;padding:16px 4px;min-height:28px;-webkit-tap-highlight-color:transparent}" +
+      ".la-entry summary::-webkit-details-marker{display:none}" +
+      ".la-entry summary::after{content:'›';float:right;font-size:24px;line-height:1;color:#b45309;transition:transform .15s}" +
+      ".la-entry[open] summary::after{transform:rotate(90deg)}" +
+      ".la-entry-body{padding:2px 4px 14px}" +
+      ".la-group h4{margin:14px 0 4px;font-size:17px}" +
+      ".la-log,.la-mistakes{padding-left:20px;line-height:1.9;margin:6px 0}" +
+      ".la-meta{color:#666;font-size:14px;margin-left:8px}" +
+      ".la-mistakes button{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid #f59e0b;background:#fff;cursor:pointer}";
+    document.head.appendChild(style);
+    /* 下次进入直接进上次项目：本机有记录立刻跳；登录账号本机没有则等云端记录 */
+    if (!stayRequested() && !resumeDone()) {
+      if (goLastProject()) return;
+      if (token()) {
+        var settled = false;
+        el.innerHTML = '<div class="la-box"><p>正在打开上次的学习项目…</p></div>';
+        Promise.race([ready(), new Promise(function (res) { setTimeout(res, 3000); })]).then(function () {
+          if (settled) return; settled = true;
+          if (!goLastProject()) { render(); }
+        });
+        return;
+      }
+    }
     function render() {
       if (!token()) {
         el.innerHTML =
           '<div class="la-box"><h2>👤 登录 / 注册</h2>' +
-          '<p>一个账号通用全部学习游戏和心理测验，成绩、正确率、错题都会记下来，换设备也不丢。</p>' +
+          '<p>一个账号通用全部学习游戏和心理测验，成绩、正确率、错题都会记下来，换设备也不丢。</p>' + continueHtml() +
           '<div class="la-form"><input id="la-user" placeholder="用户名（2-20字）" autocomplete="username">' +
           '<input id="la-pass" type="password" placeholder="密码（至少6位）" autocomplete="current-password"></div>' +
           '<div class="la-btns"><button id="la-login" class="la-primary">登录</button>' +
@@ -247,7 +325,10 @@
             lsSet("learn-current-user", r.data.username || u);
             records = loadLocal();
             readyPromise = null;
-            ready().then(render);
+            ready().then(function () {
+              if (!stayRequested() && !resumeDone() && goLastProject()) return;
+              render();
+            });
           }).catch(function () { msg.textContent = "网络错误，稍后再试"; });
         }
         el.querySelector("#la-login").onclick = function () { go("/api/login"); };
@@ -277,7 +358,7 @@
       }
       el.innerHTML =
         '<div class="la-box"><h2>👋 ' + esc(user()) + '</h2>' +
-        '<p>已登录，全部学习游戏和心理测验共用这个账号，成绩自动记录。</p>' +
+        '<p>已登录，全部学习游戏和心理测验共用这个账号，成绩自动记录。</p>' + continueHtml() +
         '<div class="la-btns"><button id="la-logout">退出登录</button></div>' +
         entry("stats", "📊 我的成绩",
           rows.length
@@ -319,28 +400,6 @@
         };
       });
     }
-    var style = document.createElement("style");
-    style.textContent =
-      ".la-box{background:rgba(255,255,255,.82);border:1px solid rgba(0,0,0,.08);border-radius:18px;padding:18px;margin:16px 0}" +
-      ".la-form{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}" +
-      ".la-form input{flex:1;min-width:160px;padding:14px;font-size:17px;border:1px solid #ccc;border-radius:12px}" +
-      ".la-btns{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}" +
-      ".la-btns button{min-height:52px;padding:12px 26px;font-size:17px;border-radius:999px;border:2px solid #f59e0b;background:#fff;cursor:pointer}" +
-      ".la-btns button.la-primary{background:#f59e0b;color:#fff}" +
-      ".la-msg{color:#b91c1c;min-height:22px}" +
-      ".la-table-wrap{overflow-x:auto}.la-table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}" +
-      ".la-table th,.la-table td{padding:10px;border-bottom:1px solid #eee;text-align:left;font-size:15px;white-space:nowrap}" +
-      ".la-entry{border-top:1px solid rgba(0,0,0,.08)}" +
-      ".la-entry summary{cursor:pointer;list-style:none;font-size:19px;font-weight:700;padding:16px 4px;min-height:28px;-webkit-tap-highlight-color:transparent}" +
-      ".la-entry summary::-webkit-details-marker{display:none}" +
-      ".la-entry summary::after{content:'›';float:right;font-size:24px;line-height:1;color:#b45309;transition:transform .15s}" +
-      ".la-entry[open] summary::after{transform:rotate(90deg)}" +
-      ".la-entry-body{padding:2px 4px 14px}" +
-      ".la-group h4{margin:14px 0 4px;font-size:17px}" +
-      ".la-log,.la-mistakes{padding-left:20px;line-height:1.9;margin:6px 0}" +
-      ".la-meta{color:#666;font-size:14px;margin-left:8px}" +
-      ".la-mistakes button{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid #f59e0b;background:#fff;cursor:pointer}";
-    document.head.appendChild(style);
     render();
     ready().then(render);
   }
@@ -360,8 +419,15 @@
   window.LearnAccount = {
     user: user, token: token, ready: ready, record: record,
     resolveMistake: resolveMistake, syncSaves: syncSaves, saveLocalKey: saveLocalKey,
-    mount: mount, badge: badge, records: function () { return records; }
+    mount: mount, badge: badge, records: function () { return records; },
+    setLastProject: setLastProject, lastProject: lastProject
   };
+  /* 在学习项目页里：自动把当前项目记为上次项目 */
+  try {
+    var path = location.pathname;
+    if (path.slice(-1) !== "/") path += "/";
+    if (PROJECTS[path]) setLastProject(path);
+  } catch (e) {}
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { ready(); });
   else ready();
 })();
