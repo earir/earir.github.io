@@ -78,6 +78,7 @@ import Layout from "../../layouts/Layout.astro";
   @media(max-width:640px){.qbox{padding:18px}.result h2{font-size:26px}.authform input{flex:1}.cards{grid-template-columns:1fr 1fr}.card{padding:12px}}
 </style>
 <script is:inline>
+(function(){
 var CURATED=[
 {title:"你是哪种治愈系人格",emoji:"🌸",results:[["慢生活探索家","🌿","爱出门也爱宅家，节奏不慌不忙，总能发现生活里的小美好。",["松弛","好奇","治愈"]],["行动派阳光型","☀️","想到就做，热情直接，是朋友圈里的太阳。",["果断","热情","活力"]],["安静思考者","🌙","话不多但想得深，独处时最能充电。",["沉稳","洞察","独立"]],["温暖照顾者","🧡","先想到别人，细心体贴，是大家的定心丸。",["体贴","可靠","温柔"]]],
 qs:[["周末你更想怎么过？",["出门逛逛","约朋友热闹一下","一个人看书听歌","给家人做顿饭"]],["朋友遇到烦心事，你通常？",["陪他散散步聊聊","立刻帮他想办法","先安静听他说完","给他带点好吃的"]],["你的桌面通常是？",["乱中有序","随手放但找得到","井井有条","放着小植物和照片"]],["遇到新工具你会？",["先看评价再试","立刻装了再说","研究透原理","问问用过的人"]],["你更喜欢哪种天气？",["微风阴天","晴空万里","下雨天宅家","下雪的傍晚"]],["理想夜晚是？",["听音乐放空","刷剧吃零食","折腾新项目","早睡早起"]],["别人眼中的你是？",["好相处","有主见","靠谱","暖心"]]]},
@@ -176,7 +177,7 @@ var SETS=CURATED.map(function(s,i){s.id="c"+i;return s});
     }
   }
 })();
-var token="",user="",history=[],roundStart="",cur=null,answers=[],filter="all",sessionDone=0;
+var token="",user="",qHistory=[],roundStart="",cur=null,answers=[],filter="all",sessionDone=0;
 try{token=localStorage.getItem("learn-token")||"";user=localStorage.getItem("learn-current-user")||"";}catch(e){}
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -184,12 +185,12 @@ function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()
 function setById(id){for(var i=0;i<SETS.length;i++)if(SETS[i].id===id)return SETS[i];return null}
 function latestOf(s){
   var found=null;
-  history.forEach(function(h){if(h.id===s.id||(!h.id&&h.title===s.title))found=h});
+  qHistory.forEach(function(h){if(h.id===s.id||(!h.id&&h.title===s.title))found=h});
   return found;
 }
 function doneInRound(s){
   var found=false;
-  history.forEach(function(h){
+  qHistory.forEach(function(h){
     if((h.id===s.id||(!h.id&&h.title===s.title))&&(!roundStart||(h.at&&h.at>=roundStart)))found=true;
   });
   return found;
@@ -201,15 +202,15 @@ function renderAuth(){
 }
 function renderStats(){renderProfile()}
 function renderProfile(){
-  if(history.length<3){$("profile").innerHTML="";return}
+  if(qHistory.length<3){$("profile").innerHTML="";return}
   var kw={},res={};
-  history.forEach(function(h){
+  qHistory.forEach(function(h){
     (h.kw||[]).forEach(function(k){kw[k]=(kw[k]||0)+1});
     if(h.result)res[h.result]=(res[h.result]||0)+1;
   });
   var topKw=Object.keys(kw).sort(function(a,b){return kw[b]-kw[a]}).slice(0,5);
   var topRes=Object.keys(res).sort(function(a,b){return res[b]-res[a]}).slice(0,3);
-  $("profile").innerHTML='<div class="profile">🪞 <b>从测验里看你</b>：你做过 '+history.length+' 次测验，最常出现的关键词是 <b>'+esc(topKw.join("、")||"—")+'</b>'+
+  $("profile").innerHTML='<div class="profile">🪞 <b>从测验里看你</b>：你做过 '+qHistory.length+' 次测验，最常出现的关键词是 <b>'+esc(topKw.join("、")||"—")+'</b>'+
     (topRes.length?'，最常得到的结果是 <b>'+esc(topRes.join("、"))+'</b>':'')+'。做得越多，这幅画像越完整。</div>';
 }
 var SYN={"压力":["压力","情绪","放松","充电"],"累":["充电","情绪","独处"],"性格":["人格","风格"],"爱情":["友谊","信任","家庭"],"工作":["职场","团队","决策"],"孩子":["家庭","陪伴"],"钱":["金钱"],"吃":["美食"],"玩":["旅行","快乐"]};
@@ -240,8 +241,8 @@ function renderLibrary(){
   });
 }
 function renderHistory(){
-  if(!history.length){$("history").innerHTML='<p class="sub">还没有记录，做完一套就会出现在这里。</p>';return}
-  $("history").innerHTML=history.slice().reverse().slice(0,50).map(function(h){
+  if(!qHistory.length){$("history").innerHTML='<p class="sub">还没有记录，做完一套就会出现在这里。</p>';return}
+  $("history").innerHTML=qHistory.slice().reverse().slice(0,50).map(function(h){
     return '<div class="hist"><b>'+esc(h.date)+'</b> · '+esc(h.title)+' → <b>'+esc(h.result)+'</b><br><span class="sub">'+esc((h.answers||[]).join(" / "))+'</span></div>'}).join("");
 }
 function renderHome(){
@@ -278,12 +279,12 @@ function finish(){
   var score=[0,0,0,0];answers.forEach(function(a){score[a]++});
   var best=score.indexOf(Math.max.apply(null,score));
   var r=cur.results[best];
-  var rec={id:cur.id,date:today(),title:cur.title,result:r[0],kw:r[3],answers:answers.map(function(a,i){return cur.qs[i][1][a]}),at:new Date().toISOString()};
-  history.push(rec);history=history.slice(-500);save();sessionDone++;
+  var rec={id:cur.id,date:today(),title:cur.title,result:r[0],kw:r[3],answers:answers.map(function(a,i){return cur.qs[i][1][a]}),picks:answers.slice(),scores:score.slice(),at:new Date().toISOString()};
+  qHistory.push(rec);qHistory=qHistory.slice(-500);save();sessionDone++;
   var left=SETS.length-doneCount();
   var ask5=left>0&&sessionDone%5===0;
   $("main").innerHTML='<div class="qbox result"><div class="emoji">'+r[1]+'</div><div>'+esc(cur.title)+' · 你的结果是</div><h2>'+esc(r[0])+'</h2><p>'+esc(r[2])+'</p><div class="kw">'+r[3].map(function(k){return "<span>"+esc(k)+"</span>"}).join("")+'</div>'+
-  '<p class="sub">趣味测验，仅供了解自己，不是心理诊断。</p>'+
+  '<p class="sub">得分：'+score.map(function(n,j){return "ABCD"[j]+"型 "+n+"分"}).join(" · ")+'（最高的是 '+"ABCD"[best]+'型）</p><p class="sub">趣味测验，仅供了解自己，不是心理诊断。</p>'+
   (ask5?'<p><b>已经连做 '+sessionDone+' 套啦，还要再做吗？</b></p>':'')+
   (left>0?'<button id="next">▶ 继续下一个测试</button> ':'')+'<button id="backlib" class="ghost">返回</button></div>';
   var n=$("next");if(n)n.onclick=randomSet;
@@ -291,9 +292,9 @@ function finish(){
   renderStats();renderLibrary();renderHistory();
 }
 function save(){
-  try{localStorage.setItem("quiz-history",JSON.stringify(history));localStorage.setItem("quiz-round",roundStart||"")}catch(e){}
+  try{localStorage.setItem("quiz-history",JSON.stringify(qHistory));localStorage.setItem("quiz-round",roundStart||"")}catch(e){}
   if(!token)return;
-  fetch("/api/progress",{method:"POST",headers:{"content-type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({quiz:{history:history,roundStart:roundStart,updatedAt:new Date().toISOString()}})}).catch(function(){});
+  fetch("/api/progress",{method:"POST",headers:{"content-type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({quiz:{history:qHistory,roundStart:roundStart,updatedAt:new Date().toISOString()}})}).catch(function(){});
 }
 function mergeHistory(a,b){
   var seen={},out=[];
@@ -305,13 +306,13 @@ function mergeHistory(a,b){
   return out.slice(-500);
 }
 function load(){
-  try{history=JSON.parse(localStorage.getItem("quiz-history")||"[]");if(!Array.isArray(history))history=[];roundStart=localStorage.getItem("quiz-round")||""}catch(e){history=[]}
+  try{qHistory=JSON.parse(localStorage.getItem("quiz-history")||"[]");if(!Array.isArray(qHistory))qHistory=[];roundStart=localStorage.getItem("quiz-round")||""}catch(e){qHistory=[]}
   refresh();
   if(!token)return;
   fetch("/api/progress",{headers:{"Authorization":"Bearer "+token}}).then(function(r){return r.json()}).then(function(d){
     if(d&&d.progress&&d.progress.quiz){
       var cloud=d.progress.quiz;
-      if(Array.isArray(cloud.history))history=mergeHistory(history,cloud.history);
+      if(Array.isArray(cloud.history))qHistory=mergeHistory(qHistory,cloud.history);
       if(cloud.roundStart&&cloud.roundStart>roundStart)roundStart=cloud.roundStart;
       refresh();save();
     }
@@ -337,5 +338,6 @@ $("searchBtn").onclick=function(){renderLibrary();if(!$("search").value.trim())$
 $("search").addEventListener("keydown",function(e){if(e.key==="Enter")renderLibrary()});
 $("startTop").onclick=randomSet;
 renderAuth();load();
+})();
 </script>
 </Layout>

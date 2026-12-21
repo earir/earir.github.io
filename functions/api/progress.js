@@ -102,6 +102,8 @@ function cleanQuiz(quiz) {
       result: String(h.result||"").slice(0,60),
       kw: Array.isArray(h.kw)?h.kw.slice(0,6).map(a=>String(a).slice(0,20)):[],
       answers: Array.isArray(h.answers)?h.answers.slice(0,10).map(a=>String(a).slice(0,80)):[],
+      picks: Array.isArray(h.picks)?h.picks.slice(0,10).map(a=>Math.max(0,Math.min(3,Math.round(Number(a)||0)))):[],
+      scores: Array.isArray(h.scores)?h.scores.slice(0,4).map(a=>Math.max(0,Math.min(20,Math.round(Number(a)||0)))):[],
       at: String(h.at||"").slice(0,40),
     }));
   }
