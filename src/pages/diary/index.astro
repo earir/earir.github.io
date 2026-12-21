@@ -1,0 +1,348 @@
+---
+import Layout from "../../layouts/Layout.astro";
+---
+<Layout title="📔 每日日记 · 治愈生活" description="把日子过慢一点，一天写一篇。">
+<a class="back" href="/">← 返回首页</a>
+<div class="diarywrap">
+  <div class="hero">
+    <div class="hero-date" id="heroDate"></div>
+    <h1>📔 每日日记</h1>
+    <p class="sub">把日子过慢一点，一天写一篇。默认只有你自己能看，想分享时再打开公开。</p>
+    <div class="stats" id="stats"></div>
+    <div class="themes" id="themes">
+      <button data-theme="warm">🧡 温馨纸感</button>
+      <button data-theme="green">🌿 清新绿意</button>
+      <button data-theme="night">🌙 晚安深蓝</button>
+      <button data-theme="sakura">🌸 樱花粉</button>
+      <button data-theme="mono">🤍 简约黑白</button>
+    </div>
+  </div>
+
+  <div class="authbar">
+    <span id="who">还没登录</span>
+    <span class="authform" id="authform">
+      <input id="user" placeholder="用户名" autocomplete="username">
+      <input id="pass" type="password" placeholder="密码" autocomplete="current-password">
+      <button id="login">登录</button><button id="reg" class="ghost">注册</button>
+    </span>
+    <button id="logout" class="ghost" hidden>退出</button>
+  </div>
+  <p id="msg"></p>
+
+  <section class="paper editor" id="editor" hidden>
+    <div class="ed-head">
+      <input type="date" id="fDate">
+      <input id="fWeather" placeholder="天气，如：晴 3℃" maxlength="20">
+    </div>
+    <div class="moods" id="moods"></div>
+    <input id="fTitle" placeholder="给今天起个标题（可不填）" maxlength="80">
+    <div class="prompts">
+      <span>不知道写什么？点一个：</span>
+      <button data-p="今天最开心的事：">😊 开心的事</button>
+      <button data-p="今天感恩：">🙏 感恩</button>
+      <button data-p="今天完成了：">✅ 完成了</button>
+      <button data-p="今天的感悟：">💡 感悟</button>
+      <button data-p="明天想做：">🌅 明天</button>
+    </div>
+    <textarea id="fBody" rows="9" placeholder="今天发生了什么？慢慢写……（草稿会自动存在本机）"></textarea>
+    <div class="ed-foot">
+      <span id="wordCount" class="muted"></span>
+      <button id="tidy" class="ghost">✨ 整理文字</button>
+      <label class="pub"><input type="checkbox" id="fPublic"> 公开这篇（别人能看）</label>
+      <button id="save" class="bigbtn">💾 保存日记</button>
+      <button id="cancelEdit" class="ghost" hidden>取消编辑</button>
+    </div>
+  </section>
+
+  <div id="onThisDay"></div>
+
+  <div class="tools">
+    <input id="search" placeholder="🔍 搜我的日记，如：孩子、旅行">
+    <div class="tabs">
+      <button class="tab on" id="tabMine">我的日记</button>
+      <button class="tab" id="tabPublic">大家公开的</button>
+    </div>
+  </div>
+  <div id="calendar"></div>
+  <div id="list"><p class="sub">加载中…</p></div>
+</div>
+
+<style>
+  .diarywrap{max-width:860px;margin:0 auto}
+  .hero{text-align:center;padding:26px 16px 6px}
+  .hero h1{font-size:36px;margin:6px 0;font-family:"Songti SC","STSong",serif;letter-spacing:2px}
+  .hero-date{color:#b45309;font-size:15px;letter-spacing:3px}
+  .sub{color:var(--muted);line-height:1.7}
+  .stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+  .stat{background:linear-gradient(160deg,#fff7ed,#fdf2f8);border:1px solid #fde68a;border-radius:16px;padding:10px 20px;min-width:100px}
+  .stat b{font-size:24px;display:block;color:#b45309}
+  .stat span{color:var(--muted);font-size:13px}
+  .authbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:rgba(255,251,235,.9);border:1px solid #fed7aa;border-radius:16px;padding:14px;margin:14px 0}
+  .authform{display:flex;gap:8px;flex-wrap:wrap;flex:1}
+  .authform input{padding:11px 12px;border:1px solid var(--line);border-radius:12px;font-size:16px;min-width:110px;flex:1}
+  button{padding:12px 20px;border:0;border-radius:999px;background:#f59e0b;color:#fff;font-size:16px;cursor:pointer;min-height:48px}
+  button.ghost{background:#fff;color:#92400e;border:1px solid #f59e0b}
+  .bigbtn{font-size:18px;padding:14px 26px;background:linear-gradient(90deg,#f59e0b,#ec4899);min-height:56px}
+  #msg{color:#b45309;min-height:24px;text-align:center}
+  .paper{background:linear-gradient(180deg,#fffdf5,#fff7ed);border:1px solid #fde68a;border-radius:22px;padding:22px;box-shadow:0 10px 30px rgba(180,83,9,.10);margin:16px 0}
+  .ed-head{display:flex;gap:10px;flex-wrap:wrap}
+  .ed-head input,.editor>#fTitle{padding:12px 14px;border:1px solid #fed7aa;border-radius:12px;font-size:16px;background:#fff}
+  #fDate{font-size:17px}
+  #fWeather{flex:1;min-width:140px}
+  #fTitle{width:100%;box-sizing:border-box;margin:10px 0;font-size:18px;font-family:"Songti SC","STSong",serif}
+  .moods{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 2px}
+  .mood{background:#fff;border:2px solid #fde68a;color:#374151;padding:8px 14px;min-height:44px;font-size:15px}
+  .mood.on{background:#fffbeb;border-color:#f59e0b;transform:scale(1.06)}
+  .prompts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:14px;margin:6px 0}
+  .prompts button{background:#fff;color:#92400e;border:1px dashed #f59e0b;padding:8px 14px;min-height:40px;font-size:14px}
+  #fBody{width:100%;box-sizing:border-box;border:1px solid #fed7aa;border-radius:14px;padding:16px;font-size:17px;line-height:2;background:repeating-linear-gradient(180deg,#fff 0,#fff 33px,#fef3c7 34px);font-family:"Songti SC","STSong",serif;resize:vertical}
+  .ed-foot{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .muted{color:var(--muted);font-size:14px}
+  .pub{display:flex;gap:6px;align-items:center;font-size:15px;background:#fff;border:1px solid #fed7aa;border-radius:999px;padding:10px 16px;min-height:48px;box-sizing:border-box}
+  .pub input{width:20px;height:20px}
+  .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0 6px}
+  .tools>input{flex:1;min-width:200px;padding:13px 16px;border:2px solid #f59e0b;border-radius:14px;font-size:16px;background:#fff}
+  .tabs{display:flex;gap:8px}
+  .tab{background:#fff;color:#92400e;border:1px solid #f59e0b}
+  .tab.on{background:#f59e0b;color:#fff}
+  .month{font-family:"Songti SC","STSong",serif;font-size:20px;color:#92400e;margin:26px 0 10px;letter-spacing:2px}
+  .entry{display:flex;gap:16px;margin:14px 0}
+  .datebadge{flex:0 0 64px;text-align:center;background:linear-gradient(160deg,#f59e0b,#ec4899);color:#fff;border-radius:18px;padding:12px 4px;height:fit-content;box-shadow:0 6px 16px rgba(236,72,153,.25)}
+  .datebadge b{font-size:26px;display:block;line-height:1.1}
+  .datebadge span{font-size:12px;opacity:.92}
+  .card{flex:1;min-width:0;background:rgba(255,253,245,.95);border:1px solid #fde68a;border-radius:18px;padding:18px 20px;box-shadow:0 6px 18px rgba(180,83,9,.07)}
+  .card h3{margin:0 0 6px;font-size:20px;font-family:"Songti SC","STSong",serif}
+  .meta{color:var(--muted);font-size:13.5px;margin-bottom:8px}
+  .body{line-height:1.95;font-size:16.5px;white-space:pre-wrap;word-break:break-word;font-family:"Songti SC","STSong",serif}
+  .card .ops{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .card .ops button{padding:8px 16px;min-height:40px;font-size:14px}
+  .tag{display:inline-block;background:#fffbeb;border:1px solid #f59e0b;color:#92400e;border-radius:999px;padding:2px 10px;font-size:12.5px;margin-left:6px}
+  .cal{background:rgba(255,251,235,.9);border:1px solid #fed7aa;border-radius:18px;padding:16px;margin:12px 0}
+  .cal h3{margin:0 0 10px;text-align:center;color:#92400e;font-family:"Songti SC","STSong",serif}
+  .calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+  .calgrid div{padding:8px 0;border-radius:10px;font-size:14px;color:var(--muted)}
+  .calgrid .has{background:#fef3c7;color:#92400e;font-weight:700}
+  .calgrid .today{outline:2px solid #ec4899}
+  .otd{background:linear-gradient(160deg,#fdf2f8,#fff7ed);border:1px solid #fbcfe8;border-radius:18px;padding:16px 20px;margin:16px 0;line-height:1.8}
+  .empty{text-align:center;color:var(--muted);padding:36px 10px;line-height:2}
+  .themes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 2px}
+  .themes button{background:#fff;color:#92400e;border:2px solid #fde68a;padding:9px 16px;min-height:44px;font-size:14.5px}
+  .themes button.on{border-color:#ec4899;background:#fdf2f8;transform:scale(1.05)}
+  /* 🌿 清新绿意 */
+  .diarywrap[data-theme="green"] .hero-date,.diarywrap[data-theme="green"] .month,.diarywrap[data-theme="green"] .cal h3{color:#15803d}
+  .diarywrap[data-theme="green"] .paper,.diarywrap[data-theme="green"] .card{background:linear-gradient(180deg,#f7fee7,#f0fdf4);border-color:#bbf7d0}
+  .diarywrap[data-theme="green"] .datebadge{background:linear-gradient(160deg,#22c55e,#0d9488)}
+  .diarywrap[data-theme="green"] .bigbtn{background:linear-gradient(90deg,#22c55e,#0d9488)}
+  .diarywrap[data-theme="green"] button{background:#16a34a}
+  .diarywrap[data-theme="green"] button.ghost,.diarywrap[data-theme="green"] .themes button,.diarywrap[data-theme="green"] .prompts button{background:#fff;color:#166534;border-color:#86efac}
+  .diarywrap[data-theme="green"] .themes button.on{background:#f0fdf4;border-color:#16a34a}
+  .diarywrap[data-theme="green"] #fBody{background:repeating-linear-gradient(180deg,#fff 0,#fff 33px,#dcfce7 34px)}
+  .diarywrap[data-theme="green"] .stat b{color:#15803d}
+  /* 🌙 晚安深蓝 */
+  .diarywrap[data-theme="night"]{color:#e5e7eb}
+  .diarywrap[data-theme="night"] .hero h1{color:#fde68a}
+  .diarywrap[data-theme="night"] .hero-date,.diarywrap[data-theme="night"] .month,.diarywrap[data-theme="night"] .cal h3{color:#fbbf24}
+  .diarywrap[data-theme="night"] .sub,.diarywrap[data-theme="night"] .meta,.diarywrap[data-theme="night"] .muted{color:#9ca3af}
+  .diarywrap[data-theme="night"] .paper,.diarywrap[data-theme="night"] .card,.diarywrap[data-theme="night"] .authbar,.diarywrap[data-theme="night"] .cal{background:linear-gradient(180deg,#1e293b,#0f172a);border-color:#334155;color:#e5e7eb}
+  .diarywrap[data-theme="night"] .datebadge{background:linear-gradient(160deg,#f59e0b,#b45309)}
+  .diarywrap[data-theme="night"] .bigbtn{background:linear-gradient(90deg,#f59e0b,#d97706)}
+  .diarywrap[data-theme="night"] button{background:#b45309}
+  .diarywrap[data-theme="night"] button.ghost,.diarywrap[data-theme="night"] .themes button,.diarywrap[data-theme="night"] .prompts button,.diarywrap[data-theme="night"] .mood{background:#1e293b;color:#fde68a;border-color:#475569}
+  .diarywrap[data-theme="night"] .themes button.on{background:#334155;border-color:#f59e0b}
+  .diarywrap[data-theme="night"] input,.diarywrap[data-theme="night"] #fBody{background:#0f172a;color:#e5e7eb;border-color:#334155}
+  .diarywrap[data-theme="night"] #fBody{background:repeating-linear-gradient(180deg,#0f172a 0,#0f172a 33px,#1e293b 34px)}
+  .diarywrap[data-theme="night"] .stat{background:#1e293b;border-color:#334155}
+  .diarywrap[data-theme="night"] .stat b{color:#fbbf24}
+  .diarywrap[data-theme="night"] .pub{background:#1e293b;border-color:#334155}
+  /* 🌸 樱花粉 */
+  .diarywrap[data-theme="sakura"] .hero-date,.diarywrap[data-theme="sakura"] .month,.diarywrap[data-theme="sakura"] .cal h3{color:#db2777}
+  .diarywrap[data-theme="sakura"] .paper,.diarywrap[data-theme="sakura"] .card{background:linear-gradient(180deg,#fff5f7,#fdf2f8);border-color:#fbcfe8}
+  .diarywrap[data-theme="sakura"] .datebadge{background:linear-gradient(160deg,#f472b6,#ec4899)}
+  .diarywrap[data-theme="sakura"] .bigbtn{background:linear-gradient(90deg,#f472b6,#db2777)}
+  .diarywrap[data-theme="sakura"] button{background:#ec4899}
+  .diarywrap[data-theme="sakura"] button.ghost,.diarywrap[data-theme="sakura"] .themes button,.diarywrap[data-theme="sakura"] .prompts button{background:#fff;color:#be185d;border-color:#f9a8d4}
+  .diarywrap[data-theme="sakura"] .themes button.on{background:#fdf2f8;border-color:#db2777}
+  .diarywrap[data-theme="sakura"] #fBody{background:repeating-linear-gradient(180deg,#fff 0,#fff 33px,#fce7f3 34px)}
+  .diarywrap[data-theme="sakura"] .stat b{color:#db2777}
+  /* 🤍 简约黑白 */
+  .diarywrap[data-theme="mono"] .hero-date,.diarywrap[data-theme="mono"] .month,.diarywrap[data-theme="mono"] .cal h3{color:#111827}
+  .diarywrap[data-theme="mono"] .paper,.diarywrap[data-theme="mono"] .card,.diarywrap[data-theme="mono"] .authbar,.diarywrap[data-theme="mono"] .cal{background:#fff;border-color:#e5e7eb;box-shadow:none}
+  .diarywrap[data-theme="mono"] .datebadge{background:#111827;box-shadow:none}
+  .diarywrap[data-theme="mono"] .bigbtn{background:#111827}
+  .diarywrap[data-theme="mono"] button{background:#111827}
+  .diarywrap[data-theme="mono"] button.ghost,.diarywrap[data-theme="mono"] .themes button,.diarywrap[data-theme="mono"] .prompts button{background:#fff;color:#111827;border-color:#d1d5db}
+  .diarywrap[data-theme="mono"] .themes button.on{background:#f3f4f6;border-color:#111827}
+  .diarywrap[data-theme="mono"] #fBody{background:repeating-linear-gradient(180deg,#fff 0,#fff 33px,#f3f4f6 34px)}
+  .diarywrap[data-theme="mono"] .stat{background:#fff;border-color:#e5e7eb}
+  .diarywrap[data-theme="mono"] .stat b{color:#111827}
+  @media(max-width:640px){
+    .hero h1{font-size:30px}
+    .entry{gap:10px}.datebadge{flex-basis:52px}.datebadge b{font-size:21px}
+    .card{padding:14px 16px}.paper{padding:16px}
+    .ed-foot .bigbtn{flex:1}
+  }
+</style>
+
+<script is:inline>
+var $=function(id){return document.getElementById(id)};
+var token="",user="",mine=[],pub=[],tab="mine",mood="",editId=null;
+try{token=localStorage.getItem("learn-token")||"";user=localStorage.getItem("learn-current-user")||""}catch(e){}
+var MOODS=[["😊","开心"],["😌","平静"],["🥰","幸福"],["😴","累了"],["😢","难过"],["😤","烦躁"],["🤔","思考"],["🌧️","低落"]];
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function msg(t){$("msg").textContent=t||""}
+var WEEK=["周日","周一","周二","周三","周四","周五","周六"];
+(function(){var d=new Date();$("heroDate").textContent=d.getFullYear()+" 年 "+(d.getMonth()+1)+" 月 "+d.getDate()+" 日 · "+WEEK[d.getDay()]})();
+$("moods").innerHTML=MOODS.map(function(m){return '<button class="mood" data-m="'+m[0]+'">'+m[0]+" "+m[1]+"</button>"}).join("");
+Array.prototype.forEach.call(document.querySelectorAll(".mood"),function(b){b.onclick=function(){
+  mood=(mood===b.dataset.m)?"":b.dataset.m;
+  Array.prototype.forEach.call(document.querySelectorAll(".mood"),function(x){x.classList.toggle("on",x.dataset.m===mood)});
+}});
+Array.prototype.forEach.call(document.querySelectorAll(".prompts button"),function(b){b.onclick=function(){
+  var t=$("fBody");t.value+=(t.value&&!/\n$/.test(t.value)?"\n":"")+b.dataset.p;t.focus();draft();
+}});
+function draft(){try{localStorage.setItem("diary-draft",JSON.stringify({date:$("fDate").value,title:$("fTitle").value,body:$("fBody").value,weather:$("fWeather").value,mood:mood}))}catch(e){}
+  $("wordCount").textContent=$("fBody").value.replace(/\s/g,"").length+" 字"}
+["fDate","fTitle","fBody","fWeather"].forEach(function(id){$(id).addEventListener("input",draft)});
+$("tidy").onclick=function(){
+  var t=$("fBody").value.replace(/\r/g,"").split("\n").map(function(l){return l.trim()}).filter(function(l,i,a){return l||(i>0&&a[i-1])}).join("\n")
+    .replace(/([，。！？；：、,.!?;:])\1+/g,"$1").replace(/\s+([，。！？；：、])/g,"$1").trim();
+  $("fBody").value=t;draft();msg("✨ 文字整理好了，看看顺不顺");
+};
+function api(path,opt){opt=opt||{};opt.headers=Object.assign({"Content-Type":"application/json"},token?{Authorization:"Bearer "+token}:{});return fetch(path,opt).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"出错了");return j})})}
+function auth(path){
+  var u=$("user").value.trim(),p=$("pass").value;
+  if(!u||!p){msg("先填用户名和密码");return}
+  api(path,{method:"POST",body:JSON.stringify({username:u,password:p})}).then(function(j){
+    token=j.token;user=j.username;
+    try{localStorage.setItem("learn-token",token);localStorage.setItem("learn-current-user",user)}catch(e){}
+    msg("👋 "+user+"，登录好了，账号和每日学习、心理测验通用");load();
+  }).catch(function(e){msg(e.message)});
+}
+$("login").onclick=function(){auth("/api/login")};
+$("reg").onclick=function(){auth("/api/register")};
+$("logout").onclick=function(){token="";user="";try{localStorage.removeItem("learn-token");localStorage.removeItem("learn-current-user")}catch(e){}load()};
+function renderAuth(){
+  $("who").textContent=user?("👋 "+user+" 的日记本"):"登录后写自己的日记（和每日学习同一账号）";
+  $("authform").style.display=user?"none":"flex";
+  $("logout").hidden=!user;
+  $("editor").hidden=!user;
+}
+function streak(){
+  var days={};mine.forEach(function(e){days[e.date]=1});
+  var n=0,d=new Date();
+  if(!days[todayStr()])d.setDate(d.getDate()-1);
+  while(days[d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")]){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+function renderStats(){
+  if(!user){$("stats").innerHTML="";return}
+  var words=mine.reduce(function(s,e){return s+(e.body||"").replace(/\s/g,"").length},0);
+  $("stats").innerHTML='<div class="stat"><b>'+mine.length+'</b><span>篇日记</span></div>'
+    +'<div class="stat"><b>'+streak()+'</b><span>连续天数</span></div>'
+    +'<div class="stat"><b>'+words+'</b><span>总字数</span></div>';
+}
+function renderCalendar(){
+  if(tab!=="mine"||!user){$("calendar").innerHTML="";return}
+  var now=new Date(),y=now.getFullYear(),m=now.getMonth();
+  var first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+  var has={};mine.forEach(function(e){has[e.date]=1});
+  var h='<div class="cal"><h3>'+y+" 年 "+(m+1)+' 月</h3><div class="calgrid">';
+  WEEK.forEach(function(w){h+="<div><b>"+w.slice(1)+"</b></div>"});
+  for(var i=0;i<first;i++)h+="<div></div>";
+  for(var d=1;d<=days;d++){
+    var ds=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+    h+='<div class="'+(has[ds]?"has":"")+(ds===todayStr()?" today":"")+'">'+d+(has[ds]?" 📔":"")+"</div>";
+  }
+  $("calendar").innerHTML=h+"</div></div>";
+}
+function renderOTD(){
+  var t=todayStr().slice(5);
+  var old=mine.filter(function(e){return e.date.slice(5)===t&&e.date!==todayStr()});
+  $("onThisDay").innerHTML=old.length?('<div class="otd">🕰️ <b>那年今日</b>：'+old.map(function(e){return esc(e.date)+"《"+esc(e.title||"无题")+"》"}).join("、")+"</div>"):"";
+}
+function entryHtml(e,own){
+  var d=new Date(e.date+"T00:00:00");
+  return '<div class="entry"><div class="datebadge"><b>'+d.getDate()+'</b><span>'+(d.getMonth()+1)+"月 · "+WEEK[d.getDay()]+'</span></div>'
+    +'<div class="card"><h3>'+esc(e.title||"无题")+(e.mood?" "+esc(e.mood):"")
+    +(own?(e.public?'<span class="tag">🌍 公开</span>':'<span class="tag">🔒 私人</span>'):"")+"</h3>"
+    +'<div class="meta">'+esc(e.date)+(e.weather?" · "+esc(e.weather):"")+(own?"":" · "+esc(e.username||""))+"</div>"
+    +'<div class="body">'+esc(e.body)+"</div>"
+    +(own?'<div class="ops"><button class="ghost" data-edit="'+e.id+'">✏️ 编辑</button><button class="ghost" data-del="'+e.id+'">🗑️ 删除</button></div>':"")
+    +"</div></div>";
+}
+function render(){
+  renderAuth();renderStats();renderCalendar();renderOTD();
+  $("tabMine").classList.toggle("on",tab==="mine");
+  $("tabPublic").classList.toggle("on",tab==="public");
+  var q=$("search").value.trim();
+  var list=(tab==="mine"?mine:pub).filter(function(e){return !q||(e.title+e.body).indexOf(q)>=0});
+  if(tab==="mine"&&!user){$("list").innerHTML='<div class="empty">🔒 登录后，这里是你的日记本。<br>没登录也可以看看「大家公开的」。</div>';return}
+  if(!list.length){$("list").innerHTML='<div class="empty">'+(q?"没搜到，换个词试试。":"还没有日记，写下今天第一篇吧 🌿")+"</div>";return}
+  var h="",lastMonth="";
+  list.forEach(function(e){
+    var mk=e.date.slice(0,7);
+    if(mk!==lastMonth){lastMonth=mk;h+='<div class="month">'+mk.slice(0,4)+" 年 "+Number(mk.slice(5))+" 月</div>"}
+    h+=entryHtml(e,tab==="mine");
+  });
+  $("list").innerHTML=h;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-edit]"),function(b){b.onclick=function(){startEdit(Number(b.dataset.edit))}});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-del]"),function(b){b.onclick=function(){
+    if(!confirm("删掉这篇日记？删了就找不回来了。"))return;
+    api("/api/diary",{method:"POST",body:JSON.stringify({action:"delete",id:Number(b.dataset.del)})}).then(function(){msg("已删除");load()}).catch(function(e){msg(e.message)});
+  }});
+}
+function startEdit(id){
+  var e=mine.filter(function(x){return x.id===id})[0];if(!e)return;
+  editId=id;$("fDate").value=e.date;$("fTitle").value=e.title||"";$("fBody").value=e.body;$("fWeather").value=e.weather||"";
+  $("fPublic").checked=!!e.public;mood=e.mood||"";
+  Array.prototype.forEach.call(document.querySelectorAll(".mood"),function(x){x.classList.toggle("on",x.dataset.m===mood)});
+  $("save").textContent="💾 保存修改";$("cancelEdit").hidden=false;draft();
+  $("editor").scrollIntoView({behavior:"smooth"});
+}
+function resetEditor(){
+  editId=null;$("fDate").value=todayStr();$("fTitle").value="";$("fBody").value="";$("fWeather").value="";
+  $("fPublic").checked=false;mood="";
+  Array.prototype.forEach.call(document.querySelectorAll(".mood"),function(x){x.classList.remove("on")});
+  $("save").textContent="💾 保存日记";$("cancelEdit").hidden=true;
+  try{localStorage.removeItem("diary-draft")}catch(e){}
+  draft();
+}
+$("cancelEdit").onclick=resetEditor;
+$("save").onclick=function(){
+  if(!$("fBody").value.trim()){msg("先写点什么再保存");return}
+  var payload={action:editId?"update":"create",id:editId,date:$("fDate").value||todayStr(),
+    title:$("fTitle").value,body:$("fBody").value,weather:$("fWeather").value,mood:mood,public:$("fPublic").checked};
+  api("/api/diary",{method:"POST",body:JSON.stringify(payload)}).then(function(){
+    msg(payload.public?"🌍 已保存并公开":"🔒 已保存，只有你自己能看");
+    resetEditor();load();
+  }).catch(function(e){msg(e.message)});
+};
+$("tabMine").onclick=function(){tab="mine";render()};
+$("tabPublic").onclick=function(){tab="public";render()};
+$("search").addEventListener("input",render);
+function load(){
+  api("/api/diary").then(function(j){
+    mine=j.mine||[];pub=j.public||[];
+    if(j.username)user=j.username;
+    render();
+  }).catch(function(e){msg(e.message);render()});
+}
+function setTheme(t){
+  document.querySelector(".diarywrap").dataset.theme=t;
+  Array.prototype.forEach.call(document.querySelectorAll("#themes button"),function(b){b.classList.toggle("on",b.dataset.theme===t)});
+  try{localStorage.setItem("diary-theme",t)}catch(e){}
+}
+Array.prototype.forEach.call(document.querySelectorAll("#themes button"),function(b){b.onclick=function(){setTheme(b.dataset.theme)}});
+(function(){
+  var savedTheme="warm";try{savedTheme=localStorage.getItem("diary-theme")||"warm"}catch(e){}
+  setTheme(savedTheme);
+  $("fDate").value=todayStr();
+  try{var d=JSON.parse(localStorage.getItem("diary-draft")||"null");
+    if(d&&d.body){$("fDate").value=d.date||todayStr();$("fTitle").value=d.title||"";$("fBody").value=d.body;$("fWeather").value=d.weather||"";mood=d.mood||"";
+      Array.prototype.forEach.call(document.querySelectorAll(".mood"),function(x){x.classList.toggle("on",x.dataset.m===mood)});msg("📝 上次没写完的草稿还在")}
+  }catch(e){}
+  draft();load();
+})();
+</script>
+</Layout>
