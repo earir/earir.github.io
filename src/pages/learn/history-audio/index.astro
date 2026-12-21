@@ -1,0 +1,101 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+
+// 历史音频入口页：只放正版平台链接，不放盗版下载。
+// 三档：中华上下五千年（父子都能听）/ 吕思勉中国通史（大人系统听）/ 央视中国通史（纪录片当音频）。
+const picks = [
+  {
+    icon: "🏮",
+    title: "《中华上下五千年》有声版",
+    who: "父子都能听，睡前故事首选",
+    meta: "333 集 · 约 50 小时 · 每集约 9 分钟",
+    range: "盘古开天辟地 → 夏商周、秦汉唐宋元明清 → 鸦片战争前后的近代",
+    note: "故事讲法，孩子听得进，大人听着也不闷。在喜马拉雅 App 里搜「中华上下五千年」就能找到；苹果设备也可以从下面喜马儿童历史频道进。",
+    links: [
+      { label: "▶ 喜马拉雅搜「中华上下五千年」", href: "https://www.ximalaya.com/search/%E4%B8%AD%E5%8D%8E%E4%B8%8A%E4%B8%8B%E4%BA%94%E5%8D%83%E5%B9%B4" },
+      { label: "🍎 Apple 播客 · 喜马儿童历史频道", href: "https://podcasts.apple.com/cn/channel/%E5%96%9C%E9%A9%AC%E5%84%BF%E7%AB%A5%E5%8E%86%E5%8F%B2/id6642693929" },
+    ],
+  },
+  {
+    icon: "📜",
+    title: "吕思勉《中国通史》有声书",
+    who: "大人系统听，补历史框架",
+    meta: "原文白话文有声书 · 长篇连载",
+    range: "上古 → 近代，通史体例：先分期讲制度文化，再按朝代讲兴亡",
+    note: "吕思勉是近代史学大家，这本是他写给普通人看的通史，讲得清楚不掉书袋。适合通勤、做家务时听，听完对五千年有个完整框架。",
+    links: [
+      { label: "🍎 Apple 播客 · 吕著《中国通史》", href: "http://podcasts.apple.com/hk/podcast/%E5%90%95%E8%91%97-%E4%B8%AD%E5%9B%BD%E9%80%9A%E5%8F%B2-%E5%8E%9F%E6%96%87%E7%99%BD%E8%AF%9D%E6%96%87%E6%9C%89%E5%A3%B0%E4%B9%A6-%E8%81%86%E5%90%AC%E5%8E%86%E5%8F%B2%E9%95%BF%E6%B2%B3/id1769041196" },
+    ],
+  },
+  {
+    icon: "🎬",
+    title: "央视《中国通史》纪录片（当音频听）",
+    who: "全家一起看/听，画面感最强",
+    meta: "100 集 · 每集约 45 分钟",
+    range: "中华文明起源 → 辛亥革命，完整五千年",
+    note: "央视大型纪录片，解说词本身就写得好，关掉画面当音频听也完全成立；周末有空再开电视补画面。在 B 站搜「中国通史」或去央视网看正版。",
+    links: [
+      { label: "▶ B 站搜「中国通史」", href: "https://search.bilibili.com/all?keyword=%E4%B8%AD%E5%9B%BD%E9%80%9A%E5%8F%B2" },
+    ],
+  },
+];
+---
+<Layout title="🏮 历史音频 · 每日学习" description="历史音频：中华上下五千年、吕思勉中国通史、央视中国通史，正版平台收听入口">
+<a class="back" href="/learn/?stay=1">← 返回每日学习</a>
+<div class="pagecard">
+  <h1>🏮 历史音频</h1>
+  <p class="ha-lead">从盘古开天辟地一路听到近代史。三档都只放正版平台入口，点开就能听，不用下载来路不明的文件。</p>
+
+  {picks.map((p) => (
+    <div class="ha-card">
+      <div class="ha-head"><span class="ha-icon">{p.icon}</span><h2>{p.title}</h2></div>
+      <p class="ha-who">👥 适合谁：{p.who}</p>
+      <p class="ha-meta">⏱ {p.meta}</p>
+      <p class="ha-meta">🗺 范围：{p.range}</p>
+      <p class="ha-note">{p.note}</p>
+      <div class="ha-links">
+        {p.links.map((l) => (
+          <a class="ha-open" href={l.href} target="_blank" rel="noopener">{l.label}</a>
+        ))}
+      </div>
+    </div>
+  ))}
+
+  <div class="ha-plan">
+    <h2>📅 简单收听计划</h2>
+    <p>每天睡前听 <b>2–3 集《中华上下五千年》</b>，约 20 分钟，333 集大约<b>三个月听完</b>，正好从盘古听到近代。</p>
+    <p>睡前听不占白天学习时间，和孩子饭后 30 分钟学习计划不冲突；听完一轮，再挑感兴趣的朝代用吕思勉《中国通史》或央视纪录片补深一层。</p>
+  </div>
+</div>
+
+<script is:inline>
+  document.querySelectorAll(".ha-open").forEach(function (a) {
+    a.addEventListener("click", function () {
+      if (window.LearnAccount) LearnAccount.record("history", { score: 1, correct: 1, wrong: 0 });
+    });
+  });
+</script>
+<style>
+  .ha-lead{font-size:16.5px;line-height:1.85}
+  .ha-card{background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:16px;padding:18px;margin:18px 0}
+  .ha-head{display:flex;align-items:center;gap:12px}
+  .ha-icon{font-size:30px}
+  .ha-head h2{font-size:20px;margin:0}
+  .ha-who{font-size:16px;font-weight:700;margin:12px 0 4px}
+  .ha-meta{font-size:15px;color:var(--muted);margin:4px 0;line-height:1.7}
+  .ha-note{font-size:15.5px;line-height:1.85;margin:10px 0}
+  .ha-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .ha-open{flex:1;min-width:220px;text-align:center;padding:16px 12px;font-size:16.5px;font-weight:800;border-radius:14px;background:var(--accent);color:#fff;text-decoration:none}
+  .ha-plan{margin-top:26px;font-size:15.5px;line-height:1.85}
+  .ha-plan h2{font-size:19px;margin-bottom:8px}
+  @media(max-width:640px){
+    .ha-open{min-width:100%}
+    .ha-head h2{font-size:18px}
+  }
+</style>
+<script is:inline src="/learn-account.js"></script>
+<script is:inline>
+  if (window.LearnAccount) LearnAccount.badge();
+</script>
+<script src="/study-guard.js" defer></script>
+</Layout>

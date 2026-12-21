@@ -1,0 +1,331 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+
+// Livebook 风格的 Python 互动笔记本：讲解格 + 代码格交替，
+// 代码在浏览器里用 Pyodide 运行（和 Python 课同一套），变量在格子之间共享。
+// 笔记本内容存本机 localStorage，登录后经 learn-account 的 syncSaves 同步到账号云端。
+const preset = [
+  { type: "md", text: "# 📓 Python 互动笔记本\n\n这是一本可以**动手改**的笔记本：一格讲解，一格代码。点代码格下面的「▶ 运行」，结果就出现在格子下方。\n\n- 上面格子里定义的变量，下面格子能直接用\n- 代码随便改，改完再运行看变化\n- 写坏了不要紧，点最上面「↺ 恢复示例」就能回到原样" },
+  { type: "code", text: "print(\"你好，笔记本！\")\n3 + 5" },
+  { type: "md", text: "## 1. 变量：把东西装进贴了标签的盒子\n\n`name = \"mg\"` 是把文字放进叫 name 的盒子。f-string 能把盒子里的值填进一句话。**试试：把名字和年龄改成你自己的，再运行。**" },
+  { type: "code", text: "name = \"mg\"\nage = 30\nprint(f\"我叫{name}，今年{age}岁\")\nprint(f\"明年我就{age + 1}岁了\")" },
+  { type: "md", text: "## 2. 列表与切片：一排东西装进一个大盒子\n\n列表下标从 0 开始数。`fruits[0:2]` 切出前两个（含头不含尾），`fruits[-1]` 是最后一个。**试试：往列表里再 append 一样你爱吃的水果。**" },
+  { type: "code", text: "fruits = [\"苹果\", \"香蕉\", \"橙子\"]\nfruits.append(\"葡萄\")\nprint(fruits)\nprint(\"第一个：\", fruits[0])\nprint(\"前两个：\", fruits[0:2])\nprint(\"一共\", len(fruits), \"样\")" },
+  { type: "md", text: "## 3. 循环：挨个处理，再累加\n\nfor 循环把列表里的东西一个个拿出来。先准备一个 `total = 0` 当存钱罐，每轮把价格加进去，循环结束就是总价。**试试：改几个价格，或者再加一件商品。**" },
+  { type: "code", text: "prices = [12, 30, 8, 25]\ntotal = 0\nfor p in prices:\n    total = total + p\n    print(\"加上\", p, \"现在\", total)\nprint(\"总价：\", total, \"元\")" },
+  { type: "md", text: "## 4. 字典：按名字查东西\n\n字典用键查值，就像查词典。`person[\"age\"]` 取年龄，键不存在时用 `.get()` 给个默认值，不报错。**试试：给 person 再加一个字段，比如爱好。**" },
+  { type: "code", text: "person = {\"name\": name, \"age\": age, \"city\": \"北京\"}\nprint(person[\"name\"], \"住在\", person[\"city\"])\nprint(\"电话：\", person.get(\"phone\", \"未填写\"))\nfor k, v in person.items():\n    print(k, \"=\", v)" },
+  { type: "md", text: "## 5. 函数：把常用动作打包\n\n`def` 定义函数，参数是送进去的原料，`return` 是交回来的成品。注意上面第 1 格的 name 还在这里能用——这就是笔记本的共享变量。**试试：改一改 greet 里的问候语。**" },
+  { type: "code", text: "def greet(who):\n    return f\"你好，{who}！欢迎来学 Python。\"\n\ndef square(x):\n    return x * x\n\nprint(greet(name))\nprint(\"6 的平方是\", square(6))" },
+  { type: "md", text: "## 6. 综合练习：成绩统计\n\n把学过的都用上：切片取前三个、sum 加总、len 数个数、max/min 找最高最低、sorted 排序。**先运行看结果，再试着改分数，或者算一算全部五科的平均分。**" },
+  { type: "code", text: "scores = [88, 95, 72, 100, 60]\nfirst3 = scores[0:3]\nprint(\"前三科平均：\", sum(first3) / len(first3))\nprint(\"最高分：\", max(scores), \"最低分：\", min(scores))\nprint(\"从高到低：\", sorted(scores, reverse=True))" },
+  { type: "md", text: "## 7. 自由练习\n\n下面这个格子是空的，随便写。写完还能点页面最下面的「＋ 代码格」继续加格子，或者「＋ 讲解格」给自己写笔记。你的修改会自动保存，登录账号后换设备也能接着写。" },
+  { type: "code", text: "# 在这里写你自己的代码\n" },
+];
+---
+<Layout title="📓 Python 互动笔记本 · 每日学习" description="Livebook 风格互动笔记本：一格讲解一格代码，浏览器里直接运行 Python">
+<a class="back" href="/learn/?stay=1">← 返回每日学习</a>
+<div class="pagecard">
+  <h1>📓 Python 互动笔记本</h1>
+  <p>一格讲解，一格代码，点运行看结果。代码随便改，变量在格子之间共享。</p>
+  <p class="nb-status" id="nb-status">正在加载 Python 环境…（首次约需十几秒，请稍等）</p>
+  <div class="nb-toolbar">
+    <button class="nb-tool primary" id="run-all">▶▶ 全部运行</button>
+    <button class="nb-tool" id="restart">🧹 清空变量</button>
+    <button class="nb-tool" id="reset">↺ 恢复示例</button>
+  </div>
+  <div id="nb-cells"></div>
+  <div class="nb-toolbar">
+    <button class="nb-tool" id="add-code">＋ 代码格</button>
+    <button class="nb-tool" id="add-md">＋ 讲解格</button>
+  </div>
+  <p class="nb-note">修改会自动保存在这台设备；登录学习账号后同步到云端，换设备登录同一账号即可接着写。</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js" is:inline></script>
+<script define:vars={{ preset }} is:inline>
+  var SAVE_KEY = "learn-notebook-v1";
+  var cells = loadCells();
+  var pyodide = null;
+  var running = false;
+
+  function loadCells() {
+    try {
+      var raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length && parsed.every(function (c) {
+          return c && (c.type === "md" || c.type === "code") && typeof c.text === "string";
+        })) return parsed;
+      }
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(preset));
+  }
+  var saveTimer = null;
+  function saveCells() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(cells)); } catch (e) {}
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      if (window.LearnAccount) LearnAccount.saveLocalKey(SAVE_KEY);
+    }, 800);
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  // 极简 Markdown 渲染：标题、加粗、行内代码、无序列表、段落。先转义再替换，防注入。
+  function renderMd(text) {
+    var lines = esc(text).split("\n");
+    var html = "", inList = false;
+    function inline(s) {
+      return s.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+              .replace(/`([^`]+)`/g, "<code>$1</code>");
+    }
+    lines.forEach(function (line) {
+      var t = line.trim();
+      if (t.indexOf("- ") === 0) {
+        if (!inList) { html += "<ul>"; inList = true; }
+        html += "<li>" + inline(t.slice(2)) + "</li>";
+        return;
+      }
+      if (inList) { html += "</ul>"; inList = false; }
+      if (!t) return;
+      if (t.indexOf("## ") === 0) html += "<h3>" + inline(t.slice(3)) + "</h3>";
+      else if (t.indexOf("# ") === 0) html += "<h2>" + inline(t.slice(2)) + "</h2>";
+      else html += "<p>" + inline(t) + "</p>";
+    });
+    if (inList) html += "</ul>";
+    return html;
+  }
+
+  var cellsEl = document.getElementById("nb-cells");
+  function autoGrow(ta) {
+    ta.style.height = "auto";
+    ta.style.height = Math.max(ta.scrollHeight, 56) + "px";
+  }
+  function render() {
+    cellsEl.innerHTML = "";
+    cells.forEach(function (cell, i) {
+      var wrap = document.createElement("div");
+      wrap.className = "nb-cell " + cell.type;
+      if (cell.type === "md") {
+        wrap.innerHTML =
+          "<div class='nb-md'>" + renderMd(cell.text) + "</div>" +
+          "<textarea class='nb-edit' spellcheck='false' style='display:none'></textarea>" +
+          "<div class='nb-actions'>" +
+          "<button class='nb-btn' data-act='edit'>✏️ 编辑讲解</button>" +
+          "<button class='nb-btn danger' data-act='del'>删除</button></div>";
+        var ta = wrap.querySelector(".nb-edit");
+        ta.value = cell.text;
+        ta.addEventListener("input", function () { cell.text = ta.value; autoGrow(ta); saveCells(); });
+        wrap.querySelector("[data-act='edit']").addEventListener("click", function () {
+          var md = wrap.querySelector(".nb-md");
+          var editing = ta.style.display !== "none";
+          if (editing) { md.innerHTML = renderMd(cell.text); md.style.display = ""; ta.style.display = "none"; this.textContent = "✏️ 编辑讲解"; }
+          else { md.style.display = "none"; ta.style.display = ""; autoGrow(ta); ta.focus(); this.textContent = "✔ 完成编辑"; }
+        });
+      } else {
+        wrap.innerHTML =
+          "<div class='nb-code-head'><span class='nb-lang'>Python</span>" +
+          "<span class='nb-run-state'></span></div>" +
+          "<textarea class='nb-code' spellcheck='false' autocapitalize='off' autocomplete='off'></textarea>" +
+          "<div class='nb-actions'>" +
+          "<button class='nb-btn run' data-act='run'>▶ 运行</button>" +
+          "<button class='nb-btn danger' data-act='del'>删除</button></div>" +
+          "<pre class='nb-output' style='display:none'></pre>";
+        var code = wrap.querySelector(".nb-code");
+        code.value = cell.text;
+        autoGrow(code);
+        code.addEventListener("input", function () { cell.text = code.value; autoGrow(code); saveCells(); });
+        // Tab 键插入 4 个空格，别跳出格子（iPad 外接键盘/电脑上方便缩进）
+        code.addEventListener("keydown", function (e) {
+          if (e.key === "Tab") {
+            e.preventDefault();
+            var s = code.selectionStart;
+            code.setRangeText("    ", s, code.selectionEnd, "end");
+            cell.text = code.value; autoGrow(code); saveCells();
+          }
+        });
+        wrap.querySelector("[data-act='run']").addEventListener("click", function () { runCell(i); });
+      }
+      wrap.querySelector("[data-act='del']").addEventListener("click", function () {
+        if (cell.text.trim() && !confirm("删除这一格？内容会没了。")) return;
+        cells.splice(i, 1);
+        saveCells(); render();
+      });
+      cellsEl.appendChild(wrap);
+    });
+  }
+
+  var statusEl = document.getElementById("nb-status");
+  var slowTimer = setTimeout(function () {
+    if (!pyodide) statusEl.textContent = "Python 环境加载较慢（网络原因），请耐心等一会儿；若超过 1 分钟没好，刷新页面重试。";
+  }, 20000);
+  async function initPyodide() {
+    try {
+      pyodide = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" });
+      // 笔记本式运行：最后一行如果是表达式（如 3 + 5），把结果也显示出来，和 Livebook/Jupyter 一样
+      await pyodide.runPythonAsync([
+        "import ast as _nb_ast",
+        "def _nb_run(src):",
+        "    tree = _nb_ast.parse(src)",
+        "    if tree.body and isinstance(tree.body[-1], _nb_ast.Expr):",
+        "        last = tree.body.pop()",
+        "        if tree.body:",
+        "            exec(compile(tree, '<cell>', 'exec'), globals())",
+        "        v = eval(compile(_nb_ast.Expression(last.value), '<cell>', 'eval'), globals())",
+        "        if v is not None:",
+        "            print(repr(v))",
+        "    else:",
+        "        exec(compile(tree, '<cell>', 'exec'), globals())",
+      ].join("\n"));
+      clearTimeout(slowTimer);
+      statusEl.textContent = "✅ Python 环境已就绪，点任意代码格的「运行」试试";
+    } catch (e) {
+      clearTimeout(slowTimer);
+      statusEl.textContent = "❌ Python 环境加载失败，可能是网络问题，请刷新页面重试。";
+    }
+  }
+  initPyodide();
+
+  function explainError(code, msg) {
+    var lines = code.split("\n");
+    var full = {"（":"(","）":")","，":",","：":":","；":";","“":'"',"”":'"',"‘":"'","’":"'","＝":"=","＋":"+","－":"-","＊":"*","／":"/"};
+    for (var i = 0; i < lines.length; i++) {
+      for (var ch in full) {
+        if (lines[i].indexOf(ch) !== -1) {
+          return "❌ 第 " + (i + 1) + " 行用了中文符号「" + ch + "」，Python 只认英文符号。\n把这一行改成：\n" +
+            lines[i].split("").map(function (c) { return full[c] || c; }).join("");
+        }
+      }
+    }
+    var hint = "";
+    if (/NameError/.test(msg)) {
+      var nm = msg.match(/name '(\w+)'/);
+      hint = "用了没定义的名字" + (nm ? "「" + nm[1] + "」" : "") + "：检查拼写，或者先运行上面定义它的格子；文字要用引号包起来。";
+    }
+    else if (/IndentationError/.test(msg)) hint = "缩进不对：if/for 下面的代码要空 4 格，同一层对齐。";
+    else if (/unterminated string|EOL while scanning/.test(msg)) hint = "引号没配对：字符串两边的引号要成对出现。";
+    else if (/expected ':'|invalid syntax/.test(msg)) hint = "语法不对：检查 if/for/while/def 后面有没有英文冒号 :，括号有没有配对。";
+    else if (/TypeError/.test(msg)) hint = "类型不对：比如文字和数字不能直接相加，先用 str() 或 int() 转换。";
+    else if (/ZeroDivisionError/.test(msg)) hint = "除以 0 了：检查除号后面的数是不是 0。";
+    else if (/IndexError/.test(msg)) hint = "下标超出范围：列表没那么多东西，记住下标从 0 开始数。";
+    else if (/KeyError/.test(msg)) hint = "字典里没有这个键：检查键名拼写，或改用 .get() 给默认值。";
+    else hint = "对照讲解逐字检查：括号、引号、冒号、拼写。";
+    var tail = msg.split("\n").filter(function (x) { return x.trim(); }).slice(-1)[0] || "";
+    return "❌ 出错了：" + hint + "\n\n（原始报错：" + tail + "）";
+  }
+
+  async function runCell(i) {
+    var wrap = cellsEl.children[i];
+    if (!wrap || cells[i].type !== "code") return true;
+    var outEl = wrap.querySelector(".nb-output");
+    var stateEl = wrap.querySelector(".nb-run-state");
+    if (!pyodide) {
+      outEl.style.display = ""; outEl.textContent = "Python 环境还没加载好，请稍等几秒再点。";
+      return false;
+    }
+    if (running) return false;
+    running = true;
+    stateEl.textContent = "运行中…";
+    outEl.style.display = ""; outEl.textContent = "运行中…";
+    var buf = [];
+    pyodide.setStdout({ batched: function (s) { buf.push(s); } });
+    pyodide.setStderr({ batched: function (s) { buf.push(s); } });
+    var ok = true;
+    try {
+      pyodide.globals.get("_nb_run")(cells[i].text);
+      outEl.textContent = buf.join("\n") || "（运行完成，没有输出。试试 print 一下）";
+      stateEl.textContent = "✅ 已运行";
+    } catch (e) {
+      ok = false;
+      var printed = buf.join("\n");
+      outEl.textContent = (printed ? printed + "\n" : "") + explainError(cells[i].text, String(e.message || e));
+      stateEl.textContent = "❌ 出错";
+    }
+    running = false;
+    return ok;
+  }
+
+  document.getElementById("run-all").addEventListener("click", async function () {
+    var ran = 0;
+    for (var i = 0; i < cells.length; i++) {
+      if (cells[i].type !== "code" || !cells[i].text.trim()) continue;
+      var ok = await runCell(i);
+      ran++;
+      if (!ok) { statusEl.textContent = "⏸ 全部运行停在出错的格子，改好它再继续。"; return; }
+    }
+    statusEl.textContent = "✅ 全部 " + ran + " 个代码格运行完成";
+    if (window.LearnAccount) LearnAccount.record("notebook", { score: ran, correct: ran, wrong: 0 });
+  });
+  document.getElementById("restart").addEventListener("click", async function () {
+    if (!pyodide) { statusEl.textContent = "Python 环境还没加载好。"; return; }
+    await pyodide.runPythonAsync(
+      "for _k in list(globals()):\n" +
+      "    if not _k.startswith('_'):\n" +
+      "        del globals()[_k]\n"
+    );
+    Array.prototype.forEach.call(cellsEl.querySelectorAll(".nb-output"), function (o) { o.style.display = "none"; o.textContent = ""; });
+    Array.prototype.forEach.call(cellsEl.querySelectorAll(".nb-run-state"), function (o) { o.textContent = ""; });
+    statusEl.textContent = "🧹 变量已清空，从第一格重新运行吧";
+  });
+  document.getElementById("reset").addEventListener("click", function () {
+    if (!confirm("恢复成示例笔记本？你改过的内容会没了。")) return;
+    cells = JSON.parse(JSON.stringify(preset));
+    saveCells(); render();
+    statusEl.textContent = "↺ 已恢复示例笔记本";
+  });
+  document.getElementById("add-code").addEventListener("click", function () {
+    cells.push({ type: "code", text: "# 新代码格\n" });
+    saveCells(); render();
+    cellsEl.lastElementChild.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  document.getElementById("add-md").addEventListener("click", function () {
+    cells.push({ type: "md", text: "## 我的笔记\n\n在这里写讲解或心得，点「编辑讲解」修改。" });
+    saveCells(); render();
+    cellsEl.lastElementChild.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
+  render();
+</script>
+
+<style>
+  .nb-status{background:#ecfeff;border:1px solid #a5f3fc;border-radius:12px;padding:10px 14px;font-size:15px}
+  .nb-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+  .nb-tool{flex:1;min-width:130px;padding:14px 10px;font-size:16px;font-weight:700;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
+  .nb-tool.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .nb-cell{margin:18px 0}
+  .nb-md{font-size:16.5px;line-height:1.85}
+  .nb-md h2{font-size:22px;margin:6px 0 10px}
+  .nb-md h3{font-size:19px;margin:6px 0 8px}
+  .nb-md p{margin:8px 0}
+  .nb-md ul{margin:8px 0;padding-left:22px}
+  .nb-md code{background:#f3f4f6;border-radius:6px;padding:1px 6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14.5px}
+  .nb-cell.code{background:rgba(255,255,255,.8);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:14px;padding:12px}
+  .nb-code-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .nb-lang{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.06em}
+  .nb-run-state{font-size:13px;color:var(--muted)}
+  .nb-code,.nb-edit{width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15.5px;line-height:1.65;padding:14px;border:1px solid var(--line);border-radius:12px;resize:vertical;overflow:hidden}
+  .nb-code{background:#111827;color:#e5e7eb}
+  .nb-edit{background:#fffbeb;color:inherit;font-family:inherit}
+  .nb-actions{display:flex;gap:10px;margin-top:10px}
+  .nb-btn{padding:12px 20px;font-size:15.5px;font-weight:700;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
+  .nb-btn.run{flex:1;background:var(--accent);color:#fff;border-color:var(--accent);font-size:16.5px}
+  .nb-btn.danger{color:#b91c1c}
+  .nb-output{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:14px;margin:10px 0 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+  .nb-note{color:var(--muted);font-size:13.5px;margin-top:10px}
+  @media(max-width:640px){
+    .nb-md{font-size:16px}
+    .nb-code{font-size:15px}
+    .nb-tool{min-width:100px;font-size:15px}
+  }
+</style>
+<script is:inline src="/learn-account.js"></script>
+<script is:inline>
+  if (window.LearnAccount) {
+    LearnAccount.syncSaves(["learn-notebook-v1"]);
+    LearnAccount.badge();
+  }
+</script>
+<script src="/study-guard.js" defer></script>
+</Layout>
