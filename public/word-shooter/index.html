@@ -604,7 +604,7 @@ var state={level:0,queue:[],idx:0,hp:100,score:0,streak:0,current:null,typed:"",
 var $=function(id){return document.getElementById(id);};
 
 function loadWrong(){try{return JSON.parse(localStorage.getItem("word-shooter-wrong")||"[]");}catch(e){return[];}}
-function saveWrong(list){try{localStorage.setItem("word-shooter-wrong",JSON.stringify(list));}catch(e){}}
+function saveWrong(list){try{localStorage.setItem("word-shooter-wrong",JSON.stringify(list));}catch(e){} if(window.LearnAccount)LearnAccount.saveLocalKey("word-shooter-wrong");}
 function addWrong(word,why){
   var list=loadWrong(),found=null;
   list.forEach(function(x){if(x.w===word[0])found=x;});
@@ -653,7 +653,7 @@ function feedback(msg,cls){var f=$("feedback");f.textContent=msg;f.className="fe
 function startRound(words){
   var src=words&&words.length?words:shuffle(pool()).slice(0,10);
   state.queue=src.slice(0,10);state.idx=0;state.hp=100;state.score=0;state.streak=0;
-  state.wrongThisRound=[];state.hits=0;state.playing=true;
+  state.wrongThisRound=[];state.hits=0;state.playing=true;state.recorded=false;
   $("resultPanel").classList.add("hidden");
   $("startBtn").classList.add("hidden");
   ["listenBtn","hintBtn","giveupBtn"].forEach(function(id){$(id).classList.remove("hidden");});
@@ -676,6 +676,10 @@ function endRound(reason){
   $("resultPanel").classList.remove("hidden");
   $("meaning").textContent="行动结束";
   setHud();
+  if(window.LearnAccount&&!state.recorded){state.recorded=true;
+    LearnAccount.record("word",{score:state.score,correct:right,wrong:state.wrongThisRound.length,
+      mistakes:state.wrongThisRound.map(function(w){return{q:w[1],a:w[0],note:"拼写"};})});
+    LearnAccount.saveLocalKey("word-shooter-best");}
 }
 function nextWord(){
   if(state.hp<=0){endRound("dead");return;}
@@ -811,6 +815,8 @@ document.addEventListener("keydown",function(e){
 });
 renderWrong();setHud();
 </script>
+<script src="/learn-account.js"></script>
+<script>LearnAccount.badge();LearnAccount.syncSaves(["word-shooter-wrong","word-shooter-best"]);</script>
 <script src="/study-guard.js" defer></script>
 </body>
 </html>

@@ -46,14 +46,20 @@ import Layout from "../../layouts/Layout.astro";
       msg.textContent = "";
       var rows = data.users.map(function (u) {
         var q = u.quiz_latest ? (esc(u.quiz_latest.date) + " " + esc(u.quiz_latest.title) + " → " + esc(u.quiz_latest.result)) : "-";
-        return "<tr><td>" + u.id + "</td><td>" + esc(u.username) + "</td><td>" + u.done_lessons + " 课</td><td>已做 " + (u.quiz_distinct||0) + " / 200 套 · 共 " + (u.quiz_count||0) + " 次<br>" + q + "</td><td>" + fmt(u.created_at) + "</td><td>" + fmt(u.last_active) + "</td></tr>";
+        var rec = u.records || { games: {}, mistakes_count: 0, recent_log: [] };
+        var gtxt = Object.keys(rec.games || {}).map(function (g) {
+          var s = rec.games[g], tot = (s.correct || 0) + (s.wrong || 0);
+          return g + " " + (s.plays || 0) + "次 最高" + (s.best || 0) + (tot ? " 正确率" + Math.round(s.correct / tot * 100) + "%" : "");
+        }).join("<br>");
+        var recTxt = (gtxt || "暂无游戏记录") + "<br>错题本 " + (rec.mistakes_count || 0) + " 道";
+        return "<tr><td>" + u.id + "</td><td>" + esc(u.username) + "</td><td>" + u.done_lessons + " 课</td><td>已做 " + (u.quiz_distinct||0) + " / 200 套 · 共 " + (u.quiz_count||0) + " 次<br>" + q + "</td><td>" + recTxt + "</td><td>" + fmt(u.created_at) + "</td><td>" + fmt(u.last_active) + "</td></tr>";
       }).join("");
       result.innerHTML =
         "<div class='admin-stats'>" +
         "<div class='admin-stat'><b>" + data.total_users + "</b><span>注册总人数</span></div>" +
         "<div class='admin-stat'><b>" + fmt(data.latest_registered_at) + "</b><span>最近注册</span></div></div>" +
-        "<table class='admin-table'><thead><tr><th>ID</th><th>用户名</th><th>已完成</th><th>每日心理测验</th><th>注册时间</th><th>最近学习</th></tr></thead><tbody>" +
-        (rows || "<tr><td colspan='6'>还没有人注册</td></tr>") + "</tbody></table>";
+        "<table class='admin-table'><thead><tr><th>ID</th><th>用户名</th><th>已完成</th><th>每日心理测验</th><th>游戏成绩/错题</th><th>注册时间</th><th>最近学习</th></tr></thead><tbody>" +
+        (rows || "<tr><td colspan='7'>还没有人注册</td></tr>") + "</tbody></table>";
     } catch (e) { msg.textContent = "网络错误，稍后再试"; }
   }
   document.getElementById("admin-btn").addEventListener("click", load);

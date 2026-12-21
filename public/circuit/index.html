@@ -62,6 +62,8 @@
     <div class="know" id="know"></div>
   </div>
 </div>
+<script src="/learn-account.js"></script>
+<script>LearnAccount.badge();LearnAccount.syncSaves(["circuit-progress"]);</script>
 <script src="/study-guard.js" defer></script>
 <script>
 "use strict";
@@ -108,7 +110,7 @@ const $=id=>document.getElementById(id);
 const svg=$("svg");
 function termPos(comp,side){const dir=comp.type==="battery"?1:-1;return{x:comp.x+dir*(side==="a"?OFF:-OFF),y:comp.y};} // 电池 a=+极在右,b=-极在左;其余 a 左 b 右
 function compById(id){return LEVELS[cur].comps.find(c=>c.id===id);}
-function save(){try{localStorage.setItem("circuit-progress",JSON.stringify(progress));}catch(e){}}
+function save(){try{localStorage.setItem("circuit-progress",JSON.stringify(progress));}catch(e){} if(window.LearnAccount)LearnAccount.saveLocalKey("circuit-progress");}
 
 // ---- 电路判定 ----
 // 图节点 = "元件id:a/b"；边 = 导线 + 元件内部通路(灯泡/合上的开关)
@@ -218,15 +220,18 @@ function tapTerm(key){
   afterChange("连上了一根导线。");
 }
 function setMsg(t,cls){const m=$("msg");m.textContent=t;m.className="msg"+(cls?" "+cls:"");}
+let shortRecorded=false;
 function afterChange(note){
   const ev=draw(),L=LEVELS[cur];
   if(ev.short){won=false;$("nextBtn").disabled=true;$("know").style.display="none";
+    if(!shortRecorded){shortRecorded=true;if(window.LearnAccount)LearnAccount.record("circuit",{score:0,correct:0,wrong:1,mistakes:[{q:LEVELS[cur].goal||("第"+(cur+1)+"关"),a:LEVELS[cur].know||"",note:"短路"}]});}
     setMsg("⚠️ 短路了！电流没经过灯泡直接从 + 跑回 −，真实电路里电池会发烫、导线会烧坏。拆掉一根导线改一改。","warn");return;}
   const goalMet=L.lit.every(id=>ev.lit[id]);
   if(goalMet&&!won){
     won=true;progress.done[cur]=true;
     if(cur+1<LEVELS.length)progress.unlocked=Math.max(progress.unlocked,cur+1);
     save();renderLevels();
+    if(window.LearnAccount)LearnAccount.record("circuit",{score:100,correct:1,wrong:0});
     $("nextBtn").disabled=cur+1>=LEVELS.length;
     $("nextBtn").textContent=cur+1>=LEVELS.length?"🏆 全部通关":"下一关 →";
     setMsg(cur+1>=LEVELS.length?"🏆 全部通关，你就是电路学霸！":"🎉 点亮了，过关！","win");
@@ -251,7 +256,7 @@ function renderLevels(){
   });
 }
 function loadLevel(i){
-  cur=i;wires=[];selected=null;won=false;switchState={};
+  cur=i;wires=[];selected=null;won=false;switchState={};shortRecorded=false;
   const L=LEVELS[cur];
   $("goal").textContent=L.goal;
   $("tip").textContent=L.tip+`（本关最多用 ${L.maxWires} 根导线）`;

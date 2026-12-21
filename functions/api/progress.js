@@ -117,6 +117,44 @@ function cleanPython(python) {
   return out;
 }
 
+
+function cleanRecords(rec) {
+  if (!rec || typeof rec !== "object" || Array.isArray(rec)) return null;
+  let text;
+  try { text = JSON.stringify(rec); } catch { return null; }
+  if (!text || text.length > 120000) return null;
+  const num = (v, max) => Math.max(0, Math.min(max || 10000000, Math.round(Number(v) || 0)));
+  const out = { games: {}, mistakes: [], log: [], saves: {} };
+  if (rec.games && typeof rec.games === "object" && !Array.isArray(rec.games)) {
+    for (const [k, v] of Object.entries(rec.games).slice(0, 20)) {
+      if (/^[a-z]{2,20}$/.test(k) && v && typeof v === "object") {
+        out.games[k] = { plays: num(v.plays), totalScore: num(v.totalScore), best: num(v.best),
+          correct: num(v.correct), wrong: num(v.wrong), lastAt: String(v.lastAt || "").slice(0, 40) };
+      }
+    }
+  }
+  if (Array.isArray(rec.mistakes)) {
+    out.mistakes = rec.mistakes.slice(-300).filter(m => m && typeof m === "object" && m.q).map(m => ({
+      game: String(m.game || "").slice(0, 20), q: String(m.q).slice(0, 200),
+      a: String(m.a || "").slice(0, 200), note: String(m.note || "").slice(0, 200),
+      count: num(m.count, 10000) || 1, lastAt: String(m.lastAt || "").slice(0, 40),
+    }));
+  }
+  if (Array.isArray(rec.log)) {
+    out.log = rec.log.slice(-200).filter(l => l && typeof l === "object" && l.at).map(l => ({
+      game: String(l.game || "").slice(0, 20), score: num(l.score),
+      correct: num(l.correct), wrong: num(l.wrong), at: String(l.at).slice(0, 40),
+    }));
+  }
+  if (rec.saves && typeof rec.saves === "object" && !Array.isArray(rec.saves)) {
+    for (const [k, v] of Object.entries(rec.saves).slice(0, 20)) {
+      if (/^[a-z0-9-]{3,40}$/.test(k) && typeof v === "string" && v.length <= 20000) out.saves[k] = v;
+    }
+  }
+  if (typeof rec.updatedAt === "string") out.updatedAt = rec.updatedAt.slice(0, 40);
+  return out;
+}
+
 async function loadData(env, userId) {
   const row = await env.DB.prepare("SELECT data FROM progress WHERE user_id = ?").bind(userId).first();
   if (!row) return {};
@@ -141,7 +179,7 @@ export async function onRequestPost({ request, env }) {
   const user = await authUser(request, env);
   if (!user) return json({ error: "未登录或登录已过期" }, 401);
   const body = await readBody(request);
-  if (!body || (body.progress === undefined && body.game === undefined && body.study === undefined && body.chess === undefined && body.python === undefined && body.quiz === undefined)) {
+  if (!body || (body.progress === undefined && body.game === undefined && body.study === undefined && body.chess === undefined && body.python === undefined && body.quiz === undefined && body.records === undefined)) {
     return json({ error: "进度格式不对" }, 400);
   }
 
@@ -196,6 +234,14 @@ export async function onRequestPost({ request, env }) {
     merged.quiz = quiz;
   } else if (existing.quiz && typeof existing.quiz === "object") {
     merged.quiz = existing.quiz;
+  }
+
+  if (body.records !== undefined) {
+    const records = cleanRecords(body.records);
+    if (records === null) return json({ error: "学习记录格式不对" }, 400);
+    merged.records = records;
+  } else if (existing.records && typeof existing.records === "object") {
+    merged.records = existing.records;
   }
 
   await env.DB.prepare(

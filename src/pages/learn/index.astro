@@ -70,6 +70,7 @@ const upcoming = [
   <div class="pagecard">
     <h1>📚 每日学习</h1>
     <p>选一个开始。</p>
+    <div id="learn-account"></div>
     <div class="topics">
       {subjects.map((s) => (
         <a class="topic" href={s.href} style="text-decoration:none;color:inherit"><div class="icon">{s.icon}</div><div><h3>{s.title}</h3><p>{s.desc}</p></div></a>
@@ -82,5 +83,7 @@ const upcoming = [
       ))}
     </div>
   </div>
+<script is:inline src="/learn-account.js"></script>
+<script is:inline>LearnAccount.mount(document.getElementById("learn-account"));</script>
 <script src="/study-guard.js" defer></script>
 </Layout>

@@ -162,7 +162,7 @@ var QUESTS=[
 var state={level:0,ph:7,has:{},oil:0,emulsified:false,indicator:false,wasColored:false};
 var progress={quests:{},bestMatch:0};
 try{progress=Object.assign(progress,JSON.parse(localStorage.getItem("chem-progress")||"{}"));}catch(e){}
-function save(){try{localStorage.setItem("chem-progress",JSON.stringify(progress));}catch(e){}}
+function save(){try{localStorage.setItem("chem-progress",JSON.stringify(progress));}catch(e){} if(window.LearnAccount)LearnAccount.saveLocalKey("chem-progress");}
 function $(id){return document.getElementById(id);}
 function reagent(id){for(var i=0;i<REAGENTS.length;i++)if(REAGENTS[i].id===id)return REAGENTS[i];return null;}
 
@@ -213,6 +213,7 @@ function bubbles(n,big){
 function completeQuest(id,text){
   if(!progress.quests[id]){
     progress.quests[id]=true;save();
+    if(window.LearnAccount)LearnAccount.record("chem",{score:100,correct:1,wrong:0});
     return "<br>🏆 <b>任务完成："+text+"</b>";
   }
   return "";
@@ -369,7 +370,7 @@ var ELEMENTS=[
  {s:"S",n:"硫",use:"温泉边黄黄的它"},
  {s:"K",n:"钾",use:"香蕉里富含它"}
 ];
-var match={round:1,score:0,selSym:null,selName:null,left:0,lock:false};
+var match={round:1,score:0,selSym:null,selName:null,left:0,lock:false,right:0,wrongN:0};
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function startRound(){
   var count=Math.min(4+match.round*2,ELEMENTS.length);
@@ -410,7 +411,7 @@ function pickCard(btn,c){
     if(a.el.s===b.el.s){
       a.btn.classList.remove("sel");b.btn.classList.remove("sel");
       a.btn.classList.add("ok");b.btn.classList.add("ok");
-      match.score+=100;match.left--;
+      match.score+=100;match.left--;match.right++;
       $("matchScore").textContent="得分 "+match.score;
       $("matchMsg").innerHTML="✅ 对啦！<b>"+a.el.s+"</b> 是<b>"+a.el.n+"</b>——"+a.el.use+"。";
       match.selSym=null;match.selName=null;
@@ -418,9 +419,12 @@ function pickCard(btn,c){
         if(match.score>progress.bestMatch){progress.bestMatch=match.score;save();}
         $("matchMsg").innerHTML="🎉 第 "+match.round+" 轮全部配对成功！得分 "+match.score+"（最高 "+progress.bestMatch+"）";
         $("btnNextRound").style.display="";
+        if(window.LearnAccount)LearnAccount.record("chem",{score:match.score,correct:match.right,wrong:match.wrongN});
+        match.right=0;match.wrongN=0;
       }
     }else{
-      match.lock=true;match.score=Math.max(0,match.score-20);
+      match.lock=true;match.score=Math.max(0,match.score-20);match.wrongN++;
+      if(window.LearnAccount)LearnAccount.record("chem",{noPlay:true,score:0,correct:0,wrong:0,mistakes:[{q:a.el.s+" 是什么元素？",a:a.el.n,note:"元素配对"}]});
       $("matchScore").textContent="得分 "+match.score;
       a.btn.classList.add("bad");b.btn.classList.add("bad");
       $("matchMsg").textContent="❌ 不对哦，再想想："+a.el.s+" 是哪种元素？（-20 分）";
@@ -445,6 +449,8 @@ function showTab(mix){
 $("tabMix").addEventListener("click",function(){showTab(true);});
 $("tabMatch").addEventListener("click",function(){showTab(false);});
 </script>
+<script src="/learn-account.js"></script>
+<script>LearnAccount.badge();LearnAccount.syncSaves(["chem-progress"]);</script>
 <script src="/study-guard.js" defer></script>
 </body>
 </html>

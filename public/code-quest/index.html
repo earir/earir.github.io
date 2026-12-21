@@ -335,7 +335,7 @@ let save = {unlocked:1, stars:{}};
 try{ const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if(s && s.unlocked) save = s; }catch(e){}
 let cur = 0, running = false, timer = null, indentLevel = 0;
 
-function persist(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){} }
+function persist(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){} if(window.LearnAccount)LearnAccount.saveLocalKey(SAVE_KEY); }
 function beep(freq, dur){
   try{
     const ctx = beep.ctx || (beep.ctx = new (window.AudioContext||window.webkitAudioContext)());
@@ -496,7 +496,7 @@ $("runBtn").onclick = ()=>{
     else if(ev.type==="key"){ $("keyPill").style.display="flex"; drawBoard(hero,collected,false,false); beep(660,.15); setMsg("🔑 拿到钥匙了，去开门吧！"); }
     else if(ev.type==="bump"){ steps++; drawBoard(hero,collected,false,true); beep(160,.15); setMsg("⚠️ "+ev.msg); }
     else if(ev.type==="early"){ setMsg("⚠️ "+ev.msg); }
-    else if(ev.type==="trap"){ hero={x:ev.x,y:ev.y}; steps++; drawBoard(hero,collected,true,false); beep(120,.4); setMsg("🔥 "+ev.msg, "bad"); }
+    else if(ev.type==="trap"){ hero={x:ev.x,y:ev.y}; steps++; drawBoard(hero,collected,true,false); beep(120,.4); setMsg("🔥 "+ev.msg, "bad"); if(window.LearnAccount)LearnAccount.record("code",{score:0,correct:0,wrong:1,mistakes:[{q:LEVELS[cur].title,a:LEVELS[cur].teach,note:"踩到陷阱"}]}); }
     else if(ev.type==="win"){ hero={x:ev.x,y:ev.y}; drawBoard(hero,collected,false,false); }
     $("stepCount").textContent = steps;
   }, 380);
@@ -506,6 +506,7 @@ function onWin(code){
   if(!save.stars[cur] || stars > save.stars[cur]) save.stars[cur] = stars;
   if(cur+2 > save.unlocked) save.unlocked = Math.min(LEVELS.length, cur+2);
   persist(); renderLevels();
+  if(window.LearnAccount)LearnAccount.record("code",{score:stars*100,correct:1,wrong:0});
   beep(784,.15); setTimeout(()=>beep(988,.15),150); setTimeout(()=>beep(1319,.3),300);
   const last = cur === LEVELS.length-1;
   setMsg("🎉 过关！"+"★".repeat(stars)+"☆".repeat(3-stars)+(stars<3?" 试试用循环/函数把代码写短，拿满 3 星！":" 完美，代码又短又对！")+(last?" 你已经是代码指挥官啦！":""), "ok");
@@ -517,6 +518,8 @@ function onWin(code){
 loadLevel(Math.min(save.unlocked-1, LEVELS.length-1));
 }
 </script>
+<script src="/learn-account.js"></script>
+<script>LearnAccount.badge();LearnAccount.syncSaves(["code-quest-progress-v1"]);</script>
 <script src="/study-guard.js" defer></script>
 </body>
 </html>
