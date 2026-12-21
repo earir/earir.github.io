@@ -214,6 +214,27 @@ print(big)
 `,
     expect: "9",
   },
+  {
+    title: "第12课：切片与常用内置函数",
+    intro: `<p><b>切片，就是从一排东西里切下一段。</b>第4课已经见过 <code>fruits[0:2]</code>，这一课把规则说透。列表和字符串都能切片，写法是 <code>名字[开始:结束:步长]</code>。切片得到的是新列表或新字符串，原来的那份不会被改动，放心切。</p><p><b>第一条规矩还是「含头不含尾」。</b>下标从 0 开始，<code>nums[1:4]</code> 取 1、2、3 号，不含 4 号。开始或结束可以省略：<code>nums[:3]</code> 是从头取到 2 号，<code>nums[3:]</code> 是从 3 号取到最后，<code>nums[:]</code> 是整份复制一份。负数表示从末尾数：<code>nums[-2:]</code> 取最后两个，字符串也一样，<code>"Python"[-3:]</code> 得到「hon」，截取文件后缀、取日期的年月日都靠它。</p><p><b>第三个数是步长。</b><code>nums[::2]</code> 表示从头开始、每隔一个取一个，拿到 0、2、4 号。步长为负数就是倒着取：<code>nums[::-1]</code> 把整个列表倒过来，<code>"hello"[::-1]</code> 变成「olleh」，一行代码实现反转，不用自己写循环。</p><p><b>再认识几个不用导入、拿来就用的内置函数。</b><code>len()</code> 数个数，<code>sum()</code> 把一串数字加总，<code>max()</code> 和 <code>min()</code> 找最大、最小值，<code>sorted()</code> 返回排好序的新列表——注意它不改原列表，原来的顺序还在；想倒序排写 <code>sorted(nums, reverse=True)</code>。统计成绩、找最高价这类事几行就搞定，不必手写循环累加。</p><p><b>逐行看示例：</b>nums 是 [5, 2, 8, 1, 9]。先切三段看含头不含尾和省略写法；再用步长 2 隔一个取、用 -1 整体反转；然后 len、sum、max、min 一次算出个数、总和、最大、最小；sorted 打印排好序的结果，紧接着打印原 nums，确认它没被改动；最后对字符串 "Python" 切出前三字母和后三字母。运行后改几个数字再试。</p><p><b>常见错误：</b>以为结束下标包含在内，多取或少取一个；冒号写成中文冒号；把 sorted() 和列表自己的 sort() 搞混——前者返回新列表，后者直接改原列表且不返回值；对字典、集合切片会报错，它们没有顺序。切片越界不会报错，只会取到能取的部分，这点和单个下标不同。</p>`,
+    code: `nums = [5, 2, 8, 1, 9]
+print(nums[1:4])
+print(nums[:3])
+print(nums[3:])
+print(nums[::2])
+print(nums[::-1])
+print(len(nums), sum(nums))
+print(max(nums), min(nums))
+print(sorted(nums))
+print(nums)
+word = "Python"
+print(word[0:3], word[-3:])`,
+    exercise: "练习：列表 scores = [88, 95, 72, 100, 60]，用切片取前三个成绩并 print 输出它们的平均分（提示：先切片存进变量，再用 sum 和 len 计算），应该是 85.0。",
+    exerciseCode: `scores = [88, 95, 72, 100, 60]
+# 在下面写你的代码：先切片取前三个，再输出平均分
+`,
+    expect: "85.0",
+  },
 ];
 ---
 <Layout title="🐍 Python 单例项目 · 交互式 Python" description="边学边练：浏览器里直接运行 Python 代码">
