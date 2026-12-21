@@ -174,7 +174,7 @@ var SETS=CURATED.map(function(s,i){s.id="c"+i;return s});
     }
   }
 })();
-var token="",user="",history=[],roundStart="",cur=null,answers=[],filter="all";
+var token="",user="",history=[],roundStart="",cur=null,answers=[],filter="all",sessionDone=0;
 try{token=localStorage.getItem("learn-token")||"";user=localStorage.getItem("learn-current-user")||"";}catch(e){}
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -277,13 +277,14 @@ function finish(){
   var best=score.indexOf(Math.max.apply(null,score));
   var r=cur.results[best];
   var rec={id:cur.id,date:today(),title:cur.title,result:r[0],kw:r[3],answers:answers.map(function(a,i){return cur.qs[i][1][a]}),at:new Date().toISOString()};
-  history.push(rec);history=history.slice(-500);save();
+  history.push(rec);history=history.slice(-500);save();sessionDone++;
   var left=200-doneCount();
+  var ask5=left>0&&sessionDone%5===0;
   $("main").innerHTML='<div class="qbox result"><div class="emoji">'+r[1]+'</div><div>'+esc(cur.title)+' · 你的结果是</div><h2>'+esc(r[0])+'</h2><p>'+esc(r[2])+'</p><div class="kw">'+r[3].map(function(k){return "<span>"+esc(k)+"</span>"}).join("")+'</div>'+
   '<p class="sub">趣味测验，仅供了解自己，不是心理诊断。'+(left>0?("本轮还剩 "+left+" 套没做过。"):"200 套全部做完了！")+'</p>'+
-  (left>0?'<button id="next">🎲 随机下一套</button> ':'')+'<button id="redo" class="ghost">重做这套</button> <button id="backlib" class="ghost">回测验库</button></div>';
+  (ask5?'<p><b>已经做满 '+sessionDone+' 套啦，还要再做吗？</b></p>':'')+
+  (left>0?'<button id="next">▶ 继续下一个测试</button> ':'')+'<button id="backlib" class="ghost">返回</button></div>';
   var n=$("next");if(n)n.onclick=randomSet;
-  $("redo").onclick=function(){answers=[];renderQ()};
   $("backlib").onclick=function(){refresh()};
   renderStats();renderLibrary();renderHistory();
 }
