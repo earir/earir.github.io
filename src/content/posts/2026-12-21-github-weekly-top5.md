@@ -1,58 +1,191 @@
 ---
-title: "GitHub 周榜精选（12月15日–12月20日）：本周飙升的 5 个开源项目"
+title: "GitHub 周榜完整版（12月15日–12月20日）：本周飙升的 20 个开源项目"
 date: 2026-12-21T08:10:00+08:00
-description: "从 OpenGithubs 周榜与 GitHub 官方 Trending 周榜精选 5 个项目：开口就能操控电脑的语音代理、安卓里跑 iOS、普通电脑跑大模型的推理引擎、本地写歌的音乐模型和把知识变成游戏的学习工具。"
+description: "OpenGithubs 周榜 Top 20 全收录：语音操控电脑、安卓跑 iOS、普通电脑跑大模型、本地写歌、把知识变成游戏等 20 个本周飙升开源项目，含中文简介、Star 数和链接。"
 category: tools
 image: "https://opengraph.githubassets.com/1/walidboulanouar/freefall"
 source: "https://github.com/OpenGithubs/github-weekly-rank"
 ---
+本期来自 OpenGithubs 周榜（2026 年 12 月 15 日至 12 月 20 日，按一周 Star 增长排名 Top 20），并对照 GitHub 官方 Trending 周榜。这次把 20 个项目全部放进一篇文章，按榜单名次排列；Star 为榜单统计值，本周增长为榜单增长量。这一周的主题很集中：让 AI 在自己的设备上干活——语音代理、本地大模型、本地写歌占了大半。
+| 排名 | 项目 | Star | 本周增长 |
+| --- | --- | --- | --- |
+| 1 | [walidboulanouar/freefall](https://github.com/walidboulanouar/freefall) | 33.4k | 🔺27283 |
+| 2 | [wrong-nebula/forma](https://github.com/wrong-nebula/forma) | 33k | 🔺13797 |
+| 3 | [anthropics/rattle](https://github.com/anthropics/rattle) | 19.6k | 🔺12366 |
+| 4 | [tiann/iDroid](https://github.com/tiann/iDroid) | 17k | 🔺7104 |
+| 5 | [gary23w/f-ck_data_brokers](https://github.com/gary23w/f-ck_data_brokers) | 10.8k | 🔺5374 |
+| 6 | [magnitudedev/magnitude](https://github.com/magnitudedev/magnitude) | 22.8k | 🔺3549 |
+| 7 | [saadkamal/opensky](https://github.com/saadkamal/opensky) | 6.1k | 🔺3351 |
+| 8 | [cursor/plugins](https://github.com/cursor/plugins) | 26.4k | 🔺2792 |
+| 9 | [ACE-Music/ACE-Music-V1-Flash](https://github.com/ACE-Music/ACE-Music-V1-Flash) | 5.4k | 🔺2746 |
+| 10 | [jonathanmuller/NoModem](https://github.com/jonathanmuller/NoModem) | 4.9k | 🔺2687 |
+| 11 | [51bodila/all-uncensored-ai](https://github.com/51bodila/all-uncensored-ai) | 8.1k | 🔺2456 |
+| 12 | [heydamir/unslop](https://github.com/heydamir/unslop) | 31.9k | 🔺2416 |
+| 13 | [langbot-app/LangBot](https://github.com/langbot-app/LangBot) | 26.1k | 🔺2272 |
+| 14 | [openai/math](https://github.com/openai/math) | 21.5k | 🔺2245 |
+| 15 | [HKUDS/Game-Anything](https://github.com/HKUDS/Game-Anything) | 8.5k | 🔺2063 |
+| 16 | [alesha-pro/llm.asm](https://github.com/alesha-pro/llm.asm) | 9k | 🔺1880 |
+| 17 | [azakhary/humanoit](https://github.com/azakhary/humanoit) | 3.9k | 🔺1807 |
+| 18 | [lymvista/DeskDive](https://github.com/lymvista/DeskDive) | 3.9k | 🔺1701 |
+| 19 | [QuixiAI/nvdriver](https://github.com/QuixiAI/nvdriver) | 9.6k | 🔺1320 |
+| 20 | [erkamyaman/rust-anything](https://github.com/erkamyaman/rust-anything) | 17.6k | 🔺1257 |
 
-本期榜单来自 OpenGithubs 周榜（2026 年 12 月 15 日至 12 月 20 日，按一周 Star 增长排名），并对照了 GitHub 官方 Trending 周榜。这一周的主题很集中：让 AI 在自己的设备上干活。我们优先挑了本地 AI、效率工具和普通人能直接用上的项目，共 5 个；上周已经推荐过的 LangBot 等项目这次跳过。文中的「本周增长」为榜单统计值，总 Star 数已在 12 月 21 日逐个核实。
+下面逐个介绍。
 
-## 1. freefall：你开口说话，它替你点鼠标
+## 1. freefall：开口说话，它替你点鼠标
 
-本周增长断层第一的项目。freefall 是一个语音加屏幕代理：你说出想做的事，它看着你的屏幕，自己移动光标、点击、打字、滚动，边听边开始动手，不用等你说完。模型不绑定一家，云端的 OpenAI、Anthropic、Gemini 可以接，也可以指向自己机器上跑的 Ollama 等本地模型；简单的「往下滚」「下一个标签页」这类指令甚至不用调用模型，瞬间执行。
+语音加屏幕代理：你说出想做的事，它看着屏幕自己移动光标、点击、打字、滚动。模型可接云端也可接本地 Ollama；发送、删除、付款前会先问你。主面向 Apple 芯片 Mac，Windows/Linux 预览中。
 
-它在安全上花了不少心思：默认后台模式不抢你的鼠标，发送、删除、付款、输密码之前会先问你，连按两下 Esc 立刻停，手碰到鼠标键盘它就暂停。语音转文字也可以完全留在本机。需要提醒的是，它目前主要面向 Apple 芯片的 Mac（macOS 14 以上），Windows 和 Linux 版还在预览；应用尚未用苹果开发者证书签名，首次打开要多走一步系统确认；如果接的是云端模型，你的屏幕画面会发给模型服务商，介意的话就用本地模型。
+榜单 Star 33.4k，本周增长 27283。项目地址：https://github.com/walidboulanouar/freefall
 
-适合想试试「动嘴不动手」操控电脑、又希望模型和数据自己说了算的人。榜单统计时 33.4k Star、本周增长 27,283，12 月 21 日核实已达 36,087 Star，MIT 许可证。项目地址：https://github.com/walidboulanouar/freefall
+## 2. forma：1.2MB 的 Rust 3D 建模引擎
 
-## 2. iDroid：打开一个安卓 App，里面是 iOS
+![wrong-nebula/forma 项目预览图](https://opengraph.githubassets.com/1/wrong-nebula/forma)
 
-![iDroid 项目预览图](https://opengraph.githubassets.com/1/tiann/iDroid)
+纯 Rust 写的轻量 3D 建模引擎，给 AI 代理用的无头 Blender 替代：支持 B-rep 建模、命令行和 MCP 服务，让代理直接生成和修改三维模型。
 
-听起来像魔术：iDroid 能在安卓手机上以普通 App 的形式运行未经修改的 iOS，不刷机、不需要 root，也没有 CPU 模拟——安卓和 iPhone 用的是同一种 arm64 架构，所以它只替换了系统内核那一层，iOS 代码直接在你的手机处理器上原生运行，图形走 GPU 加速，最高能到屏幕的 120Hz 刷新率。触摸、手势、声音、联网都有，还能安装未加密的 .ipa 应用。
+榜单 Star 33k，本周增长 13797。项目地址：https://github.com/wrong-nebula/forma
 
-当然，门槛和限制也不少：需要 6GB 以上内存、约 50GB 空闲存储和受支持的 GPU；首次设置要从苹果服务器下载约 11GB 固件（项目本身不含任何苹果软件，固件许可要自己留意）；App Store 下载的应用是加密的，装不进去；项目自己也标注了「进行中」，会有粗糙和缺失的功能。它甚至还能在 arm64 Linux 或 Apple 芯片 Mac 的 Docker 里跑，浏览器打开就能看。
+## 3. rattle：Anthropic 的可证明编程语言
 
-适合手里有高配安卓机、想亲眼看看 iOS 在安卓上跑起来是什么样的极客和开发者，当主力机用还为时过早。榜单统计时 17k Star、本周增长 7,104，12 月 21 日核实已达 17,675 Star，GPL-3.0 许可证。项目地址：https://github.com/tiann/iDroid
+![anthropics/rattle 项目预览图](https://opengraph.githubassets.com/1/anthropics/rattle)
 
-## 3. Magnitude：让普通电脑也跑得动大模型
+长得像 Rust 的研究型语言，函数带前置/后置契约，证明可一路查到 x86 可执行字节。官方标注研究预览、未维护、未做安全审计，不要用于生产。
 
-![Magnitude 项目预览图](https://opengraph.githubassets.com/1/magnitudedev/magnitude)
+榜单 Star 19.6k，本周增长 12366。项目地址：https://github.com/anthropics/rattle
 
-本地跑大模型最大的拦路虎是显存：模型动不动几十 GB，普通电脑的显卡根本装不下。Magnitude 的思路是把模型拆开分层存放——显卡放最常用的部分，内存放次常用的，剩下的放固态硬盘，运行时提前预测、预取下一步要用的部分。现在很多大模型是稀疏结构，每次真正激活的只有一小部分，这套分层正好对症。它支持 Apple 芯片、NVIDIA、AMD、Intel 显卡，甚至纯 CPU，macOS、Windows、Linux 都有桌面版，也有命令行和 Docker 版。
+## 4. iDroid：安卓 App 里跑 iOS
 
-对普通用户友好的地方在于「不用调参数」：它会先检测你的机器、推荐适合的模型，下载时针对你的芯片自动优化；还能一键接上 Hermes、OpenClaw、Codex、Claude Code 等代理工具，当它们的本地大脑。数据不出本机，没有 token 费用，断网也能用。它同时也出现在 GitHub 官方 Trending 周榜上，热度是双榜验证的。
+![tiann/iDroid 项目预览图](https://opengraph.githubassets.com/1/tiann/iDroid)
 
-适合家里有 Mac mini 或带显卡的电脑、想把本地模型真正用起来的人。榜单统计时 22.8k Star、本周增长 3,549，12 月 21 日核实已达 23,387 Star，Apache-2.0 许可证。项目地址：https://github.com/magnitudedev/magnitude
+在安卓手机上以普通 App 形式原生运行未经修改的 iOS，不刷机、不 root、无 CPU 模拟。需要高配安卓机和约 50GB 空间，加密的 App Store 应用装不了，仍是进行中项目。
 
-## 4. ACE Music V1 Flash：在自己电脑上写一整首歌
+榜单 Star 17k，本周增长 7104。项目地址：https://github.com/tiann/iDroid
 
-![ACE Music V1 Flash 项目预览图](https://opengraph.githubassets.com/1/ACE-Music/ACE-Music-V1-Flash)
+## 5. f-ck_data_brokers：替你向数据经纪商删数据
 
-给一句描述、一段歌词，它就在你自己的电脑上生成一首完整的歌：最长 10 分钟、48kHz 立体声，支持 30 种语言演唱，也可以只要伴奏。生成是流式的，边写边播——官方数据里高端显卡上 4 秒多就能听到开头，一首三分多钟的歌不到一分钟写完，速度比播放还快。硬件要求不算夸张，Apple 芯片、NVIDIA、AMD 显卡乃至 CPU 都能跑，8GB 显存的笔记本显卡是下限，磁盘要预留约 13GB。
+![gary23w/f-ck_data_brokers 项目预览图](https://opengraph.githubassets.com/1/gary23w/f-ck_data_brokers)
 
-好玩的不只是「生成」：它可以先写出旋律和和弦谱，你改完它再照着唱；能翻唱你给的歌；能把人声升降八度、整首移调。桌面应用、网页、命令行、HTTP 接口都有。注意代码是 Apache-2.0 许可证，但模型权重用的是社区许可证，商用前要看清条款。
+免费开源 Python 脚本，替你向数据经纪商批量发送退出和删除个人数据的请求，帮你减少被买卖和骚扰的个人信息。
 
-适合想给视频配原创音乐、给家人写首歌，又不想把素材上传到云端服务的人。榜单统计时 5.4k Star、本周增长 2,746，12 月 21 日核实已达 6,260 Star。项目地址：https://github.com/ACE-Music/ACE-Music-V1-Flash
+榜单 Star 10.8k，本周增长 5374。项目地址：https://github.com/gary23w/f-ck_data_brokers
 
-## 5. Game-Anything：把想学的东西变成游戏
+## 6. Magnitude：让普通电脑跑得动大模型
 
-![Game-Anything 项目预览图](https://opengraph.githubassets.com/1/HKUDS/Game-Anything)
+![magnitudedev/magnitude 项目预览图](https://opengraph.githubassets.com/1/magnitudedev/magnitude)
 
-背概念太枯燥，那就玩着学。Game-Anything 是港大团队的开源项目，仓库里已有 22 个浏览器小游戏，覆盖数学、物理、化学、生物、经济、语言、设计等十个方向：比如在仓库里选排序方法亲身体验算法复杂度，调利率看经济怎么反应，选和弦听乐理怎么运转。知识藏在游戏规则里，选错了立刻看到后果，重玩就能换策略。
+开源推理引擎，把模型拆开分层放在显卡、内存和固态硬盘里，普通 Mac/PC 也能跑大模型。支持 Apple 芯片、NVIDIA、AMD、Intel 甚至纯 CPU，还能接 Hermes 等代理当本地大脑。
 
-更进一步，它还能让 AI 代理帮你把任意主题做成新游戏，做好了可以导出成单个文件发给学生，离线也能玩；社区的 GameHub 里有现成的游戏和素材可以直接玩、直接改。界面有简体中文，对国内家庭和老师比较友好。
+榜单 Star 22.8k，本周增长 3549。项目地址：https://github.com/magnitudedev/magnitude
 
-适合家里有孩子、想找点不一样的学习材料，或者自己想换个方式理解某个概念的人。榜单统计时 8.5k Star、本周增长 2,063，12 月 21 日核实已达 8,685 Star，MIT 许可证。项目地址：https://github.com/HKUDS/Game-Anything
+## 7. opensky：跨平台语音操控桌面
+
+![saadkamal/opensky 项目预览图](https://opengraph.githubassets.com/1/saadkamal/opensky)
+
+macOS、Windows、Linux 都能用的语音/文字桌面代理，可接 ChatGPT、Gemini Live，也可离线用 Ollama 加 Whisper。
+
+榜单 Star 6.1k，本周增长 3351。项目地址：https://github.com/saadkamal/opensky
+
+## 8. cursor/plugins：Cursor 官方插件规范与插件
+
+![cursor/plugins 项目预览图](https://opengraph.githubassets.com/1/cursor/plugins)
+
+Cursor 编辑器的插件规范和官方插件集合，想给 Cursor 写扩展或找现成插件从这里看。
+
+榜单 Star 26.4k，本周增长 2792。项目地址：https://github.com/cursor/plugins
+
+## 9. ACE Music V1 Flash：自己电脑上写一整首歌
+
+![ACE-Music/ACE-Music-V1-Flash 项目预览图](https://opengraph.githubassets.com/1/ACE-Music/ACE-Music-V1-Flash)
+
+给一句描述或一段歌词，在本地生成最长 10 分钟、48kHz 立体声完整歌曲，支持 30 种语言演唱，也可只要伴奏，边生成边播放。
+
+榜单 Star 5.4k，本周增长 2746。项目地址：https://github.com/ACE-Music/ACE-Music-V1-Flash
+
+## 10. NoModem：5 美元 ESP32 变 LTE 手机
+
+![jonathanmuller/NoModem 项目预览图](https://opengraph.githubassets.com/1/jonathanmuller/NoModem)
+
+不用调制解调芯片、不用 SIM 卡，用 ESP32-S3 的 Wi-Fi 射频做软件定义 LTE，带 SoftSIM 和真实 IP 网络，还能扫基站。极客实验项目。
+
+榜单 Star 4.9k，本周增长 2687。项目地址：https://github.com/jonathanmuller/NoModem
+
+## 11. all-uncensored-ai：一键装本地无审查 AI
+
+![51bodila/all-uncensored-ai 项目预览图](https://opengraph.githubassets.com/1/51bodila/all-uncensored-ai)
+
+一条命令检测你的电脑或手机，挑适合的模型装进 Ollama 并调好，免费、离线、私密。
+
+榜单 Star 8.1k，本周增长 2456。项目地址：https://github.com/51bodila/all-uncensored-ai
+
+## 12. unslop：把 AI 味界面改成设计感界面
+
+![heydamir/unslop 项目预览图](https://opengraph.githubassets.com/1/heydamir/unslop)
+
+一个 Claude 技能，专门把随手生成的、AI 味很重的界面改成像认真设计过的样子。
+
+榜单 Star 31.9k，本周增长 2416。项目地址：https://github.com/heydamir/unslop
+
+## 13. LangBot：让 AI 在你的聊天里干活
+
+![langbot-app/LangBot 项目预览图](https://opengraph.githubassets.com/1/langbot-app/LangBot)
+
+把 AI 代理接进微信、飞书、钉钉、QQ、Telegram、Discord 等聊天，支持工作流、知识库和插件，可接 DeepSeek、Ollama、Hermes 等模型与代理。
+
+榜单 Star 26.1k，本周增长 2272。项目地址：https://github.com/langbot-app/LangBot
+
+## 14. openai/math：OpenAI 模型写的数学手稿库
+
+![openai/math 项目预览图](https://opengraph.githubassets.com/1/openai/math)
+
+OpenAI 未发布内部模型在开放数学问题上产出的手稿与证明材料合集，数百篇、部分已用 Lean 形式化。官方提醒这是原始研究数据，未全部验证，不是同行评审论文。
+
+榜单 Star 21.5k，本周增长 2245。项目地址：https://github.com/openai/math
+
+## 15. Game-Anything：把想学的东西变成游戏
+
+![HKUDS/Game-Anything 项目预览图](https://opengraph.githubassets.com/1/HKUDS/Game-Anything)
+
+港大团队项目，已有 22 个浏览器小游戏覆盖数学、物理、化学、语言等方向，还能让 AI 代理把任意主题做成新游戏，导出单文件离线玩，有简体中文。
+
+榜单 Star 8.5k，本周增长 2063。项目地址：https://github.com/HKUDS/Game-Anything
+
+## 16. llm.asm：汇编裸机跑大模型
+
+![alesha-pro/llm.asm 项目预览图](https://opengraph.githubassets.com/1/alesha-pro/llm.asm)
+
+极端极客项目：纯 x86-64 汇编在 UEFI 裸机层跑 Qwen 大模型，单张 RTX 3090 宣称 150 tok/s。适合看热闹和学底层，不适合日常使用。
+
+榜单 Star 9k，本周增长 1880。项目地址：https://github.com/alesha-pro/llm.asm
+
+## 17. humanoit：开源 3D 人物编辑器
+
+![azakhary/humanoit 项目预览图](https://opengraph.githubassets.com/1/azakhary/humanoit)
+
+开源 3D 角色编辑器，可做身体和面部雕刻、发丝级头发、服装设计和动画。
+
+榜单 Star 3.9k，本周增长 1807。项目地址：https://github.com/azakhary/humanoit
+
+## 18. DeskDive：17MB 的跨平台桌面代理
+
+![lymvista/DeskDive 项目预览图](https://opengraph.githubassets.com/1/lymvista/DeskDive)
+
+约 17MB 的 Rust 桌面代理，Linux、Windows、macOS 都能用，屏幕捕获极快，可接 DeepSeek、Gemini Live、Ollama 等模型和 MCP。
+
+榜单 Star 3.9k，本周增长 1701。项目地址：https://github.com/lymvista/DeskDive
+
+## 19. nvdriver：Rust 写的 NVIDIA Linux 驱动
+
+![QuixiAI/nvdriver 项目预览图](https://opengraph.githubassets.com/1/QuixiAI/nvdriver)
+
+干净室实现的 Rust Linux 内核 NVIDIA 显卡驱动，覆盖 Maxwell 到 Blackwell，兼容 CUDA、NVML、Vulkan 和 DRM/KMS。
+
+榜单 Star 9.6k，本周增长 1320。项目地址：https://github.com/QuixiAI/nvdriver
+
+## 20. rust-anything：把你的应用逐步重写成 Rust
+
+![erkamyaman/rust-anything 项目预览图](https://opengraph.githubassets.com/1/erkamyaman/rust-anything)
+
+把现有应用一块一块重写成 Rust，每步都和原版对照验证，支持 TypeScript、Python、Go、Java、C 等多种语言来源。
+
+榜单 Star 17.6k，本周增长 1257。项目地址：https://github.com/erkamyaman/rust-anything
