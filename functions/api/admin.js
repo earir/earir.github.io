@@ -26,9 +26,10 @@ export async function onRequestPost({ request, env }) {
     try {
       const data = JSON.parse(r.data || "{}");
       done = Object.entries(data).filter(([k, v]) => /^\d{1,3}$/.test(k) && v === true).length;
-      if (data.quiz && Array.isArray(data.quiz.history)) quiz = data.quiz.history.slice(-50);
+      if (data.quiz && Array.isArray(data.quiz.history)) quiz = data.quiz.history;
     } catch {}
-    return { id: r.id, username: r.username, created_at: r.created_at, done_lessons: done, last_active: r.updated_at || null, quiz_count: quiz.length, quiz_latest: quiz.length ? quiz[quiz.length-1] : null, quiz };
+    const quizDistinct = new Set(quiz.map((h) => h.id || h.title)).size;
+    return { id: r.id, username: r.username, created_at: r.created_at, done_lessons: done, last_active: r.updated_at || null, quiz_count: quiz.length, quiz_distinct: quizDistinct, quiz_latest: quiz.length ? quiz[quiz.length-1] : null, quiz: quiz.slice(-50) };
   });
   return json({
     ok: true,

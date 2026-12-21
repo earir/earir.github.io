@@ -1,11 +1,11 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 ---
-<Layout title="🌸 每日心理测验 · 治愈生活" description="每天一套人格心理学趣味测验，温暖治愈，非诊断">
-<a class="back" href="/learn/">← 返回每日学习</a>
+<Layout title="🌸 心理测验库 · 治愈生活" description="200套人格心理学趣味测验，随机不重复，非诊断">
+<a class="back" href="/">← 返回首页</a>
 <div class="pagecard quizcard">
-  <h1>🌸 每日心理测验</h1>
-  <p class="sub">基于人格心理学趣味测验，每天一套，答完可以再换一套一直做。结果只是了解自己的一面镜子，不是心理诊断。右下角唱片可以播放背景音乐。</p>
+  <h1>🌸 心理测验库</h1>
+  <p class="sub">一共 <b>200 套</b>人格心理学趣味测验，每天不限量，想做几套做几套。点「随机来一套」，只会抽到你<b>还没做过</b>的主题，200 套全部做完才会开启新一轮。也可以在下面测验库里自己挑。结果只是了解自己的一面镜子，不是心理诊断。右下角唱片可以播放背景音乐。</p>
   <div class="authbar">
     <span id="who">游客模式（结果只存在本机）</span>
     <span class="authform" id="authform">
@@ -16,12 +16,26 @@ import Layout from "../../layouts/Layout.astro";
     <button id="logout" class="ghost" hidden>退出</button>
   </div>
   <p id="msg"></p>
+  <div class="stats" id="stats"></div>
+  <div id="profile"></div>
   <div id="main"></div>
+  <div id="library">
+    <h2>📚 测验库（200套）</h2>
+    <div class="tools">
+      <input id="search" placeholder="搜索主题，如：压力、旅行、沟通">
+      <span class="tabs">
+        <button data-f="all" class="tab on">全部</button>
+        <button data-f="todo" class="tab">未做</button>
+        <button data-f="done" class="tab">已做</button>
+      </span>
+    </div>
+    <div id="cards" class="cards"></div>
+  </div>
   <h2>我的测验记录</h2>
   <div id="history"><p class="sub">还没有记录。</p></div>
 </div>
 <style>
-  .quizcard{max-width:860px;margin:0 auto}
+  .quizcard{max-width:980px;margin:0 auto}
   .sub{color:var(--muted);line-height:1.7}
   .authbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#fff7ed;border:1px solid #fed7aa;border-radius:16px;padding:14px;margin:16px 0}
   .authform{display:flex;gap:8px;flex-wrap:wrap}
@@ -29,6 +43,12 @@ import Layout from "../../layouts/Layout.astro";
   button{padding:12px 20px;border:0;border-radius:999px;background:#f59e0b;color:#fff;font-size:16px;cursor:pointer;min-height:48px}
   button.ghost{background:#fff;color:#92400e;border:1px solid #f59e0b}
   #msg{color:#b45309;min-height:24px}
+  .stats{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
+  .stat{background:linear-gradient(160deg,#fff7ed,#fdf2f8);border:1px solid #fde68a;border-radius:16px;padding:12px 18px;text-align:center;flex:1;min-width:110px}
+  .stat b{font-size:26px;display:block;color:#b45309}
+  .stat span{color:var(--muted);font-size:13px}
+  .bigbtn{width:100%;font-size:20px;padding:18px;background:linear-gradient(90deg,#f59e0b,#ec4899);border-radius:18px;margin:8px 0 4px}
+  .profile{background:#fffbeb;border:1px solid #fde68a;border-radius:18px;padding:16px 20px;margin:14px 0;line-height:1.8}
   .qbox{background:linear-gradient(160deg,#fff7ed,#fdf2f8);border:1px solid #fde68a;border-radius:22px;padding:24px;margin:18px 0}
   .qbox h2{margin:4px 0 8px}
   .prog{height:10px;background:#fde68a;border-radius:99px;overflow:hidden;margin:14px 0}
@@ -40,11 +60,21 @@ import Layout from "../../layouts/Layout.astro";
   .result .emoji{font-size:64px}
   .result h2{font-size:32px;margin:10px 0}
   .kw span{display:inline-block;background:#fff;border:1px solid #f59e0b;color:#92400e;border-radius:999px;padding:5px 14px;margin:4px}
+  .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+  .tools input{flex:1;min-width:200px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:16px}
+  .tab{background:#fff;color:#92400e;border:1px solid #f59e0b;padding:9px 18px;min-height:42px}
+  .tab.on{background:#f59e0b;color:#fff}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+  .card{background:#fff;border:1px solid #fde68a;border-radius:16px;padding:16px;line-height:1.6}
+  .card.done{background:#f0fdf4;border-color:#bbf7d0}
+  .card .t{font-weight:700;font-size:16px}
+  .card .st{font-size:13px;color:var(--muted)}
+  .card button{width:100%;margin-top:10px;padding:10px;min-height:44px}
   .hist{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin:10px 0;line-height:1.7}
-  @media(max-width:640px){.qbox{padding:18px}.result h2{font-size:26px}.authform input{flex:1}}
+  @media(max-width:640px){.qbox{padding:18px}.result h2{font-size:26px}.authform input{flex:1}.cards{grid-template-columns:1fr 1fr}.card{padding:12px}}
 </style>
 <script is:inline>
-var SETS=[
+var CURATED=[
 {title:"你是哪种治愈系人格",emoji:"🌸",results:[["慢生活探索家","🌿","爱出门也爱宅家，节奏不慌不忙，总能发现生活里的小美好。",["松弛","好奇","治愈"]],["行动派阳光型","☀️","想到就做，热情直接，是朋友圈里的太阳。",["果断","热情","活力"]],["安静思考者","🌙","话不多但想得深，独处时最能充电。",["沉稳","洞察","独立"]],["温暖照顾者","🧡","先想到别人，细心体贴，是大家的定心丸。",["体贴","可靠","温柔"]]],
 qs:[["周末你更想怎么过？",["出门逛逛","约朋友热闹一下","一个人看书听歌","给家人做顿饭"]],["朋友遇到烦心事，你通常？",["陪他散散步聊聊","立刻帮他想办法","先安静听他说完","给他带点好吃的"]],["你的桌面通常是？",["乱中有序","随手放但找得到","井井有条","放着小植物和照片"]],["遇到新工具你会？",["先看评价再试","立刻装了再说","研究透原理","问问用过的人"]],["你更喜欢哪种天气？",["微风阴天","晴空万里","下雨天宅家","下雪的傍晚"]],["理想夜晚是？",["听音乐放空","刷剧吃零食","折腾新项目","早睡早起"]],["别人眼中的你是？",["好相处","有主见","靠谱","暖心"]]]},
 {title:"你的情绪充电方式",emoji:"🔋",results:[["自然充电型","🌳","去公园走走、晒晒太阳，电量就回来了。",["亲近自然","松弛"]],["社交充电型","🎉","和朋友聊聊天笑一笑，烦恼就散了。",["外向","乐观"]],["独处充电型","🛋️","关上门安静待着，是你最有效的恢复。",["内向","自洽"]],["创作充电型","🎨","做点东西出来，心情就亮了。",["动手","成就感"]]],
@@ -60,60 +90,225 @@ qs:[["事情堆一起时你？",["越战越勇","一件件来不急","先排优�
 {title:"你适合的慢生活方式",emoji:"🍵",results:[["田园慢活型","🌾","种花种菜、逛菜市场，日子有烟火气。",["烟火气","踏实"]],["文艺慢活型","📚","书、音乐、咖啡，精神世界很富足。",["文艺","细腻"]],["极简慢活型","🤍","东西少、欲望低，心里反而宽敞。",["极简","清醒"]],["陪伴慢活型","👨‍👩‍👧","和家人朋友在一起，就是最好的时光。",["陪伴","珍惜"]]],
 qs:[["理想清晨是？",["逛早市买菜","咖啡配书","自然醒无安排","和家人吃早餐"]],["你想养什么？",["一盆菜","一只猫","什么都不养","一条狗"]],["周末下午你？",["打理阳台","看展听音乐","断舍离","陪孩子家人"]],["你向往的住所？",["带院子的小屋","有书房的公寓","干净简洁","热闹温馨"]],["花钱你更愿意？",["食材和工具","书和课程","存起来","请家人吃饭"]],["你羡慕的生活？",["自给自足","自由创作","无债一身轻","儿孙绕膝"]],["慢下来对你意味着？",["好好吃饭","好好感受","好好放空","好好陪伴"]]]}
 ];
-var token="",user="",history=[],cur=null,answers=[],offset=0;
+var TOPICS=[
+["决策风格","🧭","决策","做重要决定时你更靠？",["直觉和新鲜感","先做了再调整","列利弊慢慢想","听听在乎的人怎么说"]],
+["沟通风格","💬","沟通","和人聊天时你更像？",["话题不断","直来直去","先听后说","照顾大家感受"]],
+["学习风格","📖","学习","学新东西你喜欢？",["到处探索试错","边做边学","系统看教程","和人一起讨论"]],
+["创造力","🎨","创意","灵感通常来自？",["新地方新见闻","动手折腾时","安静思考时","生活小细节"]],
+["团队角色","👥","团队","在团队里你常是？",["出新点子的人","推进进度的人","把关质量的人","协调气氛的人"]],
+["时间管理","⏰","时间","你的一天通常？",["随性但充实","排满高效","有计划有留白","先陪重要的人"]],
+["金钱观","💰","金钱","花钱时你更看重？",["体验和新鲜","实用和效率","性价比和长期","让家人开心"]],
+["旅行风格","🧳","旅行","旅行你更喜欢？",["没去过的地方","打卡热门景点","慢慢逛小巷","和家人悠闲游"]],
+["美食人格","🍜","美食","选餐厅你靠？",["没吃过的菜系","出餐快口碑好","研究菜单评价","大家都爱吃的"]],
+["音乐人格","🎵","音乐","你听歌更看重？",["新鲜曲风","节奏带劲","歌词和故事","治愈放松"]],
+["阅读人格","📚","阅读","你读书喜欢？",["什么都翻翻","实用干货","慢慢品味","温暖故事"]],
+["运动人格","🏃","运动","运动对你来说是？",["探索户外","挑战自己","规律自律","陪伴家人"]],
+["家庭角色","🏠","家庭","在家里你更像？",["带大家玩的人","解决问题的人","默默规划的人","照顾大家的人"]],
+["友谊风格","🧡","友谊","你对朋友更像？",["一起冒险","随叫随到","深度聊天","细心记挂"]],
+["职场风格","💼","职场","工作中你最擅长？",["开拓新路","快速交付","分析规划","协作沟通"]],
+["幸福感来源","🌞","幸福","什么最让你幸福？",["新鲜体验","成就感","内心安宁","被爱和陪伴"]],
+["自我成长","🌱","成长","你想成为？",["见多识广的人","能干利落的人","通透清醒的人","温暖可靠的人"]],
+["情绪表达","🎭","情绪","开心时你会？",["分享给所有人","大笑庆祝","默默回味","先告诉亲近的人"]],
+["审美偏好","🖼️","审美","你喜欢的风格是？",["大胆多彩","简洁利落","素雅有质感","温暖复古"]],
+["社交能量","🔋","社交","聚会后你感觉？",["还想续摊","意犹未尽","需要独处恢复","心满意足"]],
+["应对变化","🌊","变化","计划突然变了你？",["兴奋，随机应变","立刻调整行动","先想清楚再动","先安抚大家"]],
+["独处方式","🌙","独处","一个人时你喜欢？",["出门闲逛","做点事情","看书思考","做饭听歌"]],
+["目标感","🎯","目标","你的目标通常？",["不断探索新方向","一个个攻克","长远规划","让生活更好"]],
+["信任感","🤲","信任","你信任一个人靠？",["一起经历过事","看他做事靠谱","慢慢观察","感受他的真诚"]],
+["生活仪式感","🕯️","仪式","你最看重的仪式是？",["纪念日去新地方","完成目标庆祝","晨间安静时光","家人一起吃饭"]]
+];
+var LENSES=[
+["日常版","平常日子里"],["朋友眼中","在朋友眼里"],["压力之下","有压力的时候"],["快乐时光","开心放松的时候"],
+["新环境里","到了陌生环境"],["做选择时","面临选择的时候"],["独处时刻","一个人待着的时候"],["团队之中","和大家一起的时候"]
+];
+var SCENES=[
+["周末空出来，你更想？",["去没去过的地方","把事情办完","安静待着充电","陪家人朋友"]],
+["遇到新事物你会？",["先试试再说","看有没有用","研究明白原理","问问身边人"]],
+["朋友约你，你通常？",["立刻答应","看安排决定","想想再回复","大家开心就好"]],
+["你的桌面/房间更像？",["有各种小玩意","实用整齐","井井有条","温馨有照片"]],
+["心情低落时你靠？",["换个环境走走","忙起来就好了","独处想清楚","找人聊聊"]],
+["别人夸你最多的是？",["有趣","能干","靠谱","暖心"]],
+["买东西你更看重？",["新鲜好玩","实用耐用","参数口碑","送人合适"]],
+["理想的夜晚是？",["探索新爱好","完成一件小事","看书听音乐","和家人聊天"]],
+["面对难题你先？",["换个角度试试","立刻动手解决","拆解分析","找人商量"]],
+["你最怕哪种状态？",["无聊重复","拖延失控","混乱无序","孤单冷清"]],
+["假期你更想？",["远行探索","高效打卡","宅家慢生活","家人团聚"]],
+["学习新技能你？",["先玩起来","边做边学","看系统教程","找伙伴一起"]],
+["你做决定靠？",["感觉","效率","逻辑","大家的感受"]],
+["聚会里你通常？",["带动气氛","组织安排","安静观察","照顾每个人"]],
+["压力大时你会？",["运动出汗","列清单逐个解决","深呼吸独处","倾诉出来"]],
+["你向往的生活是？",["多彩多姿","成就满满","安宁通透","温暖热闹"]],
+["收到好消息你先？",["分享快乐","计划下一步","默默开心","告诉家人"]],
+["你更喜欢哪种天气？",["晴空万里","微风凉爽","下雨宅家","温暖傍晚"]],
+["整理东西时你？",["发现旧宝贝","快速断舍离","分类归档","留着有回忆的"]],
+["你希望被记住的是？",["有趣的灵魂","靠谱的能力","清醒的头脑","温暖的心"]],
+["新的一年你想？",["去更多地方","完成大目标","内心更平静","陪伴更多家人"]],
+["你充电的方式是？",["新鲜体验","成就感","独处","陪伴"]],
+["和人意见不同你？",["好奇他的想法","直接表达自己","理性讨论","先理解再沟通"]],
+["你最享受的时刻是？",["发现新事物","搞定难题","想通一件事","被需要被感谢"]]
+];
+var ARCH=[
+["探索家","🧭","好奇心旺盛，喜欢尝试新事物，生活在你眼里处处有惊喜。",["好奇","开放","活力"]],
+["行动派","⚡","想到就做、干脆利落，事情交给你推进得快。",["果断","高效","热情"]],
+["思考者","🌙","想得深、看得透，安静中自有力量。",["沉稳","洞察","独立"]],
+["温暖者","🧡","体贴细心，先想到别人，是大家的定心丸。",["体贴","可靠","温柔"]]
+];
+function seeded(seed){var s=seed*9301+49297;return function(){s=(s*9301+49297)%233280;return s/233280}}
+var SETS=CURATED.map(function(s,i){s.id="c"+i;return s});
+(function(){
+  var need=200-SETS.length,idx=0;
+  outer:
+  for(var l=0;l<LENSES.length;l++){
+    for(var t=0;t<TOPICS.length;t++){
+      if(idx>=need)break outer;
+      var topic=TOPICS[t],lens=LENSES[l],rnd=seeded(idx+7);
+      var pool=SCENES.slice(),qs=[[topic[3],topic[4]]];
+      for(var k=0;k<6;k++){qs.push(pool.splice(Math.floor(rnd()*pool.length),1)[0])}
+      var results=ARCH.map(function(a){
+        return [topic[2]+a[0],a[1],lens[1]+"，你在「"+topic[0]+"」上更像"+a[0]+"："+a[2],a[3]];
+      });
+      SETS.push({id:"g"+idx,title:topic[0]+" · "+lens[0],emoji:topic[1],results:results,qs:qs});
+      idx++;
+    }
+  }
+})();
+var token="",user="",history=[],roundStart="",cur=null,answers=[],filter="all";
 try{token=localStorage.getItem("learn-token")||"";user=localStorage.getItem("learn-current-user")||"";}catch(e){}
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function dayIndex(){var d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)}
+function setById(id){for(var i=0;i<SETS.length;i++)if(SETS[i].id===id)return SETS[i];return null}
+function latestOf(s){
+  var found=null;
+  history.forEach(function(h){if(h.id===s.id||(!h.id&&h.title===s.title))found=h});
+  return found;
+}
+function doneInRound(s){
+  var found=false;
+  history.forEach(function(h){
+    if((h.id===s.id||(!h.id&&h.title===s.title))&&(!roundStart||(h.at&&h.at>=roundStart)))found=true;
+  });
+  return found;
+}
+function doneCount(){return SETS.filter(doneInRound).length}
 function renderAuth(){
-  $("who").textContent=user?("👋 "+user+"，结果会记录到你的账号"):"游客模式（结果只存在本机）";
+  $("who").textContent=user?("👋 "+user+"，结果会记录到你的账号，随机不重复"):"游客模式（结果只存在本机）";
   $("authform").style.display=user?"none":"flex";$("logout").hidden=!user;
+}
+function renderStats(){
+  var d=doneCount();
+  $("stats").innerHTML=
+    '<div class="stat"><b>200</b><span>测验总数</span></div>'+
+    '<div class="stat"><b>'+d+'</b><span>本轮已完成</span></div>'+
+    '<div class="stat"><b>'+(200-d)+'</b><span>还没做过</span></div>'+
+    '<div class="stat"><b>'+history.length+'</b><span>累计测验次数</span></div>';
+  renderProfile();
+}
+function renderProfile(){
+  if(history.length<3){$("profile").innerHTML="";return}
+  var kw={},res={};
+  history.forEach(function(h){
+    (h.kw||[]).forEach(function(k){kw[k]=(kw[k]||0)+1});
+    if(h.result)res[h.result]=(res[h.result]||0)+1;
+  });
+  var topKw=Object.keys(kw).sort(function(a,b){return kw[b]-kw[a]}).slice(0,5);
+  var topRes=Object.keys(res).sort(function(a,b){return res[b]-res[a]}).slice(0,3);
+  $("profile").innerHTML='<div class="profile">🪞 <b>从测验里看你</b>：你做过 '+history.length+' 次测验，最常出现的关键词是 <b>'+esc(topKw.join("、")||"—")+'</b>'+
+    (topRes.length?'，最常得到的结果是 <b>'+esc(topRes.join("、"))+'</b>':'')+'。做得越多，这幅画像越完整。</div>';
+}
+function renderLibrary(){
+  var q=($("search").value||"").trim();
+  var list=SETS.filter(function(s){
+    if(q&&s.title.indexOf(q)<0)return false;
+    if(filter==="todo"&&doneInRound(s))return false;
+    if(filter==="done"&&!doneInRound(s))return false;
+    return true;
+  });
+  $("cards").innerHTML=list.length?list.map(function(s){
+    var done=doneInRound(s),last=latestOf(s);
+    return '<div class="card'+(done?" done":"")+'"><div class="t">'+s.emoji+" "+esc(s.title)+'</div>'+
+      '<div class="st">'+(done?("✅ 已做"+(last?(" · "+esc(last.date)+" → "+esc(last.result)):"")):"⬜ 还没做过")+' · '+s.qs.length+' 题</div>'+
+      '<button data-id="'+s.id+'" class="'+(done?"ghost":"")+'">'+(done?"再做一次":"开始测验")+'</button></div>';
+  }).join(""):'<p class="sub">没有符合的测验，换个关键词试试。</p>';
+  document.querySelectorAll("#cards button[data-id]").forEach(function(b){
+    b.onclick=function(){startSet(setById(b.dataset.id))};
+  });
 }
 function renderHistory(){
   if(!history.length){$("history").innerHTML='<p class="sub">还没有记录，做完一套就会出现在这里。</p>';return}
-  $("history").innerHTML=history.slice().reverse().map(function(h){
-    return '<div class="hist"><b>'+esc(h.date)+'</b> · '+esc(h.title)+' → <b>'+esc(h.result)+'</b><br><span class="sub">'+esc(h.answers.join(" / "))+'</span></div>'}).join("");
+  $("history").innerHTML=history.slice().reverse().slice(0,50).map(function(h){
+    return '<div class="hist"><b>'+esc(h.date)+'</b> · '+esc(h.title)+' → <b>'+esc(h.result)+'</b><br><span class="sub">'+esc((h.answers||[]).join(" / "))+'</span></div>'}).join("");
 }
-function start(){
-  var idx=((dayIndex()+offset)%SETS.length+SETS.length)%SETS.length;
-  cur=SETS[idx];answers=[];renderQ();
+function renderHome(){
+  var d=doneCount(),left=200-d;
+  $("main").innerHTML=left>0
+    ? '<button class="bigbtn" id="random">🎲 随机来一套（还剩 '+left+' 套没做过）</button><p class="sub" style="text-align:center">随机只抽没做过的主题，不会重复；每天不限量。</p>'
+    : '<div class="qbox result"><div class="emoji">🏆</div><h2>200 套全部做完了！</h2><p>太厉害了。可以开启新一轮，重新随机抽题，看看现在的你和之前有什么不同。</p><button id="newround">开启新一轮</button></div>';
+  var r=$("random");if(r)r.onclick=randomSet;
+  var n=$("newround");if(n)n.onclick=function(){roundStart=new Date().toISOString();save();refresh();window.scrollTo({top:0,behavior:"smooth"})};
+}
+function refresh(){renderStats();renderHome();renderLibrary();renderHistory()}
+function randomSet(){
+  var pool=SETS.filter(function(s){return !doneInRound(s)});
+  if(!pool.length){refresh();return}
+  startSet(pool[Math.floor(Math.random()*pool.length)]);
+}
+function startSet(s){
+  if(!s)return;
+  cur=s;answers=[];renderQ();
+  $("main").scrollIntoView({behavior:"smooth"});
 }
 function renderQ(){
   var i=answers.length;
   if(i>=cur.qs.length)return finish();
   var q=cur.qs[i];
-  $("main").innerHTML='<div class="qbox"><div>'+cur.emoji+' 今日测验 · '+today()+'</div><h2>'+esc(cur.title)+'</h2>'+
+  $("main").innerHTML='<div class="qbox"><div>'+cur.emoji+' '+esc(cur.title)+'</div>'+
   '<div class="prog"><i style="width:'+(i/cur.qs.length*100)+'%"></i></div>'+
-  '<p class="sub">第 '+(i+1)+' / '+cur.qs.length+' 题</p><h3>'+esc(q[0])+'</h3><div class="opts">'+
-  q[1].map(function(o,j){return '<button class="opt" data-j="'+j+'">'+"ABCD"[j]+". "+esc(o)+'</button>'}).join("")+'</div></div>';
+  '<p class="sub">第 '+(i+1)+' / '+cur.qs.length+' 题 · 凭第一感觉选就好</p><h3>'+esc(q[0])+'</h3><div class="opts">'+
+  q[1].map(function(o,j){return '<button class="opt" data-j="'+j+'">'+"ABCD"[j]+". "+esc(o)+'</button>'}).join("")+'</div>'+
+  '<p style="margin-top:16px"><button class="ghost" id="backlib">← 回测验库</button></p></div>';
   document.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){answers.push(+b.dataset.j);renderQ()}});
+  $("backlib").onclick=function(){refresh()};
 }
 function finish(){
   var score=[0,0,0,0];answers.forEach(function(a){score[a]++});
   var best=score.indexOf(Math.max.apply(null,score));
   var r=cur.results[best];
-  var rec={date:today(),title:cur.title,result:r[0],answers:answers.map(function(a,i){return cur.qs[i][1][a]}),at:new Date().toISOString()};
-  history.push(rec);history=history.slice(-200);renderHistory();save();
-  $("main").innerHTML='<div class="qbox result"><div class="emoji">'+r[1]+'</div><div>你的结果是</div><h2>'+esc(r[0])+'</h2><p>'+esc(r[2])+'</p><div class="kw">'+r[3].map(function(k){return "<span>"+esc(k)+"</span>"}).join("")+'</div>'+
-  '<p class="sub">趣味测验，仅供了解自己，不是心理诊断。截图分享给朋友看看吧。</p>'+
-  '<button id="again">再来一套</button> <button id="redo" class="ghost">重做这套</button></div>';
-  $("again").onclick=function(){offset++;start()};
+  var rec={id:cur.id,date:today(),title:cur.title,result:r[0],kw:r[3],answers:answers.map(function(a,i){return cur.qs[i][1][a]}),at:new Date().toISOString()};
+  history.push(rec);history=history.slice(-500);save();
+  var left=200-doneCount();
+  $("main").innerHTML='<div class="qbox result"><div class="emoji">'+r[1]+'</div><div>'+esc(cur.title)+' · 你的结果是</div><h2>'+esc(r[0])+'</h2><p>'+esc(r[2])+'</p><div class="kw">'+r[3].map(function(k){return "<span>"+esc(k)+"</span>"}).join("")+'</div>'+
+  '<p class="sub">趣味测验，仅供了解自己，不是心理诊断。'+(left>0?("本轮还剩 "+left+" 套没做过。"):"200 套全部做完了！")+'</p>'+
+  (left>0?'<button id="next">🎲 随机下一套</button> ':'')+'<button id="redo" class="ghost">重做这套</button> <button id="backlib" class="ghost">回测验库</button></div>';
+  var n=$("next");if(n)n.onclick=randomSet;
   $("redo").onclick=function(){answers=[];renderQ()};
+  $("backlib").onclick=function(){refresh()};
+  renderStats();renderLibrary();renderHistory();
 }
 function save(){
-  try{localStorage.setItem("quiz-history",JSON.stringify(history))}catch(e){}
+  try{localStorage.setItem("quiz-history",JSON.stringify(history));localStorage.setItem("quiz-round",roundStart||"")}catch(e){}
   if(!token)return;
-  fetch("/api/progress",{method:"POST",headers:{"content-type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({quiz:{history:history,updatedAt:new Date().toISOString()}})}).catch(function(){});
+  fetch("/api/progress",{method:"POST",headers:{"content-type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({quiz:{history:history,roundStart:roundStart,updatedAt:new Date().toISOString()}})}).catch(function(){});
+}
+function mergeHistory(a,b){
+  var seen={},out=[];
+  a.concat(b).forEach(function(h){
+    var key=(h.at||"")+"|"+(h.title||"")+"|"+(h.result||"");
+    if(!seen[key]){seen[key]=1;out.push(h)}
+  });
+  out.sort(function(x,y){return String(x.at||x.date||"").localeCompare(String(y.at||y.date||""))});
+  return out.slice(-500);
 }
 function load(){
-  try{history=JSON.parse(localStorage.getItem("quiz-history")||"[]")}catch(e){history=[]}
-  renderHistory();
+  try{history=JSON.parse(localStorage.getItem("quiz-history")||"[]");roundStart=localStorage.getItem("quiz-round")||""}catch(e){history=[]}
+  refresh();
   if(!token)return;
   fetch("/api/progress",{headers:{"Authorization":"Bearer "+token}}).then(function(r){return r.json()}).then(function(d){
-    if(d&&d.progress&&d.progress.quiz&&Array.isArray(d.progress.quiz.history)&&d.progress.quiz.history.length){
-      history=d.progress.quiz.history;renderHistory();
-      try{localStorage.setItem("quiz-history",JSON.stringify(history))}catch(e){}
+    if(d&&d.progress&&d.progress.quiz){
+      var cloud=d.progress.quiz;
+      if(Array.isArray(cloud.history))history=mergeHistory(history,cloud.history);
+      if(cloud.roundStart&&cloud.roundStart>roundStart)roundStart=cloud.roundStart;
+      refresh();save();
     }
   }).catch(function(){});
 }
@@ -126,12 +321,18 @@ function auth(path){
     if(!x.ok||!x.d.token){$("msg").textContent=x.d.error||"登录失败";return}
     token=x.d.token;user=x.d.username||u;
     try{localStorage.setItem("learn-token",token);localStorage.setItem("learn-current-user",user)}catch(e){}
-    $("msg").textContent="登录成功，结果会记录到你的账号。";renderAuth();load();save();
+    $("msg").textContent="登录成功，结果会记录到你的账号，随机不会抽到做过的。";renderAuth();load();
   }).catch(function(){$("msg").textContent="网络错误，稍后再试"});
 }
 $("login").onclick=function(){auth("/api/login")};
 $("reg").onclick=function(){auth("/api/register")};
 $("logout").onclick=function(){token="";user="";try{localStorage.removeItem("learn-token");localStorage.removeItem("learn-current-user")}catch(e){}renderAuth()};
-renderAuth();load();start();
+$("search").addEventListener("input",renderLibrary);
+document.querySelectorAll(".tab").forEach(function(b){b.onclick=function(){
+  filter=b.dataset.f;
+  document.querySelectorAll(".tab").forEach(function(x){x.classList.toggle("on",x===b)});
+  renderLibrary();
+}});
+renderAuth();load();
 </script>
 </Layout>

@@ -95,14 +95,17 @@ function cleanQuiz(quiz) {
   if (!quiz || typeof quiz !== "object" || Array.isArray(quiz)) return null;
   const out = { history: [] };
   if (Array.isArray(quiz.history)) {
-    out.history = quiz.history.slice(-200).filter(h=>h&&typeof h==="object").map(h=>({
+    out.history = quiz.history.slice(-500).filter(h=>h&&typeof h==="object").map(h=>({
+      id: String(h.id||"").slice(0,20),
       date: String(h.date||"").slice(0,10),
       title: String(h.title||"").slice(0,60),
       result: String(h.result||"").slice(0,60),
+      kw: Array.isArray(h.kw)?h.kw.slice(0,6).map(a=>String(a).slice(0,20)):[],
       answers: Array.isArray(h.answers)?h.answers.slice(0,10).map(a=>String(a).slice(0,80)):[],
       at: String(h.at||"").slice(0,40),
     }));
   }
+  if (typeof quiz.roundStart === "string") out.roundStart = quiz.roundStart.slice(0, 40);
   if (typeof quiz.updatedAt === "string") out.updatedAt = quiz.updatedAt.slice(0, 40);
   return out;
 }
