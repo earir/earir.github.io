@@ -6,6 +6,14 @@ import Layout from "../../layouts/Layout.astro";
 <div class="pagecard quizcard">
   <h1>🌸 心理测验库</h1>
   <p class="sub">想测测你的性格吗？看看你喜欢什么。</p>
+  <div id="homebar" class="homebar">
+    <button class="bigbtn" id="startTop">▶ 开始测试</button>
+    <div class="searchrow">
+      <input id="search" placeholder="想测什么？如：压力、旅行、沟通" enterkeyhint="search">
+      <button id="searchBtn">🔍 搜索</button>
+    </div>
+  </div>
+  <div id="searchResults"></div>
   <div id="main"></div>
   <div class="authbar">
     <span id="who">游客模式（结果只存在本机）</span>
@@ -17,20 +25,7 @@ import Layout from "../../layouts/Layout.astro";
     <button id="logout" class="ghost" hidden>退出</button>
   </div>
   <p id="msg"></p>
-  <div class="stats" id="stats"></div>
   <div id="profile"></div>
-  <details id="library" class="libbox">
-    <summary>📚 测验库（200套）· 点开自己挑</summary>
-    <div class="tools">
-      <input id="search" placeholder="搜索主题，如：压力、旅行、沟通">
-      <span class="tabs">
-        <button data-f="all" class="tab on">全部</button>
-        <button data-f="todo" class="tab">未做</button>
-        <button data-f="done" class="tab">已做</button>
-      </span>
-    </div>
-    <div id="cards" class="cards"></div>
-  </details>
   <h2>我的测验记录</h2>
   <div id="history"><p class="sub">还没有记录。</p></div>
 </div>
@@ -49,7 +44,14 @@ import Layout from "../../layouts/Layout.astro";
   .stat{background:linear-gradient(160deg,#fff7ed,#fdf2f8);border:1px solid #fde68a;border-radius:16px;padding:12px 18px;text-align:center;flex:1;min-width:110px}
   .stat b{font-size:26px;display:block;color:#b45309}
   .stat span{color:var(--muted);font-size:13px}
-  .bigbtn{width:100%;font-size:20px;padding:18px;background:linear-gradient(90deg,#f59e0b,#ec4899);border-radius:18px;margin:8px 0 4px}
+  .bigbtn{font-size:22px;padding:18px 28px;background:linear-gradient(90deg,#f59e0b,#ec4899);border-radius:18px;min-height:64px}
+  .homebar{display:flex;gap:12px;align-items:stretch;margin:16px 0 4px;flex-wrap:wrap}
+  .homebar .bigbtn{flex:1;min-width:220px}
+  .searchrow{display:flex;gap:8px;flex:1;min-width:260px}
+  .searchrow input{flex:1;min-width:0;padding:14px;border:2px solid #f59e0b;border-radius:14px;font-size:16px}
+  .searchrow button{white-space:nowrap}
+  #searchResults{margin:14px 0}
+  @media(max-width:640px){.homebar{flex-direction:column}.homebar .bigbtn{width:100%}.searchrow{min-width:0;width:100%}}
   .profile{background:#fffbeb;border:1px solid #fde68a;border-radius:18px;padding:16px 20px;margin:14px 0;line-height:1.8}
   .qbox{background:linear-gradient(160deg,#fff7ed,#fdf2f8);border:1px solid #fde68a;border-radius:22px;padding:24px;margin:18px 0}
   .qbox h2{margin:4px 0 8px}
@@ -197,15 +199,7 @@ function renderAuth(){
   $("who").textContent=user?("👋 "+user+"，结果会记录到你的账号，随机不重复"):"游客模式（结果只存在本机）";
   $("authform").style.display=user?"none":"flex";$("logout").hidden=!user;
 }
-function renderStats(){
-  var d=doneCount();
-  $("stats").innerHTML=
-    '<div class="stat"><b>200</b><span>测验总数</span></div>'+
-    '<div class="stat"><b>'+d+'</b><span>本轮已完成</span></div>'+
-    '<div class="stat"><b>'+(200-d)+'</b><span>还没做过</span></div>'+
-    '<div class="stat"><b>'+history.length+'</b><span>累计测验次数</span></div>';
-  renderProfile();
-}
+function renderStats(){renderProfile()}
 function renderProfile(){
   if(history.length<3){$("profile").innerHTML="";return}
   var kw={},res={};
@@ -218,21 +212,30 @@ function renderProfile(){
   $("profile").innerHTML='<div class="profile">🪞 <b>从测验里看你</b>：你做过 '+history.length+' 次测验，最常出现的关键词是 <b>'+esc(topKw.join("、")||"—")+'</b>'+
     (topRes.length?'，最常得到的结果是 <b>'+esc(topRes.join("、"))+'</b>':'')+'。做得越多，这幅画像越完整。</div>';
 }
+var SYN={"压力":["压力","情绪","放松","充电"],"累":["充电","情绪","独处"],"性格":["人格","风格"],"爱情":["友谊","信任","家庭"],"工作":["职场","团队","决策"],"孩子":["家庭","陪伴"],"钱":["金钱"],"吃":["美食"],"玩":["旅行","快乐"]};
+function matchSet(s,q){
+  var hay=s.title+" "+s.results.map(function(r){return r[0]+" "+r[3].join(" ")}).join(" ");
+  if(hay.indexOf(q)>=0)return true;
+  var syn=SYN[q]||[];
+  return syn.some(function(w){return hay.indexOf(w)>=0});
+}
 function renderLibrary(){
   var q=($("search").value||"").trim();
-  var list=SETS.filter(function(s){
-    if(q&&s.title.indexOf(q)<0)return false;
-    if(filter==="todo"&&doneInRound(s))return false;
-    if(filter==="done"&&!doneInRound(s))return false;
-    return true;
-  });
-  $("cards").innerHTML=list.length?list.map(function(s){
+  if(!q){$("searchResults").innerHTML="";return}
+  var list=SETS.filter(function(s){return matchSet(s,q)});
+  if(!list.length){
+    $("searchResults").innerHTML='<div class="profile">没找到「'+esc(q)+'」相关的测验，换个词试试，比如：压力、旅行、沟通、学习、情绪。<br><button id="clearSearch" class="ghost" style="margin-top:10px">清除搜索</button> <button id="startAnyway" style="margin-top:10px">▶ 直接开始测试</button></div>';
+    $("clearSearch").onclick=function(){$("search").value="";renderLibrary();$("search").focus()};
+    $("startAnyway").onclick=randomSet;
+    return;
+  }
+  $("searchResults").innerHTML='<p class="sub">和「'+esc(q)+'」相关的测验，点一个开始：</p><div class="cards">'+list.map(function(s){
     var done=doneInRound(s),last=latestOf(s);
     return '<div class="card'+(done?" done":"")+'"><div class="t">'+s.emoji+" "+esc(s.title)+'</div>'+
-      '<div class="st">'+(done?("✅ 已做"+(last?(" · "+esc(last.date)+" → "+esc(last.result)):"")):"⬜ 还没做过")+' · '+s.qs.length+' 题</div>'+
+      '<div class="st">'+(done?("✅ 做过"+(last?(" · "+esc(last.result)):"")):"还没做过")+'</div>'+
       '<button data-id="'+s.id+'" class="'+(done?"ghost":"")+'">'+(done?"再做一次":"开始测验")+'</button></div>';
-  }).join(""):'<p class="sub">没有符合的测验，换个关键词试试。</p>';
-  document.querySelectorAll("#cards button[data-id]").forEach(function(b){
+  }).join("")+'</div>';
+  document.querySelectorAll("#searchResults button[data-id]").forEach(function(b){
     b.onclick=function(){startSet(setById(b.dataset.id))};
   });
 }
@@ -242,11 +245,10 @@ function renderHistory(){
     return '<div class="hist"><b>'+esc(h.date)+'</b> · '+esc(h.title)+' → <b>'+esc(h.result)+'</b><br><span class="sub">'+esc((h.answers||[]).join(" / "))+'</span></div>'}).join("");
 }
 function renderHome(){
-  var d=doneCount(),left=200-d;
-  $("main").innerHTML=left>0
-    ? '<button class="bigbtn" id="random">▶ 开始做题</button>'
-    : '<div class="qbox result"><div class="emoji">🏆</div><h2>200 套全部做完了！</h2><p>太厉害了。可以开启新一轮，重新随机抽题，看看现在的你和之前有什么不同。</p><button id="newround">开启新一轮</button></div>';
-  var r=$("random");if(r)r.onclick=randomSet;
+  $("homebar").style.display="flex";
+  var left=SETS.length-doneCount();
+  $("main").innerHTML=left>0?""
+    : '<div class="qbox result"><div class="emoji">🏆</div><h2>全部做完了！</h2><p>太厉害了。可以开启新一轮，重新随机抽题，看看现在的你和之前有什么不同。</p><button id="newround">开启新一轮</button></div>';
   var n=$("newround");if(n)n.onclick=function(){roundStart=new Date().toISOString();save();refresh();window.scrollTo({top:0,behavior:"smooth"})};
 }
 function refresh(){renderStats();renderHome();renderLibrary();renderHistory()}
@@ -257,7 +259,7 @@ function randomSet(){
 }
 function startSet(s){
   if(!s)return;
-  cur=s;answers=[];renderQ();
+  cur=s;answers=[];$("homebar").style.display="none";$("searchResults").innerHTML="";renderQ();
   $("main").scrollIntoView({behavior:"smooth"});
 }
 function renderQ(){
@@ -278,11 +280,11 @@ function finish(){
   var r=cur.results[best];
   var rec={id:cur.id,date:today(),title:cur.title,result:r[0],kw:r[3],answers:answers.map(function(a,i){return cur.qs[i][1][a]}),at:new Date().toISOString()};
   history.push(rec);history=history.slice(-500);save();sessionDone++;
-  var left=200-doneCount();
+  var left=SETS.length-doneCount();
   var ask5=left>0&&sessionDone%5===0;
   $("main").innerHTML='<div class="qbox result"><div class="emoji">'+r[1]+'</div><div>'+esc(cur.title)+' · 你的结果是</div><h2>'+esc(r[0])+'</h2><p>'+esc(r[2])+'</p><div class="kw">'+r[3].map(function(k){return "<span>"+esc(k)+"</span>"}).join("")+'</div>'+
-  '<p class="sub">趣味测验，仅供了解自己，不是心理诊断。'+(left>0?("本轮还剩 "+left+" 套没做过。"):"200 套全部做完了！")+'</p>'+
-  (ask5?'<p><b>已经做满 '+sessionDone+' 套啦，还要再做吗？</b></p>':'')+
+  '<p class="sub">趣味测验，仅供了解自己，不是心理诊断。</p>'+
+  (ask5?'<p><b>已经连做 '+sessionDone+' 套啦，还要再做吗？</b></p>':'')+
   (left>0?'<button id="next">▶ 继续下一个测试</button> ':'')+'<button id="backlib" class="ghost">返回</button></div>';
   var n=$("next");if(n)n.onclick=randomSet;
   $("backlib").onclick=function(){refresh()};
@@ -303,7 +305,7 @@ function mergeHistory(a,b){
   return out.slice(-500);
 }
 function load(){
-  try{history=JSON.parse(localStorage.getItem("quiz-history")||"[]");roundStart=localStorage.getItem("quiz-round")||""}catch(e){history=[]}
+  try{history=JSON.parse(localStorage.getItem("quiz-history")||"[]");if(!Array.isArray(history))history=[];roundStart=localStorage.getItem("quiz-round")||""}catch(e){history=[]}
   refresh();
   if(!token)return;
   fetch("/api/progress",{headers:{"Authorization":"Bearer "+token}}).then(function(r){return r.json()}).then(function(d){
@@ -331,11 +333,9 @@ $("login").onclick=function(){auth("/api/login")};
 $("reg").onclick=function(){auth("/api/register")};
 $("logout").onclick=function(){token="";user="";try{localStorage.removeItem("learn-token");localStorage.removeItem("learn-current-user")}catch(e){}renderAuth()};
 $("search").addEventListener("input",renderLibrary);
-document.querySelectorAll(".tab").forEach(function(b){b.onclick=function(){
-  filter=b.dataset.f;
-  document.querySelectorAll(".tab").forEach(function(x){x.classList.toggle("on",x===b)});
-  renderLibrary();
-}});
+$("searchBtn").onclick=function(){renderLibrary();if(!$("search").value.trim())$("search").focus()};
+$("search").addEventListener("keydown",function(e){if(e.key==="Enter")renderLibrary()});
+$("startTop").onclick=randomSet;
 renderAuth();load();
 </script>
 </Layout>
