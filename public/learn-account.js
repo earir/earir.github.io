@@ -256,33 +256,56 @@
       }
       var rows = statsRows();
       var mistakes = allMistakes();
-      var log = records.log.slice(-10).reverse();
+      var log = records.log.slice(-30).reverse();
+      /* 错题按类型（游戏/科目）分组，组内保持最近错的在前 */
+      var mistakeGroups = [];
+      mistakes.forEach(function (m, i) {
+        var key = m.game || "other";
+        var grp = null;
+        mistakeGroups.forEach(function (g) { if (g.key === key) grp = g; });
+        if (!grp) { grp = { key: key, name: GAME_NAMES[key] || key, items: [] }; mistakeGroups.push(grp); }
+        grp.items.push({ m: m, i: i });
+      });
+      /* 重新渲染时保留已点开的入口，不把用户正在看的内容收起来 */
+      var openEntries = {};
+      Array.prototype.forEach.call(el.querySelectorAll("details[data-entry][open]"), function (d) {
+        openEntries[d.getAttribute("data-entry")] = true;
+      });
+      function entry(key, title, body) {
+        return '<details class="la-entry" data-entry="' + key + '"' + (openEntries[key] ? " open" : "") +
+          "><summary>" + title + '</summary><div class="la-entry-body">' + body + "</div></details>";
+      }
       el.innerHTML =
         '<div class="la-box"><h2>👋 ' + esc(user()) + '</h2>' +
         '<p>已登录，全部学习游戏和心理测验共用这个账号，成绩自动记录。</p>' +
         '<div class="la-btns"><button id="la-logout">退出登录</button></div>' +
-        '<h3>📊 我的成绩</h3>' +
-        (rows.length
-          ? '<div class="la-table-wrap"><table class="la-table"><thead><tr><th>项目</th><th>次数</th><th>最高分</th><th>总分</th><th>正确率</th></tr></thead><tbody>' +
-            rows.map(function (r) {
-              return "<tr><td>" + esc(r.name) + "</td><td>" + esc(r.plays) + "</td><td>" + esc(r.best) + "</td><td>" + esc(r.total) + "</td><td>" + esc(r.acc) + "</td></tr>";
-            }).join("") + "</tbody></table></div>"
-          : "<p>还没有成绩，选一个游戏开始吧。</p>") +
-        (log.length
-          ? '<h3>🕘 最近记录</h3><ul class="la-log">' + log.map(function (l) {
-              return "<li>" + esc((l.at || "").slice(5, 16).replace("T", " ")) + " · " + esc(GAME_NAMES[l.game] || l.game) +
-                " · 得分 " + l.score + " · 对 " + l.correct + " 错 " + l.wrong + "</li>";
-            }).join("") + "</ul>"
-          : "") +
-        '<h3>📕 错题本（' + mistakes.length + '）</h3>' +
-        (mistakes.length
-          ? '<ul class="la-mistakes">' + mistakes.map(function (m, i) {
-              return "<li><b>" + esc(m.q) + "</b>" + (m.a ? " → " + esc(m.a) : "") +
-                '<span class="la-meta">' + esc(GAME_NAMES[m.game] || m.game) + " · 错过 " + (m.count || 1) + " 次" +
-                (m.note ? " · " + esc(m.note) : "") + "</span>" +
-                (m.game !== "game" ? ' <button data-resolve="' + i + '">已掌握</button>' : "") + "</li>";
-            }).join("") + "</ul>"
-          : "<p>错题本是空的，继续保持！</p>") +
+        entry("stats", "📊 我的成绩",
+          rows.length
+            ? '<div class="la-table-wrap"><table class="la-table"><thead><tr><th>项目</th><th>次数</th><th>最高分</th><th>总分</th><th>正确率</th></tr></thead><tbody>' +
+              rows.map(function (r) {
+                return "<tr><td>" + esc(r.name) + "</td><td>" + esc(r.plays) + "</td><td>" + esc(r.best) + "</td><td>" + esc(r.total) + "</td><td>" + esc(r.acc) + "</td></tr>";
+              }).join("") + "</tbody></table></div>"
+            : "<p>还没有成绩，选一个游戏开始吧。</p>") +
+        entry("log", "🕘 学习记录",
+          log.length
+            ? '<ul class="la-log">' + log.map(function (l) {
+                return "<li>" + esc((l.at || "").slice(5, 16).replace("T", " ")) + " · 玩了 " + esc(GAME_NAMES[l.game] || l.game) +
+                  " · 得分 " + l.score + " · 对 " + l.correct + " 错 " + l.wrong + "</li>";
+              }).join("") + "</ul>"
+            : "<p>还没有学习记录，选一个游戏开始吧。</p>") +
+        entry("mistakes", "📕 错题本",
+          mistakes.length
+            ? mistakeGroups.map(function (grp) {
+                return '<div class="la-group"><h4>' + esc(grp.name) + "</h4>" +
+                  '<ul class="la-mistakes">' + grp.items.map(function (it) {
+                    var m = it.m;
+                    return "<li><b>" + esc(m.q) + "</b>" + (m.a ? " → " + esc(m.a) : "") +
+                      '<span class="la-meta">错过 ' + (m.count || 1) + " 次" +
+                      (m.note ? " · " + esc(m.note) : "") + "</span>" +
+                      (m.game !== "game" ? ' <button data-resolve="' + it.i + '">已掌握</button>' : "") + "</li>";
+                  }).join("") + "</ul></div>";
+              }).join("")
+            : "<p>错题本是空的，继续保持！</p>") +
         "</div>";
       el.querySelector("#la-logout").onclick = function () {
         lsDel("learn-token"); lsDel("learn-current-user");
@@ -307,7 +330,14 @@
       ".la-msg{color:#b91c1c;min-height:22px}" +
       ".la-table-wrap{overflow-x:auto}.la-table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}" +
       ".la-table th,.la-table td{padding:10px;border-bottom:1px solid #eee;text-align:left;font-size:15px;white-space:nowrap}" +
-      ".la-log,.la-mistakes{padding-left:20px;line-height:1.9}" +
+      ".la-entry{border-top:1px solid rgba(0,0,0,.08)}" +
+      ".la-entry summary{cursor:pointer;list-style:none;font-size:19px;font-weight:700;padding:16px 4px;min-height:28px;-webkit-tap-highlight-color:transparent}" +
+      ".la-entry summary::-webkit-details-marker{display:none}" +
+      ".la-entry summary::after{content:'›';float:right;font-size:24px;line-height:1;color:#b45309;transition:transform .15s}" +
+      ".la-entry[open] summary::after{transform:rotate(90deg)}" +
+      ".la-entry-body{padding:2px 4px 14px}" +
+      ".la-group h4{margin:14px 0 4px;font-size:17px}" +
+      ".la-log,.la-mistakes{padding-left:20px;line-height:1.9;margin:6px 0}" +
       ".la-meta{color:#666;font-size:14px;margin-left:8px}" +
       ".la-mistakes button{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid #f59e0b;background:#fff;cursor:pointer}";
     document.head.appendChild(style);
