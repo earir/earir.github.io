@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>互动化学实验室 · 每日学习</title>
+<meta name="description" content="拖试剂混合看反应：酸碱指示剂变色、冒泡、油水分离，元素符号配对闯关。安全厨房化学启蒙。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(160deg,#0a1f1c,#10312b 55%,#173f33);color:#eef7f2;min-height:100dvh;padding:14px}
+  .wrap{max-width:1060px;margin:0 auto}
+  .back{color:#9fe8c9;text-decoration:none;font-size:17px;display:inline-block;padding:8px 4px}
+  h1{font-size:clamp(26px,5vw,38px);margin:4px 0 2px}
+  .sub{color:#b9d8ca;font-size:16px;margin-bottom:12px}
+  .tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .tab{min-height:58px;padding:10px 20px;border-radius:16px;border:2px solid #2c5a4a;background:#123128;color:#eef7f2;font-size:19px;font-weight:700;cursor:pointer}
+  .tab.on{background:#1f7a5c;border-color:#3ecf9b}
+  .panel{display:none}
+  .panel.on{display:block}
+  .lab{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:860px){.lab{grid-template-columns:1.15fr .85fr}}
+  .card{background:rgba(255,255,255,.06);border:1.5px solid #2c5a4a;border-radius:20px;padding:16px}
+  .card h2{font-size:20px;margin-bottom:10px}
+  /* 烧杯 */
+  .bench{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .beaker{position:relative;width:min(300px,72vw);height:320px;border:5px solid rgba(220,245,235,.75);border-top:none;border-radius:0 0 34px 34px;overflow:hidden;background:rgba(255,255,255,.05)}
+  .beaker::before{content:"";position:absolute;top:0;left:-5px;right:-5px;height:14px;border:5px solid rgba(220,245,235,.75);border-bottom:none;border-radius:10px 10px 0 0}
+  .liquid{position:absolute;left:0;right:0;bottom:0;height:0%;background:#7fd4ff;transition:height .7s ease,background .8s ease}
+  .oilLayer{position:absolute;left:0;right:0;height:0%;background:linear-gradient(#ffe9a3,#ffd34d);transition:height .7s ease,bottom .7s ease;opacity:.95}
+  .bubble{position:absolute;bottom:6px;border-radius:50%;background:rgba(255,255,255,.85);animation:rise linear forwards;pointer-events:none}
+  @keyframes rise{to{transform:translateY(-290px);opacity:0}}
+  .fizz{animation:shake .12s infinite}
+  @keyframes shake{0%{transform:translateX(0)}50%{transform:translateX(2px)}100%{transform:translateX(-2px)}}
+  .phbar{width:min(300px,72vw)}
+  .phbar .track{height:18px;border-radius:9px;background:linear-gradient(90deg,#e53935,#fb8c00,#fdd835,#43a047,#1e88e5,#5e35b1);position:relative}
+  .phbar .pin{position:absolute;top:-5px;width:6px;height:28px;background:#fff;border-radius:3px;box-shadow:0 0 6px #000;transition:left .6s ease;left:50%}
+  .phbar .lab2{display:flex;justify-content:space-between;font-size:14px;color:#b9d8ca;margin-top:3px}
+  #phText{font-size:18px;font-weight:700}
+  #reaction{min-height:56px;font-size:18px;line-height:1.5;background:rgba(0,0,0,.25);border-radius:14px;padding:10px 14px;width:100%}
+  /* 试剂架 */
+  .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+  .bottle{min-height:104px;border-radius:16px;border:2px solid #2c5a4a;background:#0f2a22;color:#eef7f2;cursor:grab;font-size:16px;padding:8px 4px;touch-action:none;user-select:none;-webkit-user-select:none}
+  .bottle:active{cursor:grabbing}
+  .bottle .ico{font-size:38px;display:block;line-height:1.15}
+  .bottle .nm{font-weight:700;font-size:17px}
+  .bottle .tp{font-size:13px;color:#9fc9b6}
+  .bottle:disabled{opacity:.45}
+  .ghost{position:fixed;z-index:50;font-size:52px;pointer-events:none;transform:translate(-50%,-70%);filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .btn{min-height:60px;padding:10px 22px;border-radius:16px;border:none;background:#1f7a5c;color:#fff;font-size:19px;font-weight:700;cursor:pointer}
+  .btn.warn{background:#8a5a1d}
+  .btn.ghostbtn{background:#123128;border:2px solid #2c5a4a}
+  .btn:disabled{opacity:.45}
+  /* 任务 */
+  .quests{display:grid;grid-template-columns:1fr;gap:10px}
+  @media(min-width:700px){.quests{grid-template-columns:1fr 1fr}}
+  .quest{border:2px solid #2c5a4a;border-radius:16px;padding:12px 14px;background:rgba(0,0,0,.18);font-size:17px;line-height:1.45}
+  .quest.done{border-color:#3ecf9b;background:rgba(62,207,155,.12)}
+  .quest .qt{font-weight:800;font-size:19px}
+  .quest .hint{color:#b9d8ca;font-size:15px}
+  /* 元素配对 */
+  .matchTop{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:19px;font-weight:700;margin-bottom:12px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+  .ecard{min-height:96px;border-radius:16px;border:2.5px solid #2c5a4a;background:#0f2a22;color:#eef7f2;cursor:pointer;padding:8px;font-size:16px}
+  .ecard .sym{font-size:36px;font-weight:900;display:block}
+  .ecard .nm{font-size:21px;font-weight:800;display:block}
+  .ecard .use{font-size:14px;color:#9fc9b6}
+  .ecard.sel{border-color:#ffd34d;background:#3a3413}
+  .ecard.ok{border-color:#3ecf9b;background:rgba(62,207,155,.18);opacity:.75;pointer-events:none}
+  .ecard.bad{animation:shake .12s 4;border-color:#e53935}
+  #matchMsg{min-height:34px;font-size:19px;font-weight:700;margin-top:12px}
+  .safe{margin-top:14px;font-size:15px;color:#b9d8ca;line-height:1.6}
+  .stars{font-size:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/learn/">← 返回每日学习</a>
+  <h1>🧪 互动化学实验室</h1>
+  <p class="sub">把试剂拖进烧杯（点一下也行），看看会发生什么反应。都是厨房里安全的材料，放心玩。</p>
+
+  <div class="tabs">
+    <button class="tab on" id="tabMix">🧪 混合实验室</button>
+    <button class="tab" id="tabMatch">⚛️ 元素配对</button>
+  </div>
+
+  <!-- 混合实验室 -->
+  <div class="panel on" id="panelMix">
+    <div class="lab">
+      <div class="card">
+        <h2>🔬 实验台 <span class="stars" id="questStars"></span></h2>
+        <div class="bench">
+          <div class="beaker" id="beaker">
+            <div class="liquid" id="liquid"></div>
+            <div class="oilLayer" id="oilLayer"></div>
+          </div>
+          <div id="phText">烧杯是空的</div>
+          <div class="phbar">
+            <div class="track"><div class="pin" id="phPin"></div></div>
+            <div class="lab2"><span>酸 ← pH 0</span><span>7 中性</span><span>pH 14 → 碱</span></div>
+          </div>
+          <div id="reaction">👆 把右边的试剂拖进烧杯，或者点一下试剂瓶。</div>
+        </div>
+        <div class="row">
+          <button class="btn warn" id="btnEmpty">🫗 倒空重来</button>
+          <button class="btn ghostbtn" id="btnStir">🥄 搅拌一下</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🧴 试剂架（拖或点）</h2>
+        <div class="shelf" id="shelf"></div>
+        <p class="safe">⚠️ 安全提醒：这里是模拟实验。真做实验时要在大人陪同下，用厨房材料（醋、小苏打、紫甘蓝汁）就够了，不要碰不明液体，更不能喝。</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2>🏆 实验任务（做对一个亮一颗星）</h2>
+      <div class="quests" id="quests"></div>
+    </div>
+  </div>
+
+  <!-- 元素配对 -->
+  <div class="panel" id="panelMatch">
+    <div class="card">
+      <div class="matchTop">
+        <span id="matchRound">第 1 轮</span>
+        <span id="matchScore">得分 0</span>
+        <span>点一个元素符号，再点它的名字配对</span>
+      </div>
+      <div class="cards" id="cards"></div>
+      <div id="matchMsg"></div>
+      <div class="row">
+        <button class="btn" id="btnNextRound" style="display:none">▶ 下一轮（更难）</button>
+        <button class="btn ghostbtn" id="btnRestartMatch">↺ 重新开始</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============ 试剂与反应 ============ */
+var REAGENTS=[
+ {id:"water",ico:"💧",name:"清水",type:"中性",ph:7,color:"#7fd4ff"},
+ {id:"vinegar",ico:"🍶",name:"白醋",type:"酸性",ph:2.5,color:"#e8f3e2"},
+ {id:"lemon",ico:"🍋",name:"柠檬汁",type:"酸性",ph:2,color:"#fff3a6"},
+ {id:"soda",ico:"🥄",name:"小苏打水",type:"碱性",ph:8.5,color:"#eef6ff"},
+ {id:"soap",ico:"🧼",name:"肥皂水",type:"碱性",ph:9.5,color:"#d9f2e4"},
+ {id:"cabbage",ico:"🥬",name:"紫甘蓝汁",type:"指示剂",ph:7,color:"#8e5bb5"},
+ {id:"salt",ico:"🧂",name:"食盐",type:"固体",ph:7,color:null},
+ {id:"oil",ico:"🫒",name:"食用油",type:"不溶于水",ph:7,color:"#ffd34d"}
+];
+var QUESTS=[
+ {id:"fizz",title:"🌋 冒泡火山",desc:"让烧杯咕嘟咕嘟冒泡",hint:"提示：酸 + 小苏打会产生二氧化碳气体。"},
+ {id:"pink",title:"🌸 变粉红",desc:"用指示剂测出酸性（变粉红/红）",hint:"提示：先加紫甘蓝汁，再加酸性的东西。"},
+ {id:"bluegreen",title:"🦚 变蓝绿",desc:"用指示剂测出碱性（变蓝/绿）",hint:"提示：紫甘蓝汁遇到碱性会变蓝绿。"},
+ {id:"layers",title:"🫒 油水分离",desc:"让油浮在水面上分层",hint:"提示：油比水轻，又不溶于水。"},
+ {id:"emulsion",title:"🥛 油水相融",desc:"让油和水混在一起变乳白",hint:"提示：肥皂能把油包住，搅拌一下试试。"},
+ {id:"neutral",title:"⚖️ 酸碱中和",desc:"把变色的指示剂调回紫色（中性）",hint:"提示：变粉红后一点点加碱，或变蓝绿后一点点加酸。"}
+];
+var state={level:0,ph:7,has:{},oil:0,emulsified:false,indicator:false,wasColored:false};
+var progress={quests:{},bestMatch:0};
+try{progress=Object.assign(progress,JSON.parse(localStorage.getItem("chem-progress")||"{}"));}catch(e){}
+function save(){try{localStorage.setItem("chem-progress",JSON.stringify(progress));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function reagent(id){for(var i=0;i<REAGENTS.length;i++)if(REAGENTS[i].id===id)return REAGENTS[i];return null;}
+
+function liquidColor(){
+  if(state.emulsified)return "#f3ead2";
+  if(state.indicator){
+    if(state.ph<3.5)return "#e53935";
+    if(state.ph<5.5)return "#ec407a";
+    if(state.ph<6.5)return "#ba68c8";
+    if(state.ph<=7.5)return "#8e5bb5";
+    if(state.ph<9)return "#42a5f5";
+    if(state.ph<10.5)return "#26a69a";
+    return "#66bb6a";
+  }
+  if(state.has.lemon&&state.level>0)return "#f7e58b";
+  if(state.has.soap)return "#cdeeda";
+  return "#7fd4ff";
+}
+function render(msg){
+  var liq=$("liquid"),oil=$("oilLayer");
+  liq.style.height=Math.min(state.level,92)+"%";
+  liq.style.background=liquidColor();
+  var oilH=(state.oil>0&&!state.emulsified)?Math.min(state.oil,26):0;
+  oil.style.height=oilH+"%";
+  oil.style.bottom=Math.min(state.level,92)+"%";
+  $("phPin").style.left="calc("+(state.ph/14*100)+"% - 3px)";
+  if(state.level===0&&state.oil===0){$("phText").textContent="烧杯是空的";}
+  else{
+    var kind=state.ph<6.5?"酸性":(state.ph>7.5?"碱性":"中性");
+    $("phText").textContent="pH ≈ "+state.ph.toFixed(1)+" · "+kind+(state.indicator?"（指示剂已加入）":"");
+  }
+  if(msg)$("reaction").innerHTML=msg;
+  renderQuests();
+}
+function bubbles(n,big){
+  var b=$("beaker");
+  for(var i=0;i<n;i++){
+    var s=document.createElement("div");s.className="bubble";
+    var sz=(big?10:6)+Math.random()*(big?20:12);
+    s.style.width=sz+"px";s.style.height=sz+"px";
+    s.style.left=(6+Math.random()*86)+"%";
+    s.style.animationDuration=(0.7+Math.random()*1.1)+"s";
+    s.style.animationDelay=(Math.random()*0.5)+"s";
+    b.appendChild(s);
+    (function(el){setTimeout(function(){el.remove();},2600);})(s);
+  }
+}
+function completeQuest(id,text){
+  if(!progress.quests[id]){
+    progress.quests[id]=true;save();
+    return "<br>🏆 <b>任务完成："+text+"</b>";
+  }
+  return "";
+}
+function pour(id){
+  var r=reagent(id);if(!r)return;
+  var msg="",extra="";
+  var beforePH=state.ph,wasInd=state.indicator,wasColored=state.wasColored;
+  if(id==="oil"){
+    state.oil=Math.min(state.oil+14,30);state.has.oil=true;
+    if(state.level>0&&!state.emulsified){
+      msg="🫒 油浮在水面上，<b>油水分离</b>！油比水轻，又不溶于水，所以总浮在上面。";
+      extra+=completeQuest("layers","油水分离");
+    }else if(state.emulsified){msg="🫒 又加了油，乳白色的混合液更浓了。";}
+    else msg="🫒 倒进了食用油。再加点水看看会怎样？";
+    render(msg+extra);return;
+  }
+  if(id==="salt"){
+    if(state.level===0){render("🧂 食盐倒进空烧杯了。加点水，它会溶解消失哦。");state.has.salt=true;return;}
+    state.has.salt=true;bubbles(8,false);
+    render("🧂 食盐<b>溶解</b>在水里，看不见了——它变成了更小的粒子均匀散开，这叫溶解。");
+    return;
+  }
+  /* 液体 */
+  var vol=state.level,add=22;
+  state.level=Math.min(state.level+add,92);
+  state.ph=(state.ph*vol+r.ph*add)/(vol+add);
+  state.has[id]=true;
+  var acidNow=state.ph<6.5,alkNow=state.ph>7.5;
+  var fizz=(id==="soda"&&(state.has.vinegar||state.has.lemon)&&beforePH<6.5)||
+           ((id==="vinegar"||id==="lemon")&&state.has.soda&&beforePH>7);
+  if(id==="cabbage"){
+    state.indicator=true;
+    if(state.level<=add+1)msg="🥬 紫甘蓝汁是天然<b>酸碱指示剂</b>：遇酸变红、遇碱变蓝绿。再往里加醋或小苏打水试试！";
+    else if(acidNow)msg="🌸 指示剂变<b>粉红</b>了——说明液体是<b>酸性</b>的！";
+    else if(alkNow)msg="🦚 指示剂变<b>蓝绿</b>了——说明液体是<b>碱性</b>的！";
+    else msg="🥬 指示剂是紫色的——液体接近<b>中性</b>。";
+  }else if(fizz){
+    bubbles(46,true);
+    $("beaker").classList.add("fizz");
+    setTimeout(function(){$("beaker").classList.remove("fizz");},1800);
+    msg="🌋 咕嘟咕嘟冒泡啦！酸 + 小苏打反应生成<b>二氧化碳气体</b>，气泡就是它跑出来。";
+    extra+=completeQuest("fizz","冒泡火山");
+  }else if(id==="soap"&&state.oil>0){
+    msg="🧼 加了肥皂水，点「搅拌一下」看看油会怎样？";
+  }else if(state.indicator&&acidNow){
+    msg="🌸 变<b>粉红</b>了！"+r.name+"是酸性的，指示剂测出来啦。";
+  }else if(state.indicator&&alkNow){
+    msg="🦚 变<b>蓝绿</b>了！"+r.name+"是碱性的，指示剂测出来啦。";
+  }else if(id==="water"&&state.oil>0&&!state.emulsified){
+    msg="🫒 油浮到水面上啦，<b>油水分离</b>！油比水轻，又不溶于水。";
+    extra+=completeQuest("layers","油水分离");
+  }else if(id==="water"){
+    msg=state.has.salt?"💧 加了水，食盐慢慢溶解不见了。":"💧 加了清水，液体变稀了。";
+  }else{
+    msg="🧪 倒进了"+r.name+"（"+r.type+"）。"+(state.indicator?"":"加紫甘蓝汁可以测出它是酸是碱。");
+  }
+  if(state.indicator&&state.level>0){
+    if(acidNow){state.wasColored=true;extra+=completeQuest("pink","变粉红");}
+    if(alkNow){state.wasColored=true;extra+=completeQuest("bluegreen","变蓝绿");}
+    if(wasInd&&wasColored&&state.ph>=6.5&&state.ph<=7.5&&(id==="soda"||id==="soap"||id==="vinegar"||id==="lemon")){
+      msg="⚖️ 颜色变回<b>紫色</b>了！酸和碱互相抵消，这叫<b>中和反应</b>，pH 回到中性附近。";
+      extra+=completeQuest("neutral","酸碱中和");
+      state.wasColored=false;
+    }
+  }
+  render(msg+extra);
+}
+function stir(){
+  if(state.level===0&&state.oil===0){render("🥄 烧杯是空的，先加点试剂吧。");return;}
+  bubbles(14,false);
+  if(state.oil>0&&state.has.soap&&!state.emulsified){
+    state.emulsified=true;
+    render("🥛 搅拌后油和水混在一起变<b>乳白</b>了！肥皂一头亲水、一头亲油，把油包成小滴，这叫<b>乳化</b>——洗碗去油就是这个道理。"+completeQuest("emulsion","油水相融"));
+    return;
+  }
+  if(state.oil>0&&!state.emulsified){
+    render("🥄 搅拌了几下，油滴散开又慢慢浮回去——没有肥皂，油水还是会分层。");
+    return;
+  }
+  render("🥄 搅拌均匀啦。");
+}
+function emptyBeaker(){
+  state={level:0,ph:7,has:{},oil:0,emulsified:false,indicator:false,wasColored:false};
+  render("🫗 倒空啦，烧杯干干净净。重新开始实验吧！");
+}
+function renderQuests(){
+  var box=$("quests");box.innerHTML="";var done=0;
+  QUESTS.forEach(function(q){
+    var d=!!progress.quests[q.id];if(d)done++;
+    var el=document.createElement("div");
+    el.className="quest"+(d?" done":"");
+    el.innerHTML="<div class='qt'>"+(d?"⭐ ":"☆ ")+q.title+"</div><div>"+q.desc+"</div><div class='hint'>"+q.hint+"</div>";
+    box.appendChild(el);
+  });
+  $("questStars").textContent="⭐".repeat(done)+"☆".repeat(QUESTS.length-done);
+}
+/* 试剂架 + 拖拽/点击 */
+var shelf=$("shelf");
+REAGENTS.forEach(function(r){
+  var b=document.createElement("button");
+  b.className="bottle";b.dataset.id=r.id;
+  b.innerHTML="<span class='ico'>"+r.ico+"</span><span class='nm'>"+r.name+"</span><br><span class='tp'>"+r.type+"</span>";
+  shelf.appendChild(b);
+});
+var drag=null;
+shelf.addEventListener("pointerdown",function(e){
+  var b=e.target.closest(".bottle");if(!b)return;
+  drag={id:b.dataset.id,x:e.clientX,y:e.clientY,moved:false,ghost:null};
+});
+window.addEventListener("pointermove",function(e){
+  if(!drag)return;
+  if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>14){
+    drag.moved=true;
+    if(!drag.ghost){
+      drag.ghost=document.createElement("div");drag.ghost.className="ghost";
+      drag.ghost.textContent=reagent(drag.id).ico;document.body.appendChild(drag.ghost);
+    }
+    drag.ghost.style.left=e.clientX+"px";drag.ghost.style.top=e.clientY+"px";
+  }
+});
+window.addEventListener("pointerup",function(e){
+  if(!drag)return;
+  var d=drag;drag=null;
+  if(d.ghost)d.ghost.remove();
+  if(!d.moved){pour(d.id);return;}
+  var rect=$("beaker").getBoundingClientRect();
+  if(e.clientX>=rect.left-30&&e.clientX<=rect.right+30&&e.clientY>=rect.top-60&&e.clientY<=rect.bottom+30){
+    pour(d.id);
+  }else{
+    render("🧪 试剂没倒进烧杯——把它拖到烧杯上方松手，或者直接点一下试剂瓶。");
+  }
+});
+$("btnEmpty").addEventListener("click",emptyBeaker);
+$("btnStir").addEventListener("click",stir);
+render();
+
+/* ============ 元素配对 ============ */
+var ELEMENTS=[
+ {s:"H",n:"氢",use:"水里有它，最轻的元素"},
+ {s:"O",n:"氧",use:"呼吸离不开它"},
+ {s:"C",n:"碳",use:"铅笔芯、钻石都是它"},
+ {s:"N",n:"氮",use:"空气里最多的是它"},
+ {s:"Ca",n:"钙",use:"骨头和牙齿需要它"},
+ {s:"Fe",n:"铁",use:"做锅、做桥的金属"},
+ {s:"Cu",n:"铜",use:"电线常用它导电"},
+ {s:"Al",n:"铝",use:"易拉罐、飞机外壳"},
+ {s:"Na",n:"钠",use:"食盐里有它"},
+ {s:"Cl",n:"氯",use:"食盐的另一半"},
+ {s:"Au",n:"金",use:"金光闪闪的贵金属"},
+ {s:"Ag",n:"银",use:"银白色的贵金属"},
+ {s:"Zn",n:"锌",use:"给铁防锈镀一层它"},
+ {s:"Si",n:"硅",use:"沙子和芯片的原料"},
+ {s:"S",n:"硫",use:"温泉边黄黄的它"},
+ {s:"K",n:"钾",use:"香蕉里富含它"}
+];
+var match={round:1,score:0,selSym:null,selName:null,left:0,lock:false};
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function startRound(){
+  var count=Math.min(4+match.round*2,ELEMENTS.length);
+  var pool=shuffle(ELEMENTS.slice()).slice(0,count);
+  match.left=count;match.selSym=null;match.selName=null;match.lock=false;
+  $("matchRound").textContent="第 "+match.round+" 轮 · "+count+" 对";
+  $("matchScore").textContent="得分 "+match.score;
+  $("matchMsg").textContent="";
+  $("btnNextRound").style.display="none";
+  var cards=[];
+  pool.forEach(function(el){
+    cards.push({kind:"sym",el:el});
+    cards.push({kind:"name",el:el});
+  });
+  shuffle(cards);
+  var box=$("cards");box.innerHTML="";
+  cards.forEach(function(c){
+    var b=document.createElement("button");
+    b.className="ecard";b.dataset.kind=c.kind;b.dataset.sym=c.el.s;
+    b.innerHTML=c.kind==="sym"
+      ?"<span class='sym'>"+c.el.s+"</span><span class='use'>元素符号</span>"
+      :"<span class='nm'>"+c.el.n+"</span><span class='use'>"+c.el.use+"</span>";
+    b.addEventListener("click",function(){pickCard(b,c);});
+    box.appendChild(b);
+  });
+}
+function pickCard(btn,c){
+  if(match.lock||btn.classList.contains("ok"))return;
+  if(c.kind==="sym"){
+    if(match.selSym)match.selSym.btn.classList.remove("sel");
+    match.selSym={btn:btn,el:c.el};btn.classList.add("sel");
+  }else{
+    if(match.selName)match.selName.btn.classList.remove("sel");
+    match.selName={btn:btn,el:c.el};btn.classList.add("sel");
+  }
+  if(match.selSym&&match.selName){
+    var a=match.selSym,b=match.selName;
+    if(a.el.s===b.el.s){
+      a.btn.classList.remove("sel");b.btn.classList.remove("sel");
+      a.btn.classList.add("ok");b.btn.classList.add("ok");
+      match.score+=100;match.left--;
+      $("matchScore").textContent="得分 "+match.score;
+      $("matchMsg").innerHTML="✅ 对啦！<b>"+a.el.s+"</b> 是<b>"+a.el.n+"</b>——"+a.el.use+"。";
+      match.selSym=null;match.selName=null;
+      if(match.left===0){
+        if(match.score>progress.bestMatch){progress.bestMatch=match.score;save();}
+        $("matchMsg").innerHTML="🎉 第 "+match.round+" 轮全部配对成功！得分 "+match.score+"（最高 "+progress.bestMatch+"）";
+        $("btnNextRound").style.display="";
+      }
+    }else{
+      match.lock=true;match.score=Math.max(0,match.score-20);
+      $("matchScore").textContent="得分 "+match.score;
+      a.btn.classList.add("bad");b.btn.classList.add("bad");
+      $("matchMsg").textContent="❌ 不对哦，再想想："+a.el.s+" 是哪种元素？（-20 分）";
+      setTimeout(function(){
+        a.btn.classList.remove("sel","bad");b.btn.classList.remove("sel","bad");
+        match.selSym=null;match.selName=null;match.lock=false;
+      },650);
+    }
+  }
+}
+$("btnNextRound").addEventListener("click",function(){match.round++;startRound();});
+$("btnRestartMatch").addEventListener("click",function(){match.round=1;match.score=0;startRound();});
+startRound();
+
+/* 页签 */
+function showTab(mix){
+  $("tabMix").classList.toggle("on",mix);
+  $("tabMatch").classList.toggle("on",!mix);
+  $("panelMix").classList.toggle("on",mix);
+  $("panelMatch").classList.toggle("on",!mix);
+}
+$("tabMix").addEventListener("click",function(){showTab(true);});
+$("tabMatch").addEventListener("click",function(){showTab(false);});
+</script>
+<script src="/study-guard.js" defer></script>
+</body>
+</html>

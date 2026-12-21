@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>是学霸就来连电路 · 每日学习</title>
+<meta name="description" content="拖导线连电池、灯泡和开关，串联并联闯关，点亮灯泡过关。物理启蒙小游戏。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(160deg,#0b1026,#13203f 60%,#1b2b4d);color:#eef2ff;min-height:100dvh;overflow-x:hidden}
+  .wrap{max-width:1060px;margin:0 auto;padding:16px 14px 40px}
+  a.back{color:#9fc1ff;text-decoration:none;font-size:17px;display:inline-block;padding:10px 4px}
+  h1{font-size:clamp(26px,5vw,40px);margin:4px 0 6px}
+  .sub{color:#b9c8e8;font-size:17px;line-height:1.55;margin-bottom:14px}
+  .levels{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .lvbtn{min-width:56px;height:56px;padding:0 14px;border-radius:16px;border:2px solid #35508a;background:#16264a;color:#dbe7ff;font-size:17px;font-weight:700;cursor:pointer}
+  .lvbtn.cur{background:#f7b731;color:#231a00;border-color:#f7b731}
+  .lvbtn.locked{opacity:.38}
+  .card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:16px}
+  .goal{font-size:clamp(19px,3.4vw,24px);font-weight:800;line-height:1.45}
+  .tip{color:#b9c8e8;font-size:16px;line-height:1.6;margin-top:6px}
+  .board{margin-top:12px;background:radial-gradient(circle at 50% 40%,#1c3263,#101d3d 75%);border-radius:18px;border:1px solid rgba(255,255,255,.12);overflow:hidden}
+  svg{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .term{cursor:pointer}
+  .term .dot{fill:#ffd75e;stroke:#8a6400;stroke-width:3}
+  .term.sel .dot{fill:#ff7b54;stroke:#fff;stroke-width:4}
+  .term text{fill:#ffe9a8;font-size:17px;font-weight:800;pointer-events:none}
+  .wire{stroke:#7fd0ff;stroke-width:7;stroke-linecap:round;fill:none;cursor:pointer}
+  .wirehit{stroke:transparent;stroke-width:34;fill:none;cursor:pointer}
+  .wire.live{stroke:#ffe066;filter:drop-shadow(0 0 6px #ffd43b);stroke-dasharray:14 10;animation:flow 1s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-24}}
+  .comp-label{fill:#dbe7ff;font-size:19px;font-weight:700;text-anchor:middle;pointer-events:none}
+  .switchbody{cursor:pointer}
+  .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+  button.act{flex:1 1 140px;min-height:60px;border-radius:16px;border:0;font-size:18px;font-weight:800;cursor:pointer;background:#2b4a8f;color:#fff;padding:10px}
+  button.act.primary{background:#f7b731;color:#231a00}
+  button.act:disabled{opacity:.4}
+  .msg{margin-top:14px;font-size:18px;line-height:1.6;min-height:30px}
+  .msg.win{color:#8dff9a;font-weight:800}
+  .msg.warn{color:#ff9d8a;font-weight:800}
+  .know{margin-top:12px;background:rgba(247,183,49,.12);border:1px solid rgba(247,183,49,.4);border-radius:16px;padding:14px 16px;font-size:16.5px;line-height:1.65;color:#ffeec2;display:none}
+  @media (max-width:640px){.wrap{padding:10px 8px 32px}.card{padding:12px}button.act{flex-basis:110px;font-size:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/learn/">← 返回每日学习</a>
+  <h1>⚡ 是学霸就来连电路</h1>
+  <p class="sub">点一个金色接线点，再点另一个，就连上一根导线。点导线可以拆掉，点开关可以开/关。把灯泡点亮就过关！</p>
+  <div class="levels" id="levels"></div>
+  <div class="card">
+    <div class="goal" id="goal"></div>
+    <div class="tip" id="tip"></div>
+    <div class="board"><svg id="svg" viewBox="0 0 800 520" role="img" aria-label="电路板"></svg></div>
+    <div class="row">
+      <button class="act" id="undoBtn">↩️ 撤销一根</button>
+      <button class="act" id="clearBtn">🧹 拆光导线</button>
+      <button class="act" id="hintBtn">💡 看提示</button>
+      <button class="act primary" id="nextBtn" disabled>下一关 →</button>
+    </div>
+    <div class="msg" id="msg"></div>
+    <div class="know" id="know"></div>
+  </div>
+</div>
+<script src="/study-guard.js" defer></script>
+<script>
+"use strict";
+// 元件: type battery/bulb/switch, a/b 两个接线点在左右
+const LEVELS=[
+ {name:"点亮小灯泡",goal:"第 1 关：用导线把电池和灯泡连起来，点亮它！",tip:"电池有 + 极和 − 极，电流要从 + 出发，经过灯泡，再回到 −，走成一个圈。",
+  maxWires:2,lit:["b1"],know:"🔋 电流走成一个完整的圈，叫「闭合回路」。圈断了，灯就不亮。",
+  comps:[{id:"bat",type:"battery",x:200,y:260,label:"电池"},{id:"b1",type:"bulb",x:600,y:260,label:"灯泡"}],
+  hint:"电池 + 极连灯泡左边，灯泡右边连电池 − 极。"},
+ {name:"加上开关",goal:"第 2 关：把开关也连进电路，合上开关点亮灯泡！",tip:"电池、开关、灯泡排成一串连起来。连好后点一下开关把它合上。",
+  maxWires:3,lit:["b1"],know:"🔘 开关就是控制回路通断的门：合上通电，断开熄灯。",
+  comps:[{id:"bat",type:"battery",x:150,y:260,label:"电池"},{id:"s1",type:"switch",x:400,y:140,label:"开关"},{id:"b1",type:"bulb",x:650,y:260,label:"灯泡"}],
+  hint:"电池 + → 开关 → 灯泡 → 电池 −，连成一个大圈，再点开关合上。"},
+ {name:"两灯串联",goal:"第 3 关：两个灯泡串联，全部点亮！",tip:"串联 = 一个接一个排队，电流依次经过每个灯泡。注意亮度有什么变化？",
+  maxWires:4,lit:["b1","b2"],dim:true,know:"💡 串联时电流被两个灯泡「分着用」，所以每个灯都比一个灯时暗一些。串联里一个灯坏了，另一个也不亮。",
+  comps:[{id:"bat",type:"battery",x:130,y:300,label:"电池"},{id:"s1",type:"switch",x:300,y:130,label:"开关"},{id:"b1",type:"bulb",x:520,y:130,label:"灯泡 A"},{id:"b2",type:"bulb",x:680,y:320,label:"灯泡 B"}],
+  hint:"电池 + → 开关 → 灯 A → 灯 B → 电池 −，一根线串到底。"},
+ {name:"两灯并联",goal:"第 4 关：两个灯泡并联，全部点亮，而且要亮！",tip:"并联 = 每个灯泡有自己的一条支路。开关当总开关，管两个灯。",
+  maxWires:5,lit:["b1","b2"],know:"💡 并联时每个灯泡都直接连到电池两端，所以都很亮；一个灯坏了，另一个照常亮。家里的电灯就是并联的！",
+  comps:[{id:"bat",type:"battery",x:140,y:260,label:"电池"},{id:"s1",type:"switch",x:330,y:260,label:"总开关"},{id:"b1",type:"bulb",x:620,y:140,label:"灯泡 A"},{id:"b2",type:"bulb",x:620,y:390,label:"灯泡 B"}],
+  hint:"电池 + → 总开关；开关另一头分两根线去灯 A、灯 B 的左边；两个灯的右边都连回电池 −。"},
+ {name:"双开关串联",goal:"第 5 关：两个开关都合上，灯才亮（串联开关）！",tip:"把两个开关和灯泡都串成一串，试试只合上一个开关会怎样。",
+  maxWires:4,lit:["b1"],know:"🔘 串联开关是「与」的关系：全部合上才通。保险柜、洗衣机盖子常用这种双重保险。",
+  comps:[{id:"bat",type:"battery",x:130,y:300,label:"电池"},{id:"s1",type:"switch",x:310,y:130,label:"开关 1"},{id:"s2",type:"switch",x:520,y:130,label:"开关 2"},{id:"b1",type:"bulb",x:680,y:320,label:"灯泡"}],
+  hint:"电池 + → 开关1 → 开关2 → 灯泡 → 电池 −，两个开关都点合上。"},
+ {name:"双开关并联",goal:"第 6 关：任意一个开关合上，灯就亮（并联开关）！",tip:"两个开关并排各走一条路，电流走哪条都行。像楼梯上下两个开关控制同一盏灯。",
+  maxWires:5,lit:["b1"],know:"🔘 并联开关是「或」的关系：合上任意一个就通电。楼道灯上下楼都能开，就是这个原理。",
+  comps:[{id:"bat",type:"battery",x:140,y:260,label:"电池"},{id:"s1",type:"switch",x:420,y:140,label:"开关 1"},{id:"s2",type:"switch",x:420,y:390,label:"开关 2"},{id:"b1",type:"bulb",x:680,y:260,label:"灯泡"}],
+  hint:"电池 + 分两根线去两个开关的左边；两个开关的右边都连到灯泡左边；灯泡右边连电池 −。"},
+ {name:"各管一灯",goal:"第 7 关：开关 1 只管灯 A，开关 2 只管灯 B，全部点亮！",tip:"两条支路，每条支路一个开关加一个灯泡。连好后试试单独关掉一个开关。",
+  maxWires:6,lit:["b1","b2"],know:"🏠 这就是家里每个房间独立开灯的接法：并联支路，各管各的，互不影响。",
+  comps:[{id:"bat",type:"battery",x:130,y:260,label:"电池"},{id:"s1",type:"switch",x:360,y:140,label:"开关 1"},{id:"b1",type:"bulb",x:640,y:140,label:"灯泡 A"},{id:"s2",type:"switch",x:360,y:390,label:"开关 2"},{id:"b2",type:"bulb",x:640,y:390,label:"灯泡 B"}],
+  hint:"电池 + 分两根去开关1、开关2 左边；开关1 右→灯A左，开关2 右→灯B左；两灯右边都回电池 −。"},
+ {name:"三灯并联",goal:"第 8 关：终极挑战——总开关控制三个并联灯泡，全部点亮！",tip:"导线不够用？一个接线点可以连好几根线，灯泡之间也能互相接力。",
+  maxWires:7,lit:["b1","b2","b3"],know:"🏆 你已经会串联和并联了！记住：串联分电压、灯变暗；并联各走各路、灯最亮。真实电路就是这两种的组合。",
+  comps:[{id:"bat",type:"battery",x:120,y:260,label:"电池"},{id:"s1",type:"switch",x:290,y:260,label:"总开关"},{id:"b1",type:"bulb",x:600,y:110,label:"灯泡 A"},{id:"b2",type:"bulb",x:600,y:260,label:"灯泡 B"},{id:"b3",type:"bulb",x:600,y:410,label:"灯泡 C"}],
+  hint:"电池 + → 总开关；开关右头连灯 A 左，灯 A 左再接力连灯 B 左、灯 C 左；三个灯右边接力连回电池 −。"}
+];
+const OFF=58; // 接线点离元件中心距离
+let cur=0,wires=[],selected=null,switchState={},won=false;
+let progress={unlocked:0,done:{}};
+try{progress=Object.assign(progress,JSON.parse(localStorage.getItem("circuit-progress")||"{}"));}catch(e){}
+const $=id=>document.getElementById(id);
+const svg=$("svg");
+function termPos(comp,side){const dir=comp.type==="battery"?1:-1;return{x:comp.x+dir*(side==="a"?OFF:-OFF),y:comp.y};} // 电池 a=+极在右,b=-极在左;其余 a 左 b 右
+function compById(id){return LEVELS[cur].comps.find(c=>c.id===id);}
+function save(){try{localStorage.setItem("circuit-progress",JSON.stringify(progress));}catch(e){}}
+
+// ---- 电路判定 ----
+// 图节点 = "元件id:a/b"；边 = 导线 + 元件内部通路(灯泡/合上的开关)
+function buildGraph(excludeBulb){
+  const adj={};
+  const add=(u,v)=>{(adj[u]=adj[u]||[]).push(v);(adj[v]=adj[v]||[]).push(u);};
+  wires.forEach(w=>add(w[0],w[1]));
+  LEVELS[cur].comps.forEach(c=>{
+    if(c.type==="bulb"&&c.id!==excludeBulb)add(c.id+":a",c.id+":b");
+    if(c.type==="switch"&&switchState[c.id])add(c.id+":a",c.id+":b");
+  });
+  return adj;
+}
+function reachable(adj,start){
+  const seen=new Set([start]),q=[start];
+  while(q.length){const u=q.pop();(adj[u]||[]).forEach(v=>{if(!seen.has(v)){seen.add(v);q.push(v);}});}
+  return seen;
+}
+function evaluate(){
+  const bat=LEVELS[cur].comps.find(c=>c.type==="battery");
+  const plus=bat.id+":a",minus=bat.id+":b"; // a=+极 b=-极(绘制时标注)
+  // 短路: 不经过任何灯泡,+ 与 - 已连通
+  const noBulb=buildGraph("__all__"); // excludeBulb 只排一个,故单独建
+  const adjNB={};const addNB=(u,v)=>{(adjNB[u]=adjNB[u]||[]).push(v);(adjNB[v]=adjNB[v]||[]).push(u);};
+  wires.forEach(w=>addNB(w[0],w[1]));
+  LEVELS[cur].comps.forEach(c=>{if(c.type==="switch"&&switchState[c.id])addNB(c.id+":a",c.id+":b");});
+  const short=reachable(adjNB,plus).has(minus);
+  const lit={};
+  LEVELS[cur].comps.filter(c=>c.type==="bulb").forEach(b=>{
+    if(short){lit[b.id]=false;return;}
+    const adj=buildGraph(b.id);
+    const fromPlus=reachable(adj,plus),fromMinus=reachable(adj,minus);
+    lit[b.id]=(fromPlus.has(b.id+":a")&&fromMinus.has(b.id+":b"))||(fromPlus.has(b.id+":b")&&fromMinus.has(b.id+":a"));
+  });
+  return{short,lit};
+}
+
+// ---- 绘制 ----
+function el(tag,attrs,parent){const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function draw(){
+  const L=LEVELS[cur],ev=evaluate();
+  svg.innerHTML="";
+  const defs=el("defs",{},svg);
+  const grad=el("radialGradient",{id:"glow"},defs);
+  el("stop",{offset:"0%","stop-color":"#fff3b0","stop-opacity":".95"},grad);
+  el("stop",{offset:"55%","stop-color":"#ffd43b","stop-opacity":".55"},grad);
+  el("stop",{offset:"100%","stop-color":"#ffd43b","stop-opacity":"0"},grad);
+  // 导线(先画,在元件下层)
+  const anyLit=Object.values(ev.lit).some(Boolean);
+  wires.forEach((w,i)=>{
+    const [c1,s1]=w[0].split(":"),[c2,s2]=w[1].split(":");
+    const p1=termPos(compById(c1),s1),p2=termPos(compById(c2),s2);
+    const mx=(p1.x+p2.x)/2,my=Math.min(p1.y,p2.y)-46;
+    const d=`M${p1.x},${p1.y} Q${mx},${my} ${p2.x},${p2.y}`;
+    el("path",{d,class:"wire"+(anyLit&&!ev.short?" live":"")},svg);
+    const hit=el("path",{d,class:"wirehit"},svg);
+    hit.addEventListener("click",()=>{wires.splice(i,1);selected=null;afterChange("拆掉了一根导线。");});
+  });
+  // 元件
+  L.comps.forEach(c=>{
+    const g=el("g",{},svg);
+    if(c.type==="battery"){
+      el("rect",{x:c.x-34,y:c.y-30,width:68,height:60,rx:10,fill:"#f7b731",stroke:"#8a6400","stroke-width":3},g);
+      const t=el("text",{x:c.x,y:c.y+8,"text-anchor":"middle","font-size":26,"font-weight":900,fill:"#231a00"},g);t.textContent="🔋";
+      const tp=el("text",{x:c.x+OFF,y:c.y-26,"text-anchor":"middle","font-size":24,"font-weight":900,fill:"#ff8a7a"},g);tp.textContent="+";
+      const tm=el("text",{x:c.x-OFF,y:c.y-26,"text-anchor":"middle","font-size":24,"font-weight":900,fill:"#9fc1ff"},g);tm.textContent="−";
+    }else if(c.type==="bulb"){
+      const on=ev.lit[c.id];
+      if(on)el("circle",{cx:c.x,cy:c.y,r:L.dim?62:88,fill:"url(#glow)"},g);
+      el("circle",{cx:c.x,cy:c.y,r:34,fill:on?(L.dim?"#ffe9a8":"#fff3b0"):"#33415e",stroke:on?"#f7b731":"#7d8fb3","stroke-width":4},g);
+      el("path",{d:`M${c.x-14},${c.y+16} L${c.x-7},${c.y-12} L${c.x},${c.y+8} L${c.x+7},${c.y-12} L${c.x+14},${c.y+16}`,
+        fill:"none",stroke:on?"#e8590c":"#93a5c9","stroke-width":4,"stroke-linecap":"round","stroke-linejoin":"round"},g);
+      el("rect",{x:c.x-11,y:c.y+32,width:22,height:12,rx:3,fill:"#93a5c9"},g);
+    }else if(c.type==="switch"){
+      const closed=!!switchState[c.id];
+      const body=el("g",{class:"switchbody"},g);
+      el("rect",{x:c.x-44,y:c.y-34,width:88,height:68,rx:14,fill:"rgba(255,255,255,.05)"},body);
+      el("line",{x1:c.x-40,y1:c.y,x2:c.x-24,y2:c.y,stroke:"#dbe7ff","stroke-width":6,"stroke-linecap":"round"},body);
+      el("line",{x1:c.x+24,y1:c.y,x2:c.x+40,y2:c.y,stroke:"#dbe7ff","stroke-width":6,"stroke-linecap":"round"},body);
+      el("circle",{cx:c.x-24,cy:c.y,r:7,fill:"#dbe7ff"},body);
+      el("circle",{cx:c.x+24,cy:c.y,r:7,fill:"#dbe7ff"},body);
+      el("line",{x1:c.x-24,y1:c.y,x2:c.x+24,y2:closed?c.y:c.y-34,stroke:closed?"#8dff9a":"#ffb59d","stroke-width":7,"stroke-linecap":"round"},body);
+      const st=el("text",{x:c.x,y:c.y-46,"text-anchor":"middle","font-size":16,"font-weight":800,fill:closed?"#8dff9a":"#ffb59d"},body);
+      st.textContent=closed?"已合上":"已断开·点我";
+      body.addEventListener("click",()=>{switchState[c.id]=!switchState[c.id];afterChange(switchState[c.id]?"开关合上了。":"开关断开了。");});
+    }
+    const lab=el("text",{x:c.x,y:c.y+72,class:"comp-label"},g);lab.textContent=c.label;
+    // 接线点(最上层,大触摸区)
+    ["a","b"].forEach(side=>{
+      const p=termPos(c,side),key=c.id+":"+side;
+      const tg=el("g",{class:"term"+(selected===key?" sel":"")},svg);
+      el("circle",{cx:p.x,cy:p.y,r:36,fill:"transparent"},tg);
+      el("circle",{cx:p.x,cy:p.y,r:15,class:"dot"},tg);
+      tg.addEventListener("click",()=>tapTerm(key));
+    });
+  });
+  return ev;
+}
+function tapTerm(key){
+  if(!selected){selected=key;draw();setMsg("选好了一个接线点，再点另一个接线点连线。");return;}
+  if(selected===key){selected=null;draw();setMsg("取消选择。");return;}
+  if(selected.split(":")[0]===key.split(":")[0]){selected=key;draw();setMsg("不能连在同一个元件的两头，换一个元件的接线点。");return;}
+  const dup=wires.some(w=>(w[0]===selected&&w[1]===key)||(w[0]===key&&w[1]===selected));
+  if(dup){selected=null;draw();setMsg("这两个点已经连过了。");return;}
+  if(wires.length>=LEVELS[cur].maxWires){selected=null;draw();setMsg(`导线用完啦（本关最多 ${LEVELS[cur].maxWires} 根），点一根旧导线拆掉再连。`,"warn");return;}
+  wires.push([selected,key]);selected=null;
+  afterChange("连上了一根导线。");
+}
+function setMsg(t,cls){const m=$("msg");m.textContent=t;m.className="msg"+(cls?" "+cls:"");}
+function afterChange(note){
+  const ev=draw(),L=LEVELS[cur];
+  if(ev.short){won=false;$("nextBtn").disabled=true;$("know").style.display="none";
+    setMsg("⚠️ 短路了！电流没经过灯泡直接从 + 跑回 −，真实电路里电池会发烫、导线会烧坏。拆掉一根导线改一改。","warn");return;}
+  const goalMet=L.lit.every(id=>ev.lit[id]);
+  if(goalMet&&!won){
+    won=true;progress.done[cur]=true;
+    if(cur+1<LEVELS.length)progress.unlocked=Math.max(progress.unlocked,cur+1);
+    save();renderLevels();
+    $("nextBtn").disabled=cur+1>=LEVELS.length;
+    $("nextBtn").textContent=cur+1>=LEVELS.length?"🏆 全部通关":"下一关 →";
+    setMsg(cur+1>=LEVELS.length?"🏆 全部通关，你就是电路学霸！":"🎉 点亮了，过关！","win");
+    const k=$("know");k.textContent=L.know;k.style.display="block";
+  }else if(!goalMet){
+    won=false;$("nextBtn").disabled=true;$("know").style.display="none";
+    const litCount=Object.values(ev.lit).filter(Boolean).length;
+    setMsg(note+(litCount?` 已经亮了 ${litCount} 个灯，还差一点。`:" 灯还没亮，检查回路是不是一个完整的圈。"));
+  }else{
+    setMsg("🎉 点亮了，过关！","win");
+  }
+}
+function renderLevels(){
+  const box=$("levels");box.innerHTML="";
+  LEVELS.forEach((L,i)=>{
+    const b=document.createElement("button");
+    b.className="lvbtn"+(i===cur?" cur":"")+(i>progress.unlocked?" locked":"");
+    b.textContent=(progress.done[i]?"⭐":"")+(i+1)+". "+L.name;
+    b.disabled=i>progress.unlocked;
+    b.addEventListener("click",()=>loadLevel(i));
+    box.appendChild(b);
+  });
+}
+function loadLevel(i){
+  cur=i;wires=[];selected=null;won=false;switchState={};
+  const L=LEVELS[cur];
+  $("goal").textContent=L.goal;
+  $("tip").textContent=L.tip+`（本关最多用 ${L.maxWires} 根导线）`;
+  $("nextBtn").disabled=true;$("nextBtn").textContent="下一关 →";
+  $("know").style.display="none";
+  renderLevels();draw();
+  setMsg("点金色接线点开始连线。");
+}
+$("undoBtn").addEventListener("click",()=>{if(wires.length){wires.pop();selected=null;afterChange("撤销了一根导线。");}});
+$("clearBtn").addEventListener("click",()=>{wires=[];selected=null;afterChange("导线拆光了，重新连。");});
+$("hintBtn").addEventListener("click",()=>setMsg("💡 提示："+LEVELS[cur].hint));
+$("nextBtn").addEventListener("click",()=>{if(cur+1<LEVELS.length)loadLevel(cur+1);});
+loadLevel(Math.min(progress.unlocked,LEVELS.length-1));
+</script>
+</body>
+</html>
