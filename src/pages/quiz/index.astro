@@ -6,6 +6,7 @@ import Layout from "../../layouts/Layout.astro";
 <div class="pagecard quizcard">
   <h1>🌸 心理测验库</h1>
   <p class="sub">想测测你的性格吗？看看你喜欢什么。</p>
+  <div id="main"></div>
   <div class="authbar">
     <span id="who">游客模式（结果只存在本机）</span>
     <span class="authform" id="authform">
@@ -18,9 +19,8 @@ import Layout from "../../layouts/Layout.astro";
   <p id="msg"></p>
   <div class="stats" id="stats"></div>
   <div id="profile"></div>
-  <div id="main"></div>
-  <div id="library">
-    <h2>📚 测验库（200套）</h2>
+  <details id="library" class="libbox">
+    <summary>📚 测验库（200套）· 点开自己挑</summary>
     <div class="tools">
       <input id="search" placeholder="搜索主题，如：压力、旅行、沟通">
       <span class="tabs">
@@ -30,13 +30,15 @@ import Layout from "../../layouts/Layout.astro";
       </span>
     </div>
     <div id="cards" class="cards"></div>
-  </div>
+  </details>
   <h2>我的测验记录</h2>
   <div id="history"><p class="sub">还没有记录。</p></div>
 </div>
 <style>
   .quizcard{max-width:980px;margin:0 auto}
   .sub{color:var(--muted);line-height:1.7}
+  .libbox{margin:18px 0;border:1px solid #fed7aa;border-radius:16px;padding:14px 16px;background:#fffbeb}
+  .libbox summary{cursor:pointer;font-size:16px;color:#92400e;padding:6px 0}
   .authbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#fff7ed;border:1px solid #fed7aa;border-radius:16px;padding:14px;margin:16px 0}
   .authform{display:flex;gap:8px;flex-wrap:wrap}
   .authform input{padding:11px 12px;border:1px solid var(--line);border-radius:12px;font-size:16px;min-width:120px}
@@ -242,7 +244,7 @@ function renderHistory(){
 function renderHome(){
   var d=doneCount(),left=200-d;
   $("main").innerHTML=left>0
-    ? '<button class="bigbtn" id="random">🎲 随机来一套（还剩 '+left+' 套没做过）</button><p class="sub" style="text-align:center">随机只抽没做过的主题，不会重复；每天不限量。</p>'
+    ? '<button class="bigbtn" id="random">▶ 开始做题</button>'
     : '<div class="qbox result"><div class="emoji">🏆</div><h2>200 套全部做完了！</h2><p>太厉害了。可以开启新一轮，重新随机抽题，看看现在的你和之前有什么不同。</p><button id="newround">开启新一轮</button></div>';
   var r=$("random");if(r)r.onclick=randomSet;
   var n=$("newround");if(n)n.onclick=function(){roundStart=new Date().toISOString();save();refresh();window.scrollTo({top:0,behavior:"smooth"})};
