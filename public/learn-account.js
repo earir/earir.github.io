@@ -10,10 +10,11 @@
   var GAME_NAMES = {
     word: "🎯 单词行动", code: "💻 编程闯关", circuit: "⚡ 连电路",
     chem: "🧪 化学实验室", game: "🔤 英语词力竞技场", chess: "♟️ 国际象棋",
-    study: "🧠 学习方法", python: "🐍 Python", quiz: "🌸 心理测验"
+    study: "🧠 学习方法", python: "🐍 Python", livebook: "📖 活页课本", elixir: "💧 Elixir 互动笔记本", quiz: "🌸 心理测验"
   };
   var PROJECTS = {
     "/study/": "🧠 学习方法", "/learn/python/": "🐍 Python 单例项目",
+    "/learn/livebook/": "📖 活页课本", "/learn/elixir/": "💧 Elixir 互动笔记本（体验版）",
     "/code-quest/": "💻 编程闯关", "/game/": "🔤 英语",
     "/word-shooter/": "🎯 单词行动", "/circuit/": "⚡ 是学霸就来连电路",
     "/chem-lab/": "🧪 互动化学实验室", "/chess/": "♟️ 国际象棋"

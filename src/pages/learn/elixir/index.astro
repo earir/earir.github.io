@@ -1,0 +1,763 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+
+// Elixir 互动笔记本（体验版）：形式学 Livebook，一格讲解一格代码。
+// 浏览器里没有真正的 Elixir 运行时，这里用 JS 写了一个入门子集模拟执行器，
+// 支持预置示例和简单改动；页面上如实标注，不冒充真运行时。
+const preset = [
+  { type: "md", text: "# 💧 Elixir 互动笔记本（体验版）\n\n这是学 Livebook 样式的笔记本：一格讲解，一格代码，点「▶ 运行」看结果，上面格子的变量下面能用。\n\n**先说清楚：**浏览器里没有真正的 Elixir，这里是**模拟运行**，支持入门子集（变量、算术、字符串、列表、Enum、管道、模式匹配、fn、简单模块）。完整 Elixir 以后用本地 Livebook 学。代码随便改，改坏了点「↺ 恢复示例」。" },
+  { type: "code", text: "IO.puts(\"你好，Elixir！\")\n3 + 5" },
+  { type: "md", text: "## 1. 变量与不可变\n\n`name = \"mg\"` 把值绑到名字上。Elixir 的数据**不可变**：`age = age + 1` 不是改掉旧值，而是让 age 重新绑到新值，旧的 30 还在那儿没被动过。这让程序更不容易出怪问题。**试试：把名字年龄改成你的。**" },
+  { type: "code", text: "name = \"mg\"\nage = 30\nIO.puts(\"我叫#{name}，今年#{age}岁\")\nage = age + 1\nIO.puts(\"明年#{age}岁\")" },
+  { type: "md", text: "## 2. 算术与字符串\n\n`/` 永远得到小数，整数除法用 `div`，取余数用 `rem`。字符串拼接用 `<>`，把值填进字符串用 `#{}` 插值。**试试：改几个数字看结果。**" },
+  { type: "code", text: "IO.puts(10 / 4)\nIO.puts(div(10, 4))\nIO.puts(rem(10, 4))\ngreeting = \"你好\" <> \"，\" <> name\nIO.puts(greeting)" },
+  { type: "md", text: "## 3. 列表\n\n列表用方括号，`++` 拼接，`length` 数个数，`hd` 取第一个、`tl` 取剩下的。列表也是不可变的，拼接得到的是新列表。**试试：再往列表里加一样水果。**" },
+  { type: "code", text: "fruits = [\"苹果\", \"香蕉\", \"橙子\"]\nfruits = fruits ++ [\"葡萄\"]\nIO.puts(length(fruits))\nIO.puts(hd(fruits))\nIO.inspect(tl(fruits))" },
+  { type: "md", text: "## 4. Enum：处理一排数据的工具箱\n\n`Enum.map` 把每个元素加工一遍，`Enum.filter` 只留下符合条件的，`Enum.sum` 加总。`fn x -> x * 2 end` 是匿名函数，读作「给我 x，我还你 x 的两倍」。**试试：把乘 2 改成加 10。**" },
+  { type: "code", text: "nums = [1, 2, 3, 4, 5]\ndoubled = Enum.map(nums, fn x -> x * 2 end)\nIO.inspect(doubled)\nIO.puts(Enum.sum(nums))\nIO.inspect(Enum.filter(nums, fn x -> rem(x, 2) == 0 end))" },
+  { type: "md", text: "## 5. 管道 |>：Elixir 的招牌\n\n管道把左边算出的结果，塞进右边函数的第一个参数。读代码就像读流水线：拿数字 → 每个翻倍 → 加总。不用一层层套括号。**试试：在管道里再加一步 Enum.filter 只留大于 4 的。**" },
+  { type: "code", text: "result =\n  nums\n  |> Enum.map(fn x -> x * 2 end)\n  |> Enum.sum()\nIO.puts(result)" },
+  { type: "md", text: "## 6. 模式匹配：等号是「对上号」\n\nElixir 的 `=` 不是赋值，是**模式匹配**：左边写个样子，右边的数据对上号，变量就绑到对应的位置。`[head | tail]` 把列表拆成头和尾；`{:ok, value}` 是 Elixir 表示「成功带结果」的常见样子。**试试：把 :ok 改成 :error 看会发生什么。**" },
+  { type: "code", text: "[first | rest] = fruits\nIO.puts(\"第一个：#{first}\")\nIO.inspect(rest)\n{:ok, answer} = {:ok, 42}\nIO.puts(answer)" },
+  { type: "md", text: "## 7. 模块与函数\n\n正式代码把函数装进**模块**里：`defmodule` 定义模块，`def` 定义函数，调用时写 `模块名.函数名(参数)`。IO、Enum 都是现成的模块。下面定义一个自己的 Greeter。**试试：改问候语，或者再加一个函数。**" },
+  { type: "code", text: "defmodule Greeter do\n  def hello(who) do\n    \"你好，#{who}！欢迎学 Elixir。\"\n  end\n\n  def square(x), do: x * x\nend\n\nIO.puts(Greeter.hello(name))\nIO.puts(Greeter.square(6))" },
+  { type: "md", text: "## 8. 自由练习\n\n下面格子随便写。支持的范围：数字/字符串/列表/元组、算术与比较、IO.puts / IO.inspect、Enum.map / sum / filter、管道、fn、模式匹配、简单模块。超出范围会提示你——那部分留给以后本地装的真 Livebook。" },
+  { type: "code", text: "# 在这里写你自己的 Elixir 代码\n1..5 |> Enum.sum()" },
+];
+---
+<Layout title="💧 Elixir 互动笔记本（体验版） · 每日学习" description="Livebook 风格 Elixir 互动笔记本体验版：一格讲解一格代码，浏览器模拟运行入门子集">
+<a class="back" href="/learn/?stay=1">← 返回每日学习</a>
+<div class="pagecard">
+  <h1>💧 Elixir 互动笔记本（体验版）</h1>
+  <p>一格讲解，一格代码，点运行看结果。变量在格子之间共享，代码随便改。</p>
+  <p class="ex-status">ℹ️ 浏览器模拟运行，支持入门子集；完整 Elixir 请用本地 Livebook。</p>
+  <div class="ex-toolbar">
+    <button class="ex-tool primary" id="run-all">▶▶ 全部运行</button>
+    <button class="ex-tool" id="restart">🧹 清空变量</button>
+    <button class="ex-tool" id="reset">↺ 恢复示例</button>
+  </div>
+  <div id="ex-cells"></div>
+  <div class="ex-toolbar">
+    <button class="ex-tool" id="add-code">＋ 代码格</button>
+    <button class="ex-tool" id="add-md">＋ 讲解格</button>
+  </div>
+  <p class="ex-note">修改会自动保存在这台设备；登录学习账号后同步到云端。</p>
+</div>
+
+<script define:vars={{ preset }} is:inline>
+  /* ===== Elixir 入门子集模拟执行器（JS 实现，不是真运行时）=====
+     支持：数字/字符串插值/原子/布尔/nil/列表/元组/范围、四则与 div/rem、
+     比较、<> 拼接、++、管道 |>、变量与模式匹配（列表头尾、元组）、
+     fn 匿名函数与调用、Enum.map/sum/filter/count/reverse/sort/join、
+     String.upcase/downcase/length、IO.puts/IO.inspect、length/hd/tl、
+     简单 defmodule/def、if/else。不支持的语法抛友好中文错误。 */
+  var env = {};      // 变量表，格子之间共享
+  var modules = {};  // 用户定义的模块
+
+  function ExError(msg) { this.message = msg; }
+  function unsupported(what) {
+    return new ExError("体验版还不支持" + what + "。这里只模拟入门子集，完整 Elixir 请用本地 Livebook。");
+  }
+
+  function tokenize(src) {
+    var toks = [], i = 0;
+    while (i < src.length) {
+      var c = src[i];
+      if (c === " " || c === "\t" || c === "\r" || c === "\n" || c === ";") { i++; continue; }
+      if (c === "#") { while (i < src.length && src[i] !== "\n") i++; continue; }
+      if (/[0-9]/.test(c)) {
+        var num = "";
+        while (i < src.length && /[0-9_]/.test(src[i])) num += src[i++];
+        if (src[i] === "." && /[0-9]/.test(src[i + 1] || "")) {
+          num += src[i++];
+          while (i < src.length && /[0-9]/.test(src[i])) num += src[i++];
+        }
+        toks.push({ t: "num", v: parseFloat(num.replace(/_/g, "")) });
+        continue;
+      }
+      if (c === '"') {
+        i++;
+        var parts = [], buf = "";
+        while (i < src.length && src[i] !== '"') {
+          if (src[i] === "#" && src[i + 1] === "{") {
+            if (buf) { parts.push({ s: buf }); buf = ""; }
+            var depth = 1, expr = "";
+            i += 2;
+            while (i < src.length && depth > 0) {
+              if (src[i] === "{") depth++;
+              if (src[i] === "}") { depth--; if (depth === 0) { i++; break; } }
+              expr += src[i++];
+            }
+            parts.push({ e: expr });
+          } else if (src[i] === "\\" && i + 1 < src.length) {
+            var esc = src[i + 1];
+            buf += esc === "n" ? "\n" : esc === "t" ? "\t" : esc;
+            i += 2;
+          } else {
+            buf += src[i++];
+          }
+        }
+        if (i >= src.length) throw new ExError("字符串少了结尾的引号，检查是不是漏了 \"。");
+        i++;
+        if (buf || !parts.length) parts.push({ s: buf });
+        toks.push({ t: "str", v: parts });
+        continue;
+      }
+      if (c === ":" && /[A-Za-z_]/.test(src[i + 1] || "")) {
+        var atom = "";
+        i++;
+        while (i < src.length && /[A-Za-z0-9_?!]/.test(src[i])) atom += src[i++];
+        toks.push({ t: "atom", v: atom });
+        continue;
+      }
+      if (/[A-Za-z_]/.test(c)) {
+        var word = "";
+        while (i < src.length && /[A-Za-z0-9_?!]/.test(src[i])) word += src[i++];
+        toks.push({ t: "word", v: word });
+        continue;
+      }
+      var two = src.substr(i, 2);
+      if (["|>", "->", "==", "!=", "<=", ">=", "<>", "++", "..", "|]"].indexOf(two) !== -1 || two === "=>") {
+        toks.push({ t: "op", v: two }); i += 2; continue;
+      }
+      if ("+-*/=<>()[]{},.|:".indexOf(c) !== -1) {
+        toks.push({ t: "op", v: c }); i++; continue;
+      }
+      if (c === "（" || c === "）" || c === "，" || c === "：") {
+        throw new ExError("用了中文符号「" + c + "」，Elixir 只认英文符号，切换到英文输入法再敲。");
+      }
+      throw unsupported("这个符号「" + c + "」");
+    }
+    toks.push({ t: "eof", v: "" });
+    return toks;
+  }
+
+  function Parser(toks) { this.toks = toks; this.pos = 0; }
+  Parser.prototype.peek = function () { return this.toks[this.pos]; };
+  Parser.prototype.next = function () { return this.toks[this.pos++]; };
+  Parser.prototype.atOp = function (v) { var t = this.peek(); return t.t === "op" && t.v === v; };
+  Parser.prototype.atWord = function (v) { var t = this.peek(); return t.t === "word" && t.v === v; };
+  Parser.prototype.expectOp = function (v) {
+    if (!this.atOp(v)) throw new ExError("这里应该有个「" + v + "」，检查括号和逗号是不是配对。");
+    this.next();
+  };
+
+  // 程序：一串表达式，遇到 end/else/eof 停
+  Parser.prototype.program = function () {
+    var stmts = [];
+    while (this.peek().t !== "eof" && !this.atWord("end") && !this.atWord("else")) {
+      stmts.push(this.expr());
+    }
+    return stmts;
+  };
+  Parser.prototype.expr = function () { return this.assign(); };
+  Parser.prototype.pipe = function () {
+    var left = this.compare();
+    while (this.atOp("|>")) {
+      this.next();
+      var call = this.compare();
+      if (call.kind !== "call") throw new ExError("管道 |> 后面要跟一个函数调用，如 Enum.sum()。");
+      call.args.unshift(left);
+      left = call;
+    }
+    return left;
+  };
+  Parser.prototype.assign = function () {
+    var left = this.pipe();
+    if (this.atOp("=")) {
+      this.next();
+      var right = this.assign();
+      return { kind: "match", pattern: left, value: right };
+    }
+    return left;
+  };
+  Parser.prototype.compare = function () {
+    var left = this.concat();
+    while (this.peek().t === "op" && ["==", "!=", "<", ">", "<=", ">="].indexOf(this.peek().v) !== -1) {
+      var op = this.next().v;
+      left = { kind: "bin", op: op, l: left, r: this.concat() };
+    }
+    return left;
+  };
+  Parser.prototype.concat = function () {
+    var left = this.range();
+    while (this.atOp("<>") || this.atOp("++")) {
+      var op = this.next().v;
+      left = { kind: "bin", op: op, l: left, r: this.range() };
+    }
+    return left;
+  };
+  Parser.prototype.range = function () {
+    var left = this.add();
+    if (this.atOp("..")) {
+      this.next();
+      return { kind: "range", l: left, r: this.add() };
+    }
+    return left;
+  };
+  Parser.prototype.add = function () {
+    var left = this.mul();
+    while (this.atOp("+") || this.atOp("-")) {
+      var op = this.next().v;
+      left = { kind: "bin", op: op, l: left, r: this.mul() };
+    }
+    return left;
+  };
+  Parser.prototype.mul = function () {
+    var left = this.unary();
+    while (this.atOp("*") || this.atOp("/") || this.atWord("div") || this.atWord("rem")) {
+      var op = this.next().v;
+      left = { kind: "bin", op: op, l: left, r: this.unary() };
+    }
+    return left;
+  };
+  Parser.prototype.unary = function () {
+    if (this.atOp("-")) { this.next(); return { kind: "neg", v: this.unary() }; }
+    if (this.atWord("not")) { this.next(); return { kind: "not", v: this.unary() }; }
+    return this.postfix();
+  };
+  Parser.prototype.args = function () {
+    // 已消费左括号，读到右括号
+    var args = [];
+    if (!this.atOp(")")) {
+      args.push(this.expr());
+      while (this.atOp(",")) { this.next(); args.push(this.expr()); }
+    }
+    this.expectOp(")");
+    return args;
+  };
+  Parser.prototype.postfix = function () {
+    var node = this.primary();
+    // 匿名函数调用 f.(args)
+    while (this.atOp(".") && this.toks[this.pos + 1] && this.toks[this.pos + 1].v === "(") {
+      this.next(); this.next();
+      node = { kind: "anoncall", fn: node, args: this.args() };
+    }
+    return node;
+  };
+  Parser.prototype.primary = function () {
+    var t = this.next();
+    if (t.t === "num") return { kind: "lit", v: t.v };
+    if (t.t === "str") return { kind: "str", parts: t.v };
+    if (t.t === "atom") return { kind: "atom", v: t.v };
+    if (t.t === "op" && t.v === "(") {
+      var inner = this.expr();
+      this.expectOp(")");
+      return inner;
+    }
+    if (t.t === "op" && t.v === "[") {
+      var items = [], tail = null;
+      if (!this.atOp("]")) {
+        items.push(this.expr());
+        while (this.atOp(",")) { this.next(); items.push(this.expr()); }
+        if (this.atOp("|")) { this.next(); tail = this.expr(); }
+      }
+      this.expectOp("]");
+      return { kind: "list", items: items, tail: tail };
+    }
+    if (t.t === "op" && t.v === "{") {
+      var elems = [];
+      if (!this.atOp("}")) {
+        elems.push(this.expr());
+        while (this.atOp(",")) { this.next(); elems.push(this.expr()); }
+      }
+      this.expectOp("}");
+      return { kind: "tuple", items: elems };
+    }
+    if (t.t === "word") {
+      if (t.v === "true") return { kind: "lit", v: true };
+      if (t.v === "false") return { kind: "lit", v: false };
+      if (t.v === "nil") return { kind: "lit", v: null };
+      if (t.v === "fn") {
+        var params = [];
+        if (!this.atOp("->")) {
+          params.push(this.next().v);
+          while (this.atOp(",")) { this.next(); params.push(this.next().v); }
+        }
+        this.expectOp("->");
+        var body = this.program();
+        if (!this.atWord("end")) throw new ExError("fn 少了结尾的 end。");
+        this.next();
+        return { kind: "fn", params: params, body: body };
+      }
+      if (t.v === "if") {
+        var cond = this.expr();
+        if (!this.atWord("do")) throw unsupported("这种 if 写法（要写 if 条件 do ... else ... end）");
+        this.next();
+        var then = this.program();
+        var els = [];
+        if (this.atWord("else")) { this.next(); els = this.program(); }
+        if (!this.atWord("end")) throw new ExError("if 少了结尾的 end。");
+        this.next();
+        return { kind: "if", cond: cond, then: then, els: els };
+      }
+      if (t.v === "defmodule") {
+        var modName = this.next().v;
+        if (!this.atWord("do")) throw new ExError("defmodule 后面要写 do。");
+        this.next();
+        var fns = {};
+        while (this.atWord("def")) {
+          this.next();
+          var fname = this.next().v;
+          var fparams = [];
+          if (this.atOp("(")) {
+            this.next();
+            if (!this.atOp(")")) {
+              fparams.push(this.next().v);
+              while (this.atOp(",")) { this.next(); fparams.push(this.next().v); }
+            }
+            this.expectOp(")");
+          }
+          var fbody;
+          if (this.atOp(",")) {
+            this.next();
+            if (!this.atWord("do")) throw unsupported("这种 def 写法");
+            this.next(); this.expectOp(":");
+            fbody = [this.expr()];
+          } else if (this.atWord("do")) {
+            this.next();
+            fbody = this.program();
+            if (!this.atWord("end")) throw new ExError("def " + fname + " 少了结尾的 end。");
+            this.next();
+          } else {
+            throw unsupported("这种 def 写法");
+          }
+          fns[fname] = { params: fparams, body: fbody };
+        }
+        if (!this.atWord("end")) throw new ExError("defmodule 少了结尾的 end。");
+        this.next();
+        return { kind: "defmodule", name: modName, fns: fns };
+      }
+      // 模块.函数(参数) 或 本地函数(参数) 或 变量
+      if (this.atOp(".") && this.toks[this.pos + 1] && this.toks[this.pos + 1].t === "word") {
+        this.next();
+        var fnName = this.next().v;
+        if (this.atOp("(")) {
+          this.next();
+          return { kind: "call", mod: t.v, name: fnName, args: this.args() };
+        }
+        throw unsupported("不带括号的 " + t.v + "." + fnName + " 写法");
+      }
+      if (this.atOp("(")) {
+        this.next();
+        return { kind: "call", mod: null, name: t.v, args: this.args() };
+      }
+      return { kind: "var", name: t.v };
+    }
+    throw unsupported("这段写法（从「" + t.v + "」开始）");
+  };
+
+  function isAtom(v) { return v && typeof v === "object" && "atom" in v; }
+  function isTuple(v) { return v && typeof v === "object" && "tuple" in v; }
+  function isFn(v) { return v && typeof v === "object" && "params" in v && "body" in v; }
+  function inspect(v) {
+    if (v === null || v === undefined) return "nil";
+    if (typeof v === "boolean") return v ? "true" : "false";
+    if (typeof v === "number") return String(Math.round(v * 1e10) / 1e10);
+    if (typeof v === "string") return '"' + v + '"';
+    if (isAtom(v)) return ":" + v.atom;
+    if (isTuple(v)) return "{" + v.tuple.map(inspect).join(", ") + "}";
+    if (Array.isArray(v)) return "[" + v.map(inspect).join(", ") + "]";
+    if (isFn(v)) return "#Function<fn>";
+    return String(v);
+  }
+  function toStr(v) {
+    if (typeof v === "string") return v;
+    if (v === null || v === undefined) return "";
+    if (typeof v === "boolean") return v ? "true" : "false";
+    if (isAtom(v)) return v.atom;
+    return inspect(v).replace(/^"|"$/g, "");
+  }
+  function truthy(v) { return v !== false && v !== null && v !== undefined; }
+  function deepEq(a, b) { return inspect(a) === inspect(b); }
+
+  function bindPattern(pattern, value, scope) {
+    if (pattern.kind === "var") { scope[pattern.name] = value; return; }
+    if (pattern.kind === "lit" || pattern.kind === "atom" || pattern.kind === "str") {
+      var pv = evalNode(pattern, scope, []);
+      if (!deepEq(pv, value)) {
+        throw new ExError("模式匹配不上：左边写的是 " + inspect(pv) + "，右边实际是 " + inspect(value) + "。这正是 Elixir 报错提醒你数据不对样子的方式。");
+      }
+      return;
+    }
+    if (pattern.kind === "list") {
+      if (!Array.isArray(value)) throw new ExError("模式匹配不上：左边是列表，右边是 " + inspect(value) + "。");
+      if (pattern.tail) {
+        if (value.length < pattern.items.length) throw new ExError("模式匹配不上：列表太短，拆不出头和尾。");
+        pattern.items.forEach(function (p, i) { bindPattern(p, value[i], scope); });
+        bindPattern(pattern.tail, value.slice(pattern.items.length), scope);
+      } else {
+        if (value.length !== pattern.items.length) {
+          throw new ExError("模式匹配不上：左边列表有 " + pattern.items.length + " 个，右边有 " + value.length + " 个。");
+        }
+        pattern.items.forEach(function (p, i) { bindPattern(p, value[i], scope); });
+      }
+      return;
+    }
+    if (pattern.kind === "tuple") {
+      if (!isTuple(value) || value.tuple.length !== pattern.items.length) {
+        throw new ExError("模式匹配不上：左边是 " + pattern.items.length + " 元元组，右边是 " + inspect(value) + "。");
+      }
+      pattern.items.forEach(function (p, i) { bindPattern(p, value.tuple[i], scope); });
+      return;
+    }
+    throw unsupported("这种模式匹配写法");
+  }
+
+  function callFn(fn, args, out) {
+    var scope = {};
+    Object.keys(env).forEach(function (k) { scope[k] = env[k]; });
+    fn.params.forEach(function (p, i) { scope[p] = args[i]; });
+    var result = null;
+    fn.body.forEach(function (stmt) { result = evalNode(stmt, scope, out); });
+    return result;
+  }
+
+  function evalCall(node, scope, out) {
+    var args = node.args.map(function (a) { return evalNode(a, scope, out); });
+    var key = (node.mod ? node.mod + "." : "") + node.name;
+    function needList(v) {
+      if (!Array.isArray(v)) throw new ExError(key + " 需要一个列表，拿到的是 " + inspect(v) + "。");
+      return v;
+    }
+    switch (key) {
+      case "IO.puts": out.push(toStr(args[0])); return { atom: "ok" };
+      case "IO.inspect": out.push(inspect(args[0])); return args[0];
+      case "Enum.map": return needList(args[0]).map(function (x) { return callFn(args[1], [x], out); });
+      case "Enum.filter": return needList(args[0]).filter(function (x) { return truthy(callFn(args[1], [x], out)); });
+      case "Enum.sum": return needList(args[0]).reduce(function (a, b) { return a + b; }, 0);
+      case "Enum.count": return needList(args[0]).length;
+      case "Enum.reverse": return needList(args[0]).slice().reverse();
+      case "Enum.sort": return needList(args[0]).slice().sort(function (a, b) { return a < b ? -1 : a > b ? 1 : 0; });
+      case "Enum.join": return needList(args[0]).map(toStr).join(args[1] || "");
+      case "Enum.at": return needList(args[0])[args[1]] ?? null;
+      case "String.upcase": return toStr(args[0]).toUpperCase();
+      case "String.downcase": return toStr(args[0]).toLowerCase();
+      case "String.length": return toStr(args[0]).length;
+      case "length": return needList(args[0]).length;
+      case "hd": return needList(args[0])[0] ?? null;
+      case "tl": return needList(args[0]).slice(1);
+      case "div":
+        if (args[1] === 0) throw new ExError("div 除以 0 了。");
+        return Math.trunc(args[0] / args[1]);
+      case "rem":
+        if (args[1] === 0) throw new ExError("rem 除以 0 了。");
+        return args[0] % args[1];
+      case "abs": return Math.abs(args[0]);
+      case "round": return Math.round(args[0]);
+    }
+    if (node.mod && modules[node.mod] && modules[node.mod][node.name]) {
+      return callFn(modules[node.mod][node.name], args, out);
+    }
+    throw unsupported("函数 " + key + "（体验版只内置了 IO、Enum、String 的常用几个）");
+  }
+
+  function evalNode(node, scope, out) {
+    switch (node.kind) {
+      case "lit": return node.v;
+      case "atom": return { atom: node.v };
+      case "str":
+        return node.parts.map(function (p) {
+          if (p.s !== undefined) return p.s;
+          var sub = new Parser(tokenize(p.e));
+          return toStr(evalNode(sub.expr(), scope, out));
+        }).join("");
+      case "var":
+        if (node.name in scope) return scope[node.name];
+        throw new ExError("变量 " + node.name + " 还没定义：检查拼写，或者先运行上面给它赋值的格子。");
+      case "list": {
+        var arr = node.items.map(function (x) { return evalNode(x, scope, out); });
+        if (node.tail) {
+          var tail = evalNode(node.tail, scope, out);
+          if (!Array.isArray(tail)) throw new ExError("[头 | 尾] 里的尾必须是列表。");
+          arr = arr.concat(tail);
+        }
+        return arr;
+      }
+      case "tuple": return { tuple: node.items.map(function (x) { return evalNode(x, scope, out); }) };
+      case "range": {
+        var a = evalNode(node.l, scope, out), b = evalNode(node.r, scope, out);
+        if (Math.abs(b - a) > 10000) throw new ExError("范围太大了，体验版最多一万个数。");
+        var r = [], step = a <= b ? 1 : -1;
+        for (var i = a; step > 0 ? i <= b : i >= b; i += step) r.push(i);
+        return r;
+      }
+      case "neg": return -evalNode(node.v, scope, out);
+      case "not": return !truthy(evalNode(node.v, scope, out));
+      case "bin": {
+        var l = evalNode(node.l, scope, out), rr = evalNode(node.r, scope, out);
+        switch (node.op) {
+          case "+": return l + rr;
+          case "-": return l - rr;
+          case "*": return l * rr;
+          case "/":
+            if (rr === 0) throw new ExError("除以 0 了，检查除号后面的数。");
+            return l / rr;
+          case "div":
+            if (rr === 0) throw new ExError("div 除以 0 了。");
+            return Math.trunc(l / rr);
+          case "rem":
+            if (rr === 0) throw new ExError("rem 除以 0 了。");
+            return l % rr;
+          case "<>": return toStr(l) + toStr(rr);
+          case "++":
+            if (!Array.isArray(l) || !Array.isArray(rr)) throw new ExError("++ 两边都要是列表。");
+            return l.concat(rr);
+          case "==": return deepEq(l, rr);
+          case "!=": return !deepEq(l, rr);
+          case "<": return l < rr;
+          case ">": return l > rr;
+          case "<=": return l <= rr;
+          case ">=": return l >= rr;
+        }
+        throw unsupported("运算符 " + node.op);
+      }
+      case "match": {
+        var value = evalNode(node.value, scope, out);
+        bindPattern(node.pattern, value, scope);
+        if (scope !== env) Object.keys(scope).forEach(function (k) { if (!(k in env)) env[k] = scope[k]; });
+        return value;
+      }
+      case "fn": return { params: node.params, body: node.body };
+      case "anoncall": {
+        var fn = evalNode(node.fn, scope, out);
+        if (!isFn(fn)) throw new ExError("这个变量里装的不是函数，不能用 .() 调用。");
+        return callFn(fn, node.args.map(function (a) { return evalNode(a, scope, out); }), out);
+      }
+      case "call": return evalCall(node, scope, out);
+      case "if": {
+        var branch = truthy(evalNode(node.cond, scope, out)) ? node.then : node.els;
+        var res = null;
+        branch.forEach(function (s) { res = evalNode(s, scope, out); });
+        return res;
+      }
+      case "defmodule":
+        modules[node.name] = node.fns;
+        return { atom: "ok" };
+    }
+    throw unsupported("这段写法");
+  }
+
+  function runElixir(src) {
+    var out = [];
+    var parser = new Parser(tokenize(src));
+    var stmts = parser.program();
+    if (parser.peek().t !== "eof") throw unsupported("这段写法（从「" + parser.peek().v + "」开始）");
+    var result = null, hasResult = false;
+    stmts.forEach(function (stmt) {
+      result = evalNode(stmt, env, out);
+      hasResult = true;
+    });
+    // 最后一句不是 IO.puts 时，把结果像 Livebook 一样显示出来
+    var last = stmts[stmts.length - 1];
+    var lastIsPuts = last && ((last.kind === "call" && last.mod === "IO") || last.kind === "match" || last.kind === "defmodule");
+    if (hasResult && !lastIsPuts && result !== null && result !== undefined) {
+      out.push(inspect(result));
+    }
+    return out.join("\n");
+  }
+  // Astro 的 define:vars 脚本是独立作用域，把 UI 脚本要用的东西挂到 window 上
+  window.preset = preset;
+  window.runElixir = runElixir;
+  window.__exReset = function () { window.__exReset(); };
+</script>
+
+<script is:inline>
+  var SAVE_KEY = "learn-elixir-v1";
+  var cells = loadCells();
+
+  function loadCells() {
+    try {
+      var raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length && parsed.every(function (c) {
+          return c && (c.type === "md" || c.type === "code") && typeof c.text === "string";
+        })) return parsed;
+      }
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(preset));
+  }
+  var saveTimer = null;
+  function saveCells() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(cells)); } catch (e) {}
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      if (window.LearnAccount) LearnAccount.saveLocalKey(SAVE_KEY);
+    }, 800);
+  }
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function renderMd(text) {
+    var lines = esc(text).split("\n");
+    var html = "", inList = false;
+    function inline(s) {
+      return s.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+    }
+    lines.forEach(function (line) {
+      var t = line.trim();
+      if (t.indexOf("- ") === 0) {
+        if (!inList) { html += "<ul>"; inList = true; }
+        html += "<li>" + inline(t.slice(2)) + "</li>";
+        return;
+      }
+      if (inList) { html += "</ul>"; inList = false; }
+      if (!t) return;
+      if (t.indexOf("## ") === 0) html += "<h3>" + inline(t.slice(3)) + "</h3>";
+      else if (t.indexOf("# ") === 0) html += "<h2>" + inline(t.slice(2)) + "</h2>";
+      else html += "<p>" + inline(t) + "</p>";
+    });
+    if (inList) html += "</ul>";
+    return html;
+  }
+
+  var cellsEl = document.getElementById("ex-cells");
+  function autoGrow(ta) {
+    ta.style.height = "auto";
+    ta.style.height = Math.max(ta.scrollHeight, 56) + "px";
+  }
+  function render() {
+    cellsEl.innerHTML = "";
+    cells.forEach(function (cell, i) {
+      var wrap = document.createElement("div");
+      wrap.className = "ex-cell " + cell.type;
+      if (cell.type === "md") {
+        wrap.innerHTML =
+          "<div class='ex-md'>" + renderMd(cell.text) + "</div>" +
+          "<textarea class='ex-edit' spellcheck='false' style='display:none'></textarea>" +
+          "<div class='ex-actions'>" +
+          "<button class='ex-btn' data-act='edit'>✏️ 编辑讲解</button>" +
+          "<button class='ex-btn danger' data-act='del'>删除</button></div>";
+        var ta = wrap.querySelector(".ex-edit");
+        ta.value = cell.text;
+        ta.addEventListener("input", function () { cell.text = ta.value; autoGrow(ta); saveCells(); });
+        wrap.querySelector("[data-act='edit']").addEventListener("click", function () {
+          var md = wrap.querySelector(".ex-md");
+          var editing = ta.style.display !== "none";
+          if (editing) { md.innerHTML = renderMd(cell.text); md.style.display = ""; ta.style.display = "none"; this.textContent = "✏️ 编辑讲解"; }
+          else { md.style.display = "none"; ta.style.display = ""; autoGrow(ta); ta.focus(); this.textContent = "✔ 完成编辑"; }
+        });
+      } else {
+        wrap.innerHTML =
+          "<div class='ex-code-head'><span class='ex-lang'>Elixir</span><span class='ex-run-state'></span></div>" +
+          "<textarea class='ex-code' spellcheck='false' autocapitalize='off' autocomplete='off'></textarea>" +
+          "<div class='ex-actions'>" +
+          "<button class='ex-btn run' data-act='run'>▶ 运行</button>" +
+          "<button class='ex-btn danger' data-act='del'>删除</button></div>" +
+          "<pre class='ex-output' style='display:none'></pre>";
+        var code = wrap.querySelector(".ex-code");
+        code.value = cell.text;
+        autoGrow(code);
+        code.addEventListener("input", function () { cell.text = code.value; autoGrow(code); saveCells(); });
+        code.addEventListener("keydown", function (e) {
+          if (e.key === "Tab") {
+            e.preventDefault();
+            code.setRangeText("  ", code.selectionStart, code.selectionEnd, "end");
+            cell.text = code.value; autoGrow(code); saveCells();
+          }
+        });
+        wrap.querySelector("[data-act='run']").addEventListener("click", function () { runCell(i); });
+      }
+      wrap.querySelector("[data-act='del']").addEventListener("click", function () {
+        if (cell.text.trim() && !confirm("删除这一格？内容会没了。")) return;
+        cells.splice(i, 1);
+        saveCells(); render();
+      });
+      cellsEl.appendChild(wrap);
+    });
+  }
+
+  function runCell(i) {
+    var wrap = cellsEl.children[i];
+    if (!wrap || cells[i].type !== "code") return true;
+    var outEl = wrap.querySelector(".ex-output");
+    var stateEl = wrap.querySelector(".ex-run-state");
+    outEl.style.display = "";
+    try {
+      var text = runElixir(cells[i].text);
+      outEl.textContent = text || "（运行完成，没有输出。试试 IO.puts 一下）";
+      stateEl.textContent = "✅ 已运行";
+      return true;
+    } catch (e) {
+      outEl.textContent = "❌ " + (e.message || e);
+      stateEl.textContent = "❌ 出错";
+      return false;
+    }
+  }
+
+  document.getElementById("run-all").addEventListener("click", function () {
+    var ran = 0;
+    for (var i = 0; i < cells.length; i++) {
+      if (cells[i].type !== "code" || !cells[i].text.trim()) continue;
+      var ok = runCell(i);
+      ran++;
+      if (!ok) return;
+    }
+    if (window.LearnAccount) LearnAccount.record("elixir", { score: ran, correct: ran, wrong: 0 });
+  });
+  document.getElementById("restart").addEventListener("click", function () {
+    window.__exReset();
+    Array.prototype.forEach.call(cellsEl.querySelectorAll(".ex-output"), function (o) { o.style.display = "none"; o.textContent = ""; });
+    Array.prototype.forEach.call(cellsEl.querySelectorAll(".ex-run-state"), function (o) { o.textContent = ""; });
+  });
+  document.getElementById("reset").addEventListener("click", function () {
+    if (!confirm("恢复成示例笔记本？你改过的内容会没了。")) return;
+    cells = JSON.parse(JSON.stringify(preset));
+    window.__exReset();
+    saveCells(); render();
+  });
+  document.getElementById("add-code").addEventListener("click", function () {
+    cells.push({ type: "code", text: "# 新代码格\n" });
+    saveCells(); render();
+    cellsEl.lastElementChild.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  document.getElementById("add-md").addEventListener("click", function () {
+    cells.push({ type: "md", text: "## 我的笔记\n\n在这里写讲解或心得，点「编辑讲解」修改。" });
+    saveCells(); render();
+    cellsEl.lastElementChild.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
+  render();
+</script>
+
+<style>
+  .ex-status{background:#f5f3ff;border:1px solid #ddd6fe;border-radius:12px;padding:10px 14px;font-size:15px}
+  .ex-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+  .ex-tool{flex:1;min-width:130px;padding:14px 10px;font-size:16px;font-weight:700;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
+  .ex-tool.primary{background:#6d28d9;color:#fff;border-color:#6d28d9}
+  .ex-cell{margin:18px 0}
+  .ex-md{font-size:16.5px;line-height:1.85}
+  .ex-md h2{font-size:22px;margin:6px 0 10px}
+  .ex-md h3{font-size:19px;margin:6px 0 8px}
+  .ex-md p{margin:8px 0}
+  .ex-md ul{margin:8px 0;padding-left:22px}
+  .ex-md code{background:#f3f4f6;border-radius:6px;padding:1px 6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14.5px}
+  .ex-cell.code{background:rgba(255,255,255,.8);border:1px solid var(--line);border-left:5px solid #6d28d9;border-radius:14px;padding:12px}
+  .ex-code-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .ex-lang{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.06em}
+  .ex-run-state{font-size:13px;color:var(--muted)}
+  .ex-code,.ex-edit{width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15.5px;line-height:1.65;padding:14px;border:1px solid var(--line);border-radius:12px;resize:vertical;overflow:hidden}
+  .ex-code{background:#1e1b2e;color:#e9e4ff}
+  .ex-edit{background:#fffbeb;color:inherit;font-family:inherit}
+  .ex-actions{display:flex;gap:10px;margin-top:10px}
+  .ex-btn{padding:12px 20px;font-size:15.5px;font-weight:700;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
+  .ex-btn.run{flex:1;background:#6d28d9;color:#fff;border-color:#6d28d9;font-size:16.5px}
+  .ex-btn.danger{color:#b91c1c}
+  .ex-output{background:#f5f3ff;border:1px solid #ddd6fe;border-radius:12px;padding:14px;margin:10px 0 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+  .ex-note{color:var(--muted);font-size:13.5px;margin-top:10px}
+  @media(max-width:640px){
+    .ex-md{font-size:16px}
+    .ex-code{font-size:15px}
+    .ex-tool{min-width:100px;font-size:15px}
+  }
+</style>
+<script is:inline src="/learn-account.js"></script>
+<script is:inline>
+  if (window.LearnAccount) {
+    LearnAccount.syncSaves(["learn-elixir-v1"]);
+    LearnAccount.badge();
+  }
+</script>
+<script src="/study-guard.js" defer></script>
+</Layout>

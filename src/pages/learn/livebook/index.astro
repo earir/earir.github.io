@@ -1,0 +1,67 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+
+// 活页课本（derekfuture/livebook）：人教版课本插图做成可动手操作的 3D 互动活页。
+// 原项目约 300MB、近 2000 个文件，整包放进本站仓库/Pages 太重且更新频繁；
+// 官方演示本身是纯静态站、走 Cloudflare 分发且允许嵌入，所以这里用入口页 + 内嵌官方演示，
+// 本站服务器零负载，内容也始终是作者的最新版。CC BY-NC-SA 4.0 非商用，保留署名。
+const demoUrl = "https://livebook.derekfuture.club/";
+const repoUrl = "https://github.com/derekfuture/livebook";
+---
+<Layout title="📖 活页课本 · 每日学习" description="活页课本：人教版课本插图变成可动手操作的 3D 互动活页，物理、化学、数学、地理、英语">
+<a class="back" href="/learn/?stay=1">← 返回每日学习</a>
+<div class="pagecard">
+  <h1>📖 活页课本</h1>
+  <p class="lb-lead">把课本里的插图变成能亲手操作的 3D 活页：物理做实验、化学看分子、地理转地球、数学把关系放回真实世界、英语用单词搭世界。覆盖人教版 33 册教材、240 张活页。</p>
+  <div class="lb-actions">
+    <a class="lb-open" id="lb-open" href={demoUrl} target="_blank" rel="noopener">▶ 打开活页课本（全屏）</a>
+    <button class="lb-load" id="lb-load" type="button">就在本页里打开</button>
+  </div>
+  <p class="lb-tip">推荐点上面绿色按钮全屏打开，iPad 上体验最好。手机也能打开，但 3D 活页比较吃性能，翻页和拖动可能不如 iPad/电脑流畅，卡顿时关掉其他页面再试。</p>
+  <div class="lb-frame-wrap" id="lb-frame-wrap" hidden>
+    <iframe id="lb-frame" title="活页课本" allow="fullscreen" allowfullscreen></iframe>
+  </div>
+  <div class="lb-about">
+    <h2>这是什么</h2>
+    <p>「活页课本」是开源项目 <a href={repoUrl} target="_blank" rel="noopener">derekfuture/livebook</a>，把人教版课本的知识点做成一张张可以动手探索的活页。上面打开的是作者的官方演示站，纯静态页面、走 Cloudflare 分发，所以打开快、不占我们家服务器。</p>
+    <p>本站只做入口和内嵌，不复制、不改动原项目内容。原项目采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 许可（署名、非商用、相同方式共享）；教材版权归出版社，原项目与本站均不含课本书页。</p>
+  </div>
+</div>
+
+<script define:vars={{ demoUrl }} is:inline>
+  function noteOpen() {
+    if (window.LearnAccount) LearnAccount.record("livebook", { score: 1, correct: 1, wrong: 0 });
+  }
+  document.getElementById("lb-open").addEventListener("click", noteOpen);
+  document.getElementById("lb-load").addEventListener("click", function () {
+    var wrap = document.getElementById("lb-frame-wrap");
+    var frame = document.getElementById("lb-frame");
+    if (!frame.src) frame.src = demoUrl;
+    wrap.hidden = false;
+    this.textContent = "已在本页打开 ↓";
+    noteOpen();
+    wrap.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+</script>
+
+<style>
+  .lb-lead{font-size:16.5px;line-height:1.85}
+  .lb-actions{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 10px}
+  .lb-open{flex:2;min-width:220px;text-align:center;padding:18px 14px;font-size:18px;font-weight:800;border-radius:14px;background:#059669;color:#fff;text-decoration:none}
+  .lb-load{flex:1;min-width:160px;padding:18px 14px;font-size:16.5px;font-weight:700;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer}
+  .lb-tip{color:var(--muted);font-size:14px;line-height:1.7}
+  .lb-frame-wrap{margin:16px 0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+  .lb-frame-wrap iframe{display:block;width:100%;height:min(82vh,900px);border:0}
+  .lb-about{margin-top:26px;font-size:15.5px;line-height:1.85}
+  .lb-about h2{font-size:19px;margin-bottom:8px}
+  @media(max-width:640px){
+    .lb-open,.lb-load{min-width:100%}
+    .lb-frame-wrap iframe{height:78vh}
+  }
+</style>
+<script is:inline src="/learn-account.js"></script>
+<script is:inline>
+  if (window.LearnAccount) LearnAccount.badge();
+</script>
+<script src="/study-guard.js" defer></script>
+</Layout>
