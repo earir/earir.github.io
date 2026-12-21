@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>编程闯关 · 代码指挥官 · 每日学习</title>
-<meta name="description" content="用代码块或 Python 指令控制角色走格子、收集宝石、避开陷阱，12 关渐进闯关。">
+<meta name="description" content="用代码块或 Python 指令控制角色走格子、收集宝石、避开陷阱，18 关零基础渐进闯关。">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#0d1526;color:#eef2ff;min-height:100dvh;overflow-x:hidden}
@@ -17,6 +17,7 @@
   .lv.cur{border-color:#facc15;background:#3b3413}
   .lv.locked{opacity:.4;cursor:not-allowed}
   .lv .st{display:block;font-size:12px;color:#facc15;letter-spacing:2px}
+  .stage{width:100%;color:#a5b4fc;font-size:15px;font-weight:800;margin-top:4px}
   .layout{display:grid;grid-template-columns:1fr;gap:16px}
   @media(min-width:860px){.layout{grid-template-columns:1.05fr .95fr;align-items:start}}
   .card{background:#141c38;border:1px solid #2b3560;border-radius:20px;padding:16px}
@@ -71,7 +72,7 @@
 <div class="wrap">
   <a class="back" href="/learn/?stay=1">← 返回每日学习</a>
   <h1>💻 编程闯关</h1>
-  <p class="sub">你是代码指挥官：写指令控制机器人 🤖 走格子，收集全部宝石 💎 到达终点 🏁，小心陷阱 🔥！</p>
+  <p class="sub">零基础开始：先学一步一步走，再学转弯、循环、函数和判断。写指令控制机器人 🤖 收集宝石 💎 到达终点 🏁！</p>
 
   <div class="levels" id="levels"></div>
 
@@ -100,13 +101,13 @@
         <button class="blk move" data-ins="move_down()">⬇️ 向下走<small>move_down()</small></button>
         <button class="blk move" data-ins="move_left()">⬅️ 向左走<small>move_left()</small></button>
         <button class="blk move" data-ins="move_right()">➡️ 向右走<small>move_right()</small></button>
-        <button class="blk loop" data-ins="for i in range(3):" data-block="1">🔁 循环 3 次<small>for i in range(3):</small></button>
-        <button class="blk func" data-ins="def go():" data-block="1">🛠️ 定义函数<small>def go():</small></button>
-        <button class="blk func" data-ins="go()">▶️ 调用函数<small>go()</small></button>
-        <button class="blk cond" data-ins="if gem_up():" data-block="1">❓ 如果上面有宝石<small>if gem_up():</small></button>
-        <button class="blk cond" data-ins="else:" data-else="1">↩️ 否则<small>else:</small></button>
-        <button class="blk edit" id="indentBtn">➡️ 缩进一行</button>
-        <button class="blk edit" id="dedentBtn">⬅️ 退回一层</button>
+        <button class="blk loop" data-ins="for i in range(3):" data-block="1" data-min="10">🔁 循环 3 次<small>for i in range(3):</small></button>
+        <button class="blk func" data-ins="def go():" data-block="1" data-min="13">🛠️ 定义函数<small>def go():</small></button>
+        <button class="blk func" data-ins="go()" data-min="13">▶️ 调用函数<small>go()</small></button>
+        <button class="blk cond" data-ins="if gem_up():" data-block="1" data-min="14">❓ 如果上面有宝石<small>if gem_up():</small></button>
+        <button class="blk cond" data-ins="else:" data-else="1" data-min="14">↩️ 否则<small>else:</small></button>
+        <button class="blk edit" id="indentBtn" data-min="10">➡️ 缩进一行</button>
+        <button class="blk edit" id="dedentBtn" data-min="10">⬅️ 退回一层</button>
         <button class="blk edit" id="undoBtn">⌫ 删掉最后一行</button>
       </div>
       <textarea id="code" readonly spellcheck="false" aria-label="你的代码"></textarea>
@@ -115,7 +116,7 @@
         <button class="act reset" id="resetBtn">↺ 重置</button>
         <button class="act clear" id="clearBtn">🗑 清空</button>
       </div>
-      <div class="cmds">
+      <div class="cmds" id="cmds">
         指令表：<code>move_up()</code> <code>move_down()</code> <code>move_left()</code> <code>move_right()</code><br>
         循环：<code>for i in range(次数):</code>，下面缩进的指令会重复执行。<br>
         判断：<code>if gem_up():</code> 上面有宝石才执行；还有 <code>gem_down()</code> <code>gem_left()</code> <code>gem_right()</code> <code>trap_up()</code> 等，方向换成 down/left/right 都行。
@@ -128,51 +129,75 @@
 "use strict";
 /* ============ 关卡数据：#墙 .空 S起点 *宝石 ^陷阱 K钥匙 D门 G终点 ============ */
 const LEVELS = [
- {title:"第1关 · 第一步", teach:"顺序执行", par:5,
+ {title:"第1关 · 认识指令", teach:"零基础 · 一行指令走一格", par:1,
+  goal:"点一次「➡️ 向右走」，再点「▶ 运行」，让机器人走到终点。",
+  hint:"编程就是给机器人下指令：一行指令，机器人走一格。先试一次！",
+  map:["SG",".."]},
+ {title:"第2关 · 走两步", teach:"零基础 · 重复指令", par:2,
+  goal:"终点在右边两格：点两次「➡️ 向右走」，再运行。",
+  hint:"想走几格，就写几行一样的指令。代码从上往下，一行一行执行。",
+  map:["S.G","..."]},
+ {title:"第3关 · 收集宝石", teach:"零基础 · 宝石", par:2,
+  goal:"向右走，先踩到宝石 💎，再到终点。",
+  hint:"机器人走过的格子上的宝石会自动收集。还是点两次向右。",
+  map:["S*G","..."]},
+ {title:"第4关 · 向下走", teach:"零基础 · 换方向", par:2,
+  goal:"宝石和终点在下面：点两次「⬇️ 向下走」。",
+  hint:"四个方向都有自己的指令：上 move_up、下 move_down、左 move_left、右 move_right。",
+  map:["S.","*.","G."]},
+ {title:"第5关 · 第一次转弯", teach:"零基础 · 转弯", par:2,
+  goal:"先向下收集宝石，再向右到终点。",
+  hint:"指令顺序就是走路顺序：先写向下，再写向右，别写反啦。",
+  map:["S.","*G"]},
+ {title:"第6关 · 数格子", teach:"零基础 · 数一数再写", par:5,
+  goal:"向右走 3 格，再向下走 2 格，收集宝石到终点。",
+  hint:"先数格子再写代码：向右 3 行，再向下 2 行，一共 5 行。",
+  map:["S...","...*","...G"]},
+ {title:"第7关 · 第一步", teach:"顺序执行", par:5,
   goal:"向右走，收集 2 颗宝石到达终点。",
   hint:"点 5 次「➡️ 向右走」，再点运行。每行指令让机器人走一格。",
   map:["S.*.*G","......","......"]},
- {title:"第2关 · 转个弯", teach:"顺序执行", par:7,
+ {title:"第8关 · 转个弯", teach:"顺序执行", par:7,
   goal:"先向右、再向下，收集宝石到达终点。",
   hint:"数一数：向右几格？向下几格？指令的顺序就是走路的顺序。",
   map:["S...*.","......","....*G","......"]},
- {title:"第3关 · 绕开高墙", teach:"路线规划", par:12,
+ {title:"第9关 · 绕开高墙", teach:"路线规划", par:12,
   goal:"墙挡住了直路，绕过去收集宝石。",
   hint:"先向下绕过墙，再向右，最后向上。撞墙不会死，但会浪费一步。",
   map:["S..#.*G","...#...","...#.*.","......."]},
- {title:"第4关 · 小心陷阱", teach:"路线规划", par:10,
+ {title:"第10关 · 小心陷阱", teach:"路线规划", par:10,
   goal:"避开火焰陷阱，收集宝石到达终点。踩到陷阱就失败！",
   hint:"陷阱在中间一排，从上面或下面绕过去。",
   map:["S.....*",".^^^...",".....*G","......."]},
- {title:"第5关 · 循环的力量", teach:"for 循环", par:2,
+ {title:"第11关 · 循环的力量", teach:"for 循环", par:2,
   goal:"长走廊有 6 颗宝石。用循环，只写 2 行代码走完全程！",
   hint:"点「🔁 循环」再点「➡️ 向右走」，把 range(3) 改成需要的次数。Python 模式可直接改数字。",
   map:["S******G","........"]},
- {title:"第6关 · 循环加转弯", teach:"for 循环", par:6,
+ {title:"第12关 · 循环加转弯", teach:"for 循环", par:6,
   goal:"收集一整排宝石，再向下到终点。",
   hint:"先循环向右收集宝石，再向下走。两个动作，两个循环或几行指令。",
   map:["S*****..","........","......*G","........"]},
- {title:"第7关 · 双排宝石", teach:"循环嵌套思路", par:10,
+ {title:"第13关 · 双排宝石", teach:"循环嵌套思路", par:10,
   goal:"上下两排宝石都要收集，最后到终点。",
   hint:"向右收上排 → 向下 → 向左收下排 → 向下 → 向右到终点。每段都可以用循环。",
   map:["S*****..","........",".*****..","........",".......G"]},
- {title:"第8关 · 函数登场", teach:"def 函数", par:8,
+ {title:"第14关 · 函数登场", teach:"def 函数", par:8,
   goal:"三段路长得一模一样：把一段路写成函数，调用 3 次就到终点！",
   hint:"一段路是：向右、向下（收宝石）、向右、向下。写成 def go():，然后调用 go() 三次。",
   map:["S......",".*.....",".......","...*...",".......",".....*.","......G"]},
- {title:"第9关 · 智能判断", teach:"if 判断", par:10,
+ {title:"第15关 · 智能判断", teach:"if 判断", par:10,
   goal:"宝石可能在上面也可能在下面？这一关在上面。用 if 让机器人自己判断！",
   hint:"走到宝石正下方后：if gem_up(): 就向上收，否则向下。写对了，换个地图也能用。",
   map:[".....*..","S......G","........"]},
- {title:"第10关 · 钥匙与门", teach:"综合", par:12,
+ {title:"第16关 · 钥匙与门", teach:"综合", par:12,
   goal:"先拿钥匙 🔑，才能打开门 🚪 到达终点，别忘了宝石。",
   hint:"门没钥匙打不开。先向上拿钥匙，再下来向右。",
   map:["..K#....","S...*.DG","...#....","...#.*.."]},
- {title:"第11关 · 迷宫探险", teach:"综合", par:20,
+ {title:"第17关 · 迷宫探险", teach:"综合", par:20,
   goal:"穿过迷宫，收集全部 3 颗宝石。",
   hint:"先在纸上或心里画路线，再写代码。陷阱和墙都不能碰。",
   map:["S..#...*",".#.#.##.",".#...#..",".###.#^.","...#...G",".*.#.*.."]},
- {title:"第12关 · 终极指挥官", teach:"综合大考", par:8,
+ {title:"第18关 · 终极指挥官", teach:"综合大考", par:8,
   goal:"循环 + 函数 + 钥匙 + 陷阱，一次全用上，通关就是代码指挥官！",
   hint:"上排宝石用循环收，拿钥匙，开门，避开陷阱收最后一颗宝石。",
   map:["S****K#..","......#..",".^^...#*G","......D..","......#.."]},
@@ -331,11 +356,18 @@ if(typeof module!=="undefined" && module.exports){
 if(typeof document!=="undefined"){
 const $ = id=>document.getElementById(id);
 const SAVE_KEY = "code-quest-progress-v1";
-let save = {unlocked:1, stars:{}};
-try{ const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if(s && s.unlocked) save = s; }catch(e){}
+let save = {unlocked:1, stars:{}, v:2};
+try{ const s = JSON.parse(localStorage.getItem(SAVE_KEY));
+  if(s && s.unlocked){
+    if(s.v===2) save = s;
+    else { /* 旧版12关进度：前面加了6个零基础关，整体后移6关 */
+      save = {unlocked: Math.min(LEVELS.length, s.unlocked+6), stars:{}, v:2};
+      Object.keys(s.stars||{}).forEach(k=>{ save.stars[+k+6] = s.stars[k]; });
+    }
+  } }catch(e){}
 let cur = 0, running = false, timer = null, indentLevel = 0;
 
-function persist(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){} if(window.LearnAccount)LearnAccount.saveLocalKey(SAVE_KEY); }
+function persist(){ save.v=2; try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){} if(window.LearnAccount)LearnAccount.saveLocalKey(SAVE_KEY); }
 function beep(freq, dur){
   try{
     const ctx = beep.ctx || (beep.ctx = new (window.AudioContext||window.webkitAudioContext)());
@@ -346,11 +378,13 @@ function beep(freq, dur){
     o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + dur);
   }catch(e){}
 }
+const STAGES = [[0,"🌱 零基础入门（第1-6关）"],[6,"🚶 顺序与路线（第7-10关）"],[10,"🔁 循环（第11-13关）"],[13,"🛠️ 函数（第14关）"],[14,"❓ 判断（第15关）"],[15,"🏆 综合挑战（第16-18关）"]];
 function renderLevels(){
   $("levels").innerHTML = LEVELS.map((lv,i)=>{
+    const stage = STAGES.find(([at])=>at===i);
     const locked = i+1 > save.unlocked;
     const st = save.stars[i] ? "★".repeat(save.stars[i])+"☆".repeat(3-save.stars[i]) : "";
-    return `<button class="lv ${i===cur?"cur":""} ${locked?"locked":""}" data-lv="${i}" ${locked?"disabled":""}>${locked?"🔒":i+1}<span class="st">${st}</span></button>`;
+    return (stage?`<div class="stage">${stage[1]}</div>`:"") + `<button class="lv ${i===cur?"cur":""} ${locked?"locked":""}" data-lv="${i}" ${locked?"disabled":""}>${locked?"🔒":i+1}<span class="st">${st}</span></button>`;
   }).join("");
   document.querySelectorAll(".lv").forEach(b=>b.onclick=()=>loadLevel(+b.dataset.lv));
 }
@@ -396,6 +430,10 @@ function loadLevel(i){
   $("stepCount").textContent = "0";
   drawBoard(startPos(lv), new Set(), false, false);
   setMsg("写好指令，点「▶ 运行」出发！");
+  document.querySelectorAll(".blk[data-min]").forEach(b=>{ b.style.display = i >= +b.dataset.min ? "" : "none"; });
+  $("cmds").innerHTML = i < 10
+    ? '指令表：<code>move_up()</code> 上 <code>move_down()</code> 下 <code>move_left()</code> 左 <code>move_right()</code> 右<br>一行指令走一格，代码从上往下依次执行。循环、函数、判断后面关卡会慢慢解锁。'
+    : '指令表：<code>move_up()</code> <code>move_down()</code> <code>move_left()</code> <code>move_right()</code><br>循环：<code>for i in range(次数):</code>，下面缩进的指令会重复执行。<br>判断：<code>if gem_up():</code> 上面有宝石才执行；还有 <code>gem_down()</code> <code>gem_left()</code> <code>gem_right()</code> <code>trap_up()</code> 等，方向换成 down/left/right 都行。';
   renderLevels();
   window.scrollTo({top:0, behavior:"smooth"});
 }
