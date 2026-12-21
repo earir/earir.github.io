@@ -49,6 +49,11 @@
   .blk small{display:block;font-size:13px;font-weight:600;opacity:.85;font-family:ui-monospace,Menlo,monospace}
   .blk.move{background:#2563eb}.blk.loop{background:#9333ea}.blk.func{background:#db2777}.blk.cond{background:#d97706}.blk.edit{background:#475569}
   .blk:active{transform:scale(.97)}
+  .loopctl{grid-column:span 2;display:flex;gap:8px;align-items:stretch}
+  .loopctl .blk{flex:1}
+  .loopctl .step{width:56px;min-height:60px;border:none;border-radius:14px;background:#7e22ce;color:#fff;font-size:26px;font-weight:900;cursor:pointer}
+  .loopctl input{width:72px;min-height:60px;border:2px solid #a855f7;border-radius:14px;background:#0a1020;color:#fff;font-size:24px;font-weight:900;text-align:center}
+  .loopctl .unit{display:flex;align-items:center;font-size:18px;font-weight:800}
   textarea{width:100%;min-height:230px;background:#0a1020;color:#a5f3fc;border:2px solid #2b3560;border-radius:16px;padding:14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:18px;line-height:1.65;resize:vertical}
   textarea[readonly]{color:#e0e7ff}
   .actions{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-top:12px}
@@ -101,7 +106,13 @@
         <button class="blk move" data-ins="move_down()">⬇️ 向下走<small>move_down()</small></button>
         <button class="blk move" data-ins="move_left()">⬅️ 向左走<small>move_left()</small></button>
         <button class="blk move" data-ins="move_right()">➡️ 向右走<small>move_right()</small></button>
-        <button class="blk loop" data-ins="for i in range(3):" data-block="1" data-min="10">🔁 循环 3 次<small>for i in range(3):</small></button>
+        <div class="loopctl" data-min="10">
+          <button class="blk loop" id="loopBtn">🔁 循环<small id="loopCode">for i in range(3):</small></button>
+          <button class="step" id="loopMinus" aria-label="循环次数减一">−</button>
+          <input id="loopCount" type="number" inputmode="numeric" min="1" max="99" value="3" aria-label="循环次数">
+          <button class="step" id="loopPlus" aria-label="循环次数加一">+</button>
+          <span class="unit">次</span>
+        </div>
         <button class="blk func" data-ins="def go():" data-block="1" data-min="13">🛠️ 定义函数<small>def go():</small></button>
         <button class="blk func" data-ins="go()" data-min="13">▶️ 调用函数<small>go()</small></button>
         <button class="blk cond" data-ins="if gem_up():" data-block="1" data-min="14">❓ 如果上面有宝石<small>if gem_up():</small></button>
@@ -118,7 +129,7 @@
       </div>
       <div class="cmds" id="cmds">
         指令表：<code>move_up()</code> <code>move_down()</code> <code>move_left()</code> <code>move_right()</code><br>
-        循环：<code>for i in range(次数):</code>，下面缩进的指令会重复执行。<br>
+        循环：先改数字再点「🔁 循环」，<code>for i in range(次数):</code> 下面缩进的指令会重复执行。<br>
         判断：<code>if gem_up():</code> 上面有宝石才执行；还有 <code>gem_down()</code> <code>gem_left()</code> <code>gem_right()</code> <code>trap_up()</code> 等，方向换成 down/left/right 都行。
       </div>
     </div>
@@ -171,7 +182,7 @@ const LEVELS = [
   map:["S.....*",".^^^...",".....*G","......."]},
  {title:"第11关 · 循环的力量", teach:"for 循环", par:2,
   goal:"长走廊有 6 颗宝石。用循环，只写 2 行代码走完全程！",
-  hint:"点「🔁 循环」再点「➡️ 向右走」，把 range(3) 改成需要的次数。Python 模式可直接改数字。",
+  hint:"先用 + / − 或直接输入改循环次数，再点「🔁 循环」，然后点「➡️ 向右走」。已写好的循环也能改数字。",
   map:["S******G","........"]},
  {title:"第12关 · 循环加转弯", teach:"for 循环", par:6,
   goal:"收集一整排宝石，再向下到终点。",
@@ -430,10 +441,10 @@ function loadLevel(i){
   $("stepCount").textContent = "0";
   drawBoard(startPos(lv), new Set(), false, false);
   setMsg("写好指令，点「▶ 运行」出发！");
-  document.querySelectorAll(".blk[data-min]").forEach(b=>{ b.style.display = i >= +b.dataset.min ? "" : "none"; });
+  document.querySelectorAll("[data-min]").forEach(b=>{ b.style.display = i >= +b.dataset.min ? "" : "none"; });
   $("cmds").innerHTML = i < 10
     ? '指令表：<code>move_up()</code> 上 <code>move_down()</code> 下 <code>move_left()</code> 左 <code>move_right()</code> 右<br>一行指令走一格，代码从上往下依次执行。循环、函数、判断后面关卡会慢慢解锁。'
-    : '指令表：<code>move_up()</code> <code>move_down()</code> <code>move_left()</code> <code>move_right()</code><br>循环：<code>for i in range(次数):</code>，下面缩进的指令会重复执行。<br>判断：<code>if gem_up():</code> 上面有宝石才执行；还有 <code>gem_down()</code> <code>gem_left()</code> <code>gem_right()</code> <code>trap_up()</code> 等，方向换成 down/left/right 都行。';
+    : '指令表：<code>move_up()</code> <code>move_down()</code> <code>move_left()</code> <code>move_right()</code><br>循环：先改数字再点「🔁 循环」，<code>for i in range(次数):</code> 下面缩进的指令会重复执行。<br>判断：<code>if gem_up():</code> 上面有宝石才执行；还有 <code>gem_down()</code> <code>gem_left()</code> <code>gem_right()</code> <code>trap_up()</code> 等，方向换成 down/left/right 都行。';
   renderLevels();
   window.scrollTo({top:0, behavior:"smooth"});
 }
@@ -459,6 +470,15 @@ document.querySelectorAll(".blk[data-ins]").forEach(b=>{
     beep(520,.06);
   };
 });
+/* 循环次数：可输入 / +/- 改，已写好的最后一行循环同步改 */
+function loopN(){ let n=parseInt($("loopCount").value,10); if(!Number.isFinite(n)) n=3; n=Math.max(1,Math.min(99,n)); $("loopCount").value=n; $("loopCode").textContent="for i in range("+n+"):"; return n; }
+function syncLoopLine(){ const n=loopN(); const ta=$("code"); const lines=ta.value.split("\n");
+  for(let i=lines.length-1;i>=0;i--){ if(/^\s*for\s+\w+\s+in\s+range\(\d+\)\s*:$/.test(lines[i])){ lines[i]=lines[i].replace(/range\(\d+\)/,"range("+n+")"); ta.value=lines.join("\n"); setMsg("循环次数已改成 "+n+" 次。"); return; } } }
+$("loopCount").addEventListener("input",syncLoopLine);
+$("loopCount").addEventListener("change",syncLoopLine);
+$("loopMinus").onclick=()=>{ $("loopCount").value=Math.max(1,loopN()-1); syncLoopLine(); beep(440,.05); };
+$("loopPlus").onclick=()=>{ $("loopCount").value=Math.min(99,loopN()+1); syncLoopLine(); beep(660,.05); };
+$("loopBtn").onclick=()=>{ appendLine("for i in range("+loopN()+"):"); indentLevel++; beep(520,.06); };
 $("indentBtn").onclick = ()=>{ indentLevel = Math.min(4, indentLevel+1); setMsg("接下来点的代码块会缩进到第 "+indentLevel+" 层（在循环/if/函数里面）。"); };
 $("dedentBtn").onclick = ()=>{ indentLevel = Math.max(0, indentLevel-1); setMsg(indentLevel===0 ? "已退回最外层。" : "已退到第 "+indentLevel+" 层。"); };
 $("undoBtn").onclick = ()=>{
