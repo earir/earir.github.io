@@ -57,8 +57,9 @@ import Layout from "../../layouts/Layout.astro";
   .qbox h2{margin:4px 0 8px}
   .prog{height:10px;background:#fde68a;border-radius:99px;overflow:hidden;margin:14px 0}
   .prog i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#ec4899);transition:width .3s}
-  .opts{display:grid;gap:12px;margin-top:16px}
-  .opt{text-align:left;background:#fff;color:#374151;border:2px solid #fde68a;border-radius:16px;padding:16px 18px;font-size:17px;line-height:1.5}
+  .qbox h3{font-size:28px;line-height:1.5;margin:14px 0 6px}
+  .opts{display:grid;grid-template-columns:1fr;gap:14px;margin-top:18px}
+  .opt{display:block;width:100%;text-align:left;background:#fff;color:#374151;border:2px solid #fde68a;border-radius:18px;padding:20px 22px;font-size:22px;line-height:1.5;min-height:68px}
   .opt:hover{border-color:#f59e0b;background:#fffbeb}
   .result{text-align:center;padding:28px 18px}
   .result .emoji{font-size:64px}
@@ -75,7 +76,7 @@ import Layout from "../../layouts/Layout.astro";
   .card .st{font-size:13px;color:var(--muted)}
   .card button{width:100%;margin-top:10px;padding:10px;min-height:44px}
   .hist{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin:10px 0;line-height:1.7}
-  @media(max-width:640px){.qbox{padding:18px}.result h2{font-size:26px}.authform input{flex:1}.cards{grid-template-columns:1fr 1fr}.card{padding:12px}}
+  @media(max-width:640px){.qbox{padding:18px}.qbox h3{font-size:25px}.opt{font-size:21px;padding:18px;min-height:64px}.result h2{font-size:26px}.authform input{flex:1}.cards{grid-template-columns:1fr 1fr}.card{padding:12px}}
 </style>
 <script is:inline>
 (function(){
