@@ -3,6 +3,7 @@ import Layout from "../../layouts/Layout.astro";
 
 // 每日推荐 1 首轻音乐，最新在最前，最多保留 15 首；与 Layout 背景音乐播放列表同步
 const tracks = [
+  { title: "Peaceful Desolation", author: "Kevin MacLeod", date: "2026-12-21", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Peaceful%20Desolation.mp3", download: "https://media.earir.com/music/Peaceful-Desolation.mp3", desc: "今日推荐。Kevin MacLeod 的一首慢速小品，约 54 拍/分钟，全长约 1 分 31 秒。弦乐和木管把和弦一块块轻轻推过去，开头有点暗，结尾慢慢透亮，像冬夜里走着走着，看见远处一盏灯。适合睡前、安静阅读和放空时听。来源 incompetech.com，CC-BY 4.0 授权，署名作者即可免费使用。" },
   { title: "Reminiscing", author: "Kevin MacLeod", date: "2026-12-20", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Reminiscing.mp3", desc: "今日推荐。Kevin MacLeod 的一首钢琴独奏小品，作者自己的介绍只有一句「简单，多半是五声音阶」。全长约 2 分 32 秒，速度舒缓，旋律像翻旧相册时想起的一件小事，不吵不闹。适合睡前、安静阅读和发呆时听。来源 incompetech.com，CC-BY 4.0 授权，署名作者即可免费使用。" },
   { title: "Water Lily", author: "Kevin MacLeod", date: "2026-12-19", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Water%20Lily.mp3", desc: "今日推荐。Kevin MacLeod 的一首慢速小品，钢琴打底，低音提琴和大提琴在下面轻轻托着，作者自己的描述只有一句「简单而优雅」。全长约 2 分 24 秒，速度很慢，像水面上一片睡莲慢慢展开。适合睡前、安静阅读和放空时听。来源 incompetech.com，CC-BY 4.0 授权，署名作者即可免费使用。" },
   { title: "Fresh Air", author: "Kevin MacLeod", date: "2026-12-18", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Fresh%20Air.mp3", desc: "今日推荐。Kevin MacLeod 的一首钢琴独奏小品，他自己说这是一次快速即兴，却意外地耐听。节奏很慢（约 44 拍/分钟），全长约 4 分 54 秒，像清晨推开窗吸进的第一口凉气。适合睡前、阅读和放空时听。来源 incompetech.com，CC-BY 4.0 授权，署名作者即可免费使用。" },
@@ -29,7 +30,7 @@ const tracks = [
 <a class="back" href="/">← 返回首页</a>
   <div class="pagecard">
     <h1>🎵 背景音乐</h1>
-    <p>每日推荐 1 首轻音乐，共 10 首，点按钮试听。右下角的碟片是随机播放：点一下播放/暂停，双击切到下一首。</p>
+    <p>每日推荐 1 首轻音乐，共 11 首，点按钮试听。右下角的碟片是随机播放：点一下播放/暂停，双击切到下一首。</p>
     {tracks.map((track) => (
       <div class="track">
         <button class="playbtn" aria-label={`播放 ${track.title}`}>▶</button>
@@ -37,6 +38,7 @@ const tracks = [
           <div class="tname">{track.title}</div>
           <div class="tauthor">{track.author ?? "Kevin MacLeod"}{track.date ? ` · 推荐于 ${track.date}` : ""}</div>
           {track.desc && <div class="tauthor" style="margin-top:6px;line-height:1.7">{track.desc}</div>}
+          {track.download && <div class="tauthor" style="margin-top:6px"><a href={track.download} download>⬇ 下载这首歌（NAS）</a></div>}
         </div>
         <audio preload="none" src={track.url}></audio>
       </div>
