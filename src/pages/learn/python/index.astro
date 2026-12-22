@@ -235,6 +235,29 @@ print(word[0:3], word[-3:])`,
 `,
     expect: "85.0",
   },
+  {
+    title: "第13课：文件读写",
+    intro: `<p><b>程序关掉，数据就没了？文件来帮忙。</b>前面写的程序，变量都住在内存里，程序一结束就全部消失。想把日记、成绩、游戏分数留到下次打开，就要写进文件里保存。文件就像一个笔记本：写进去的字不会自己消失，下次打开还能接着看。这一课学三件事：打开文件、往里写、读出来。</p><p><b>打开文件用 open()。</b>写法是 <code>open("日记.txt", "w")</code>：第一个是文件名，第二个是打开方式——<code>"w"</code> 是写入（write），文件不存在会自动新建，存在会先清空再写；<code>"r"</code> 是读取（read），文件必须已经存在；<code>"a"</code> 是追加（append），在文件末尾接着写，不清空以前的内容。记日记要用 a，用 w 会把昨天的日记擦掉，这是初学者最容易踩的坑。</p><p><b>用 with 打开，自动关门。</b>推荐写法是 <code>with open("日记.txt", "w") as f:</code>，下面缩进的代码里 f 就是这个文件，代码块一结束，Python 自动帮你关好文件，不用自己记着 close()。就像进图书馆自习，with 保证你走时把门带上。写内容用 <code>f.write("...")</code>，注意 write 不会自动换行，想换行要在字符串末尾加 <code>\n</code>。</p><p><b>读文件有三种读法。</b><code>f.read()</code> 一口气读完整个文件，返回一个大字符串；<code>f.readlines()</code> 按行读，返回一个列表，每一行是一个元素（末尾带着换行符，常用 <code>.strip()</code> 去掉）；也可以直接 <code>for line in f:</code> 一行一行读，文件很大时最省内存。读中文文件记得加 <code>encoding="utf-8"</code>，不然在有些电脑上会乱码。</p><p><b>逐行看示例：</b>先用 w 模式新建「日记.txt」，写入两行字；再用 a 模式追加第三行，证明旧内容还在；然后用 r 模式 read() 全部读出来打印；最后 readlines() 按行读，打印一共有几行、第一行是什么。运行后把文件名或内容改一改，再运行一次，看看文件里变成了什么。</p><p><b>常见错误：</b>用 w 模式写日记，把旧内容清空；读一个不存在的文件，报 FileNotFoundError（下一课学怎么处理）；write 忘了加换行符，几行字挤成一行；文件名写错或路径不对，文件建到了别的地方找不到。</p>`,
+    code: `with open("日记.txt", "w", encoding="utf-8") as f:
+    f.write("今天学了文件读写。\n")
+    f.write("写进去的字不会消失。\n")
+
+with open("日记.txt", "a", encoding="utf-8") as f:
+    f.write("这是追加的第三行。\n")
+
+with open("日记.txt", "r", encoding="utf-8") as f:
+    text = f.read()
+print(text)
+
+with open("日记.txt", "r", encoding="utf-8") as f:
+    lines = f.readlines()
+print("一共", len(lines), "行")
+print("第一行是：", lines[0].strip())`,
+    exercise: "练习：用 w 模式新建文件「分数.txt」，写入一行「最高分：100」并带换行符；再用 r 模式读出来，用 print 输出读到的内容（提示：读出的字符串末尾有换行符，用 .strip() 去掉再打印），应该是「最高分：100」。",
+    exerciseCode: `# 在下面写你的代码：先写入「分数.txt」，再读出来打印
+`,
+    expect: "最高分：100",
+  },
 ];
 ---
 <Layout title="🐍 Python 单例项目 · 交互式 Python" description="边学边练：浏览器里直接运行 Python 代码">
