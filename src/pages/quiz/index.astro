@@ -29,7 +29,7 @@ import Layout from "../../layouts/Layout.astro";
   <h2>我的测验记录</h2>
   <div id="history"><p class="sub">还没有记录。</p></div>
 </div>
-<style>
+<style is:global>
   .quizcard{max-width:980px;margin:0 auto}
   .sub{color:var(--muted);line-height:1.7}
   .libbox{margin:18px 0;border:1px solid #fed7aa;border-radius:16px;padding:14px 16px;background:#fffbeb}
@@ -57,9 +57,9 @@ import Layout from "../../layouts/Layout.astro";
   .qbox h2{margin:4px 0 8px}
   .prog{height:10px;background:#fde68a;border-radius:99px;overflow:hidden;margin:14px 0}
   .prog i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#ec4899);transition:width .3s}
-  .qbox h3{font-size:36px;line-height:1.55;margin:16px 0 8px}
+  .qbox h3{font-size:40px;line-height:1.55;margin:16px 0 8px}
   .opts{display:grid;grid-template-columns:1fr;gap:18px;margin-top:22px}
-  .opt{display:block;width:100%;text-align:left;background:#fff;color:#374151;border:2px solid #fde68a;border-radius:20px;padding:24px 26px;font-size:26px;line-height:1.55;min-height:84px}
+  .opt{display:block;width:100%;text-align:left;background:#fff;color:#374151;border:2px solid #fde68a;border-radius:20px;padding:26px 28px;font-size:28px;line-height:1.55;min-height:92px}
   .opt:hover{border-color:#f59e0b;background:#fffbeb}
   .result{text-align:center;padding:28px 18px}
   .result .emoji{font-size:64px}
@@ -76,7 +76,7 @@ import Layout from "../../layouts/Layout.astro";
   .card .st{font-size:13px;color:var(--muted)}
   .card button{width:100%;margin-top:10px;padding:10px;min-height:44px}
   .hist{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin:10px 0;line-height:1.7}
-  @media(max-width:640px){.qbox{padding:20px 16px}.qbox h3{font-size:32px;line-height:1.55}.opts{gap:16px}.opt{font-size:24px;padding:22px 20px;min-height:78px}.result h2{font-size:28px}.authform input{flex:1}.cards{grid-template-columns:1fr 1fr}.card{padding:12px}}
+  @media(max-width:640px){.qbox{padding:20px 16px}.qbox h3{font-size:36px;line-height:1.55}.opts{gap:16px}.opt{font-size:28px;padding:24px 20px;min-height:88px}.result h2{font-size:28px}.authform input{flex:1}.cards{grid-template-columns:1fr 1fr}.card{padding:12px}}
 </style>
 <script is:inline>
 (function(){
