@@ -1,0 +1,234 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+// 慢速英语：原创内容。理念：慢速朗读、不逐句翻译、简单英语解释英语、画面联想、跟读模仿。
+// 扩展：往 DAYS 数组加一天即可；后续每日更新可由每日任务往数组头部追加（等 mg 决定，不自动加定时任务）。
+---
+<Layout title="🐢 慢速英语 · 每日学习" description="慢速英语：停止翻译，听慢速朗读，用简单英语理解英语，画面联想，跟读模仿，建立英语思维">
+<a class="back" href="/learn/?stay=1">← 返回每日学习</a>
+<div class="pagecard se">
+  <h1>🐢 慢速英语</h1>
+  <p class="lead">Stop translating. Listen slowly, see the picture in your mind, and say it with me.</p>
+  <p class="lead-cn">停止逐句翻译：慢慢听，脑子里想画面，跟着读出来。先用简单英语懂英语，中文藏在下面，实在不懂再点开。</p>
+
+  <div class="days" id="se-days" role="tablist" aria-label="选择天数"></div>
+
+  <div class="scene"><span id="se-emoji"></span><div><h2 id="se-title"></h2><p id="se-scene"></p></div></div>
+
+  <div class="controls">
+    <div class="rates" aria-label="语速">
+      <button data-rate="0.6">🐢 0.6 慢</button>
+      <button data-rate="0.8" class="on">🚶 0.8 中</button>
+      <button data-rate="1">🏃 1.0 正常</button>
+    </div>
+    <button id="se-playall" class="big">▶ 全部慢速朗读</button>
+    <button id="se-stop" class="big ghost">⏹ 停止</button>
+  </div>
+
+  <ol class="lines" id="se-lines"></ol>
+
+  <div class="shadow">
+    <h2>🎙 跟读模仿</h2>
+    <p>点一句的「跟读」，先听，再大声读出来。可以录下自己的声音回放对比（浏览器支持时）。</p>
+    <div class="controls">
+      <button id="se-rec" class="big">● 开始录音</button>
+      <button id="se-playrec" class="big ghost" disabled>▶ 回放我的声音</button>
+    </div>
+    <p id="se-recmsg" class="tip"></p>
+  </div>
+
+  <button id="se-checkin" class="big checkin">✅ 今天学完了，打卡</button>
+  <p id="se-checkmsg" class="tip"></p>
+
+  <div class="how">
+    <h2>怎么学（每天 10 分钟）</h2>
+    <p>1️⃣ 先看画面提示，猜一猜发生了什么。<br>
+    2️⃣ 0.6 倍速听一遍，不看中文。<br>
+    3️⃣ 逐句跟读，模仿语调，录下来回放。<br>
+    4️⃣ 看简单英语解释，还是不懂再点开中文。<br>
+    5️⃣ 1.0 倍速再听一遍，打卡。</p>
+  </div>
+</div>
+
+<script is:inline>
+var DAYS = [
+ {title:"Day 1 · A Warm Morning", emoji:"🌅☕", scene:"Picture: the sun comes up. A cup of hot tea is on the table.", lines:[
+  {en:"The sun is coming up.", simple:"The sun is rising. A new day begins.", cn:"太阳升起来了。"},
+  {en:"I open the window and feel the cool air.", simple:"I open the window. The air is cool on my face.", cn:"我打开窗户，感到凉爽的空气。"},
+  {en:"A cup of hot tea is waiting for me.", simple:"Hot tea is ready. It is for me.", cn:"一杯热茶在等我。"},
+  {en:"Today is a new day, and I feel calm.", simple:"It is a new day. My heart is quiet and happy.", cn:"今天是新的一天，我感到平静。"}]},
+ {title:"Day 2 · The Little Cat", emoji:"🐱🧶", scene:"Picture: a small cat plays with a red ball of wool.", lines:[
+  {en:"A little cat is sitting by the door.", simple:"The cat is small. It sits near the door.", cn:"一只小猫坐在门边。"},
+  {en:"It sees a red ball and runs to it.", simple:"The cat sees the ball. It runs fast.", cn:"它看见一个红球，跑了过去。"},
+  {en:"The ball rolls under the chair.", simple:"The ball moves and goes under the chair.", cn:"球滚到了椅子下面。"},
+  {en:"The cat looks at me and says, help me.", simple:"The cat wants my help.", cn:"小猫看着我，好像在说帮帮我。"}]},
+ {title:"Day 3 · Rain on the Roof", emoji:"🌧🏠", scene:"Picture: rain falls on the roof. You are warm inside.", lines:[
+  {en:"Rain is falling on the roof.", simple:"Water falls from the sky onto the house.", cn:"雨落在屋顶上。"},
+  {en:"I hear a soft sound, tap, tap, tap.", simple:"The rain makes a quiet sound.", cn:"我听见轻轻的声音，嗒嗒嗒。"},
+  {en:"Inside the house, it is warm and dry.", simple:"In the house, I am warm. No rain touches me.", cn:"屋里温暖又干燥。"},
+  {en:"I read a book and drink warm milk.", simple:"I read. I drink milk. I feel safe.", cn:"我看书，喝着热牛奶。"}]},
+ {title:"Day 4 · Riding a Bike", emoji:"🚲🌳", scene:"Picture: you ride a bike under green trees.", lines:[
+  {en:"I ride my bike to the park.", simple:"I go to the park on my bike.", cn:"我骑自行车去公园。"},
+  {en:"The wind touches my face.", simple:"Moving air feels soft on my face.", cn:"风拂过我的脸。"},
+  {en:"Green trees stand on both sides of the road.", simple:"Trees are on the left and on the right.", cn:"绿树站在路的两边。"},
+  {en:"I go slowly and enjoy the ride.", simple:"I do not hurry. Riding makes me happy.", cn:"我慢慢骑，享受这段路。"}]},
+ {title:"Day 5 · Cooking Rice", emoji:"🍚🍳", scene:"Picture: rice cooks in a pot. Steam goes up.", lines:[
+  {en:"First, I wash the rice with clean water.", simple:"I put rice in water and clean it.", cn:"先用清水淘米。"},
+  {en:"Then I put the rice in the pot.", simple:"The rice goes into the cooking pot.", cn:"然后把米放进锅里。"},
+  {en:"White steam goes up, up, up.", simple:"Hot white air rises from the pot.", cn:"白色的蒸汽袅袅上升。"},
+  {en:"The rice smells good, and dinner is ready.", simple:"The smell is nice. We can eat now.", cn:"米饭闻起来很香，晚饭好了。"}]},
+ {title:"Day 6 · A Letter to a Friend", emoji:"✉️💌", scene:"Picture: you write a letter at a desk by the window.", lines:[
+  {en:"I sit at my desk and take a pen.", simple:"I sit down. I hold a pen in my hand.", cn:"我坐在桌前，拿起一支笔。"},
+  {en:"I write a letter to my old friend.", simple:"The letter is for a friend from long ago.", cn:"我给老朋友写一封信。"},
+  {en:"I tell him about my life and my family.", simple:"I write about my days and the people I love.", cn:"我告诉他我的生活和家人。"},
+  {en:"Words on paper can travel very far.", simple:"A letter can go to a far place.", cn:"纸上的文字能走很远。"}]},
+ {title:"Day 7 · Looking at the Stars", emoji:"⭐🌙", scene:"Picture: night sky, many stars, a quiet moon.", lines:[
+  {en:"At night, I look up at the sky.", simple:"It is night. I look at the sky above me.", cn:"夜里，我抬头看天空。"},
+  {en:"Many small stars are shining.", simple:"The stars give light. They look small and bright.", cn:"许多小星星在闪烁。"},
+  {en:"The moon is round and quiet.", simple:"The moon is a circle. The night is quiet.", cn:"月亮圆圆的，夜很安静。"},
+  {en:"I make a wish and smile.", simple:"I hope for something good. I smile.", cn:"我许了个愿，笑了。"}]}
+];
+var dayIdx = Math.min(DAYS.length - 1, Math.max(0, (new Date().getDate() - 1) % DAYS.length));
+var rate = 0.8, playing = false;
+var $ = function (id) { return document.getElementById(id); };
+function speak(text, done) {
+  if (!("speechSynthesis" in window)) { $("se-recmsg").textContent = "这个浏览器不支持朗读，换 Safari/Chrome 试试。"; if (done) done(); return; }
+  var u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US"; u.rate = rate;
+  var vs = speechSynthesis.getVoices().filter(function (v) { return /^en/i.test(v.lang); });
+  if (vs.length) u.voice = vs[0];
+  u.onend = function () { if (done) done(); };
+  u.onerror = function () { if (done) done(); };
+  speechSynthesis.speak(u);
+}
+function renderDays() {
+  $("se-days").innerHTML = DAYS.map(function (d, i) {
+    return '<button role="tab" data-day="' + i + '" class="' + (i === dayIdx ? "on" : "") + '">Day ' + (i + 1) + "</button>";
+  }).join("");
+  Array.prototype.forEach.call($("se-days").querySelectorAll("button"), function (b) {
+    b.onclick = function () { dayIdx = +b.getAttribute("data-day"); stopAll(); render(); };
+  });
+}
+function render() {
+  var d = DAYS[dayIdx];
+  renderDays();
+  $("se-emoji").textContent = d.emoji;
+  $("se-title").textContent = d.title;
+  $("se-scene").textContent = d.scene;
+  $("se-lines").innerHTML = d.lines.map(function (l, i) {
+    return '<li><p class="en">' + l.en + '</p><p class="simple">💡 ' + l.simple + '</p>' +
+      '<div class="row"><button data-play="' + i + '">🔊 听一句</button>' +
+      '<button data-shadow="' + i + '">🎙 跟读</button>' +
+      '<button data-cn="' + i + '">中文</button></div>' +
+      '<p class="cn" id="se-cn-' + i + '" hidden>' + l.cn + "</p></li>";
+  }).join("");
+  Array.prototype.forEach.call($("se-lines").querySelectorAll("[data-play]"), function (b) {
+    b.onclick = function () { stopAll(); speak(d.lines[+b.getAttribute("data-play")].en); };
+  });
+  Array.prototype.forEach.call($("se-lines").querySelectorAll("[data-shadow]"), function (b) {
+    b.onclick = function () {
+      stopAll();
+      var t = d.lines[+b.getAttribute("data-shadow")].en;
+      speak(t, function () { $("se-recmsg").textContent = "现在大声跟读： " + t; });
+    };
+  });
+  Array.prototype.forEach.call($("se-lines").querySelectorAll("[data-cn]"), function (b) {
+    b.onclick = function () { var p = $("se-cn-" + b.getAttribute("data-cn")); p.hidden = !p.hidden; };
+  });
+  updateCheckin();
+}
+function stopAll() { playing = false; if ("speechSynthesis" in window) speechSynthesis.cancel(); }
+$("se-stop").onclick = stopAll;
+$("se-playall").onclick = function () {
+  stopAll(); playing = true;
+  var lines = DAYS[dayIdx].lines, i = 0;
+  (function next() {
+    if (!playing || i >= lines.length) { playing = false; return; }
+    speak(lines[i++].en, function () { setTimeout(next, 600); });
+  })();
+};
+Array.prototype.forEach.call(document.querySelectorAll("[data-rate]"), function (b) {
+  b.onclick = function () {
+    rate = +b.getAttribute("data-rate");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-rate]"), function (x) { x.classList.toggle("on", x === b); });
+  };
+});
+/* 跟读录音回放 */
+var rec = null, chunks = [], recUrl = "";
+$("se-rec").onclick = function () {
+  if (rec && rec.state === "recording") { rec.stop(); return; }
+  if (!navigator.mediaDevices || !window.MediaRecorder) {
+    $("se-recmsg").textContent = "这个浏览器不支持录音，可以直接大声跟读。"; return;
+  }
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+    chunks = []; rec = new MediaRecorder(stream);
+    rec.ondataavailable = function (e) { chunks.push(e.data); };
+    rec.onstop = function () {
+      stream.getTracks().forEach(function (t) { t.stop(); });
+      if (recUrl) URL.revokeObjectURL(recUrl);
+      recUrl = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || "audio/webm" }));
+      $("se-playrec").disabled = false;
+      $("se-rec").textContent = "● 开始录音";
+      $("se-recmsg").textContent = "录好了，点回放听听自己的声音。";
+    };
+    rec.start();
+    $("se-rec").textContent = "⏹ 停止录音";
+    $("se-recmsg").textContent = "正在录音，大声读出来…";
+  }).catch(function () { $("se-recmsg").textContent = "没拿到麦克风权限，可以直接大声跟读。"; });
+};
+$("se-playrec").onclick = function () { if (recUrl) new Audio(recUrl).play(); };
+/* 打卡：本机记录 + 统一账号（登录后同步到成绩/学习记录） */
+function todayKey() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+function checkins() { try { return JSON.parse(localStorage.getItem("slow-english-checkins") || "[]"); } catch (e) { return []; } }
+function updateCheckin() {
+  var done = checkins().indexOf(todayKey()) >= 0;
+  $("se-checkin").textContent = done ? "✅ 今天已打卡，明天见" : "✅ 今天学完了，打卡";
+  $("se-checkmsg").textContent = "已打卡 " + checkins().length + " 天" + (window.LearnAccount && LearnAccount.token() ? "，记录同步到你的账号。" : "。登录每日学习账号后可同步记录。");
+}
+$("se-checkin").onclick = function () {
+  var list = checkins();
+  if (list.indexOf(todayKey()) < 0) {
+    list.push(todayKey());
+    try { localStorage.setItem("slow-english-checkins", JSON.stringify(list)); } catch (e) {}
+    if (window.LearnAccount) LearnAccount.record("slow", { score: 10, correct: DAYS[dayIdx].lines.length, wrong: 0 });
+  }
+  updateCheckin();
+};
+render();
+if ("speechSynthesis" in window) speechSynthesis.getVoices();
+</script>
+<script is:inline src="/learn-account.js"></script>
+<script src="/study-guard.js" defer></script>
+
+<style is:global>
+  .se{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  .se .lead{font-size:20px;line-height:1.7;font-weight:700;color:#92400e}
+  .se .lead-cn{font-size:16.5px;line-height:1.85;color:#4b5563}
+  .se .days{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+  .se .days button{min-height:52px;padding:12px 20px;font-size:17px;font-weight:700;border-radius:999px;border:2px solid #f59e0b;background:#fff;cursor:pointer}
+  .se .days button.on{background:#f59e0b;color:#fff}
+  .se .scene{display:flex;gap:16px;align-items:center;background:linear-gradient(160deg,#fff7ed,#ffedd5);border-radius:20px;padding:20px;margin:14px 0}
+  .se .scene span{font-size:52px}
+  .se .scene h2{margin:0 0 6px;font-size:24px}
+  .se .scene p{margin:0;font-size:17px;line-height:1.7;color:#374151}
+  .se .controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:16px 0}
+  .se .rates{display:flex;gap:8px;flex-wrap:wrap}
+  .se .rates button{min-height:52px;padding:12px 18px;font-size:16.5px;font-weight:700;border-radius:999px;border:2px solid #f59e0b;background:#fff;cursor:pointer}
+  .se .rates button.on{background:#f59e0b;color:#fff}
+  .se .big{min-height:58px;padding:14px 28px;font-size:18px;font-weight:800;border-radius:999px;border:none;background:#ea580c;color:#fff;cursor:pointer}
+  .se .big.ghost{background:#fff;color:#ea580c;border:2px solid #ea580c}
+  .se .big:disabled{opacity:.45}
+  .se .lines{padding-left:26px}
+  .se .lines li{background:rgba(255,253,248,.95);border:1px solid rgba(180,83,9,.12);border-radius:18px;padding:18px;margin:14px 0}
+  .se .en{font-size:26px;line-height:1.55;font-weight:700;margin:0 0 8px}
+  .se .simple{font-size:18px;line-height:1.7;color:#065f46;margin:0 0 12px}
+  .se .cn{font-size:17px;color:#6b7280;margin:12px 0 0}
+  .se .row{display:flex;gap:10px;flex-wrap:wrap}
+  .se .row button{min-height:52px;padding:12px 22px;font-size:16.5px;font-weight:700;border-radius:999px;border:2px solid #f59e0b;background:#fff;cursor:pointer}
+  .se .shadow,.se .how{background:rgba(255,247,237,.9);border-radius:20px;padding:20px;margin:22px 0}
+  .se .shadow h2,.se .how h2{margin-top:0;font-size:22px}
+  .se .shadow p,.se .how p{font-size:16.5px;line-height:1.9}
+  .se .checkin{width:100%;margin-top:10px}
+  .se .tip{font-size:15.5px;color:#6b7280;line-height:1.7}
+  @media(max-width:640px){.se .en{font-size:23px}.se .scene{flex-direction:column;text-align:center}.se .big{width:100%}}
+</style>
+</Layout>
