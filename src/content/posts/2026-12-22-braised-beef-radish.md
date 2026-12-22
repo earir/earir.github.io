@@ -21,7 +21,7 @@ source: "https://www.pexels.com"
 4. 大火煮开转最小火，盖盖炖 60 分钟。中间看一次，水少了补热水。
 5. 白萝卜去皮切滚刀块，下锅再炖 25 分钟，萝卜用筷子能轻松扎透就好。最后加盐调味，大火收一收汤，撒葱花出锅。
 
-![炖好的牛腩装盘](https://images.pexels.com/photos/34636420/pexels-photo-34636420.jpeg?auto=compress&cs=tinysrgb&w=1200)
+![砂锅里的萝卜炖牛腩，牛腩块和白萝卜块同锅](https://media.earir.com/images/2026/12/braised-beef-radish-20261222.webp)
 
 ## 新手避坑
 
@@ -29,4 +29,4 @@ source: "https://www.pexels.com"
 
 冬至夜，砂锅端上桌，热气往上冒，这就是冬天最实在的仪式感。
 
-图片来源：Pexels 免费图库。
+头图来源：Pexels 免费图库；正文成品图为 AI 生成示意图。
