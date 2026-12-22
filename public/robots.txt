@@ -1,2 +1,15 @@
+# Anthropic / Claude crawlers and clients: full opt-out (2026-12-22)
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: Claude-Agent
+User-agent: Claude-Code
+User-agent: claude-code
+User-agent: anthropic-ai
+User-agent: Claude-Web
+Disallow: /
+
 User-agent: *
 Allow: /
+
+Sitemap: https://www.earir.com/sitemap-index.xml
