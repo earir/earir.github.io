@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>像素星球 · 测试页</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#0a0a1f;color:#e0e7ff;min-height:100vh;overflow-x:hidden}
+canvas#game{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.scan{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 2px,transparent 2px 4px);z-index:3}
+main{position:relative;z-index:2;max-width:900px;margin:0 auto;padding:9vh 20px 30px;text-align:center}
+.kicker{letter-spacing:5px;font-size:14px;color:#67e8f9}
+h1{font-size:clamp(44px,11vw,88px);letter-spacing:8px;margin:16px 0 12px;color:#fde68a;
+ text-shadow:4px 4px 0 #db2777,8px 8px 0 rgba(0,0,0,.55)}
+.sub{font-size:clamp(16px,3.6vw,20px);line-height:1.9;max-width:620px;margin:0 auto;text-shadow:2px 2px 0 rgba(0,0,0,.7)}
+.hud{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:40px 0 8px}
+.hud div{background:rgba(10,10,31,.78);border:3px solid #67e8f9;box-shadow:5px 5px 0 rgba(0,0,0,.55);padding:14px 20px;min-width:150px}
+.hud b{display:block;font-size:27px;color:#fde68a}.hud span{font-size:14px;color:#a5b4fc}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px;margin-top:26px;text-align:left}
+.card{background:rgba(17,24,39,.86);border:3px solid #4f46e5;box-shadow:6px 6px 0 rgba(0,0,0,.55);padding:22px}
+.card h2{font-size:21px;margin-bottom:8px;color:#f9a8d4}.card p{line-height:1.85;font-size:15.5px;color:#c7d2fe}
+.blink{margin-top:34px;font-size:17px;letter-spacing:3px;color:#fde68a;animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+nav{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:28px 16px 48px}
+nav a{color:#e0e7ff;text-decoration:none;border:3px solid #4f46e5;background:rgba(10,10,31,.85);padding:10px 16px;font-size:15px;box-shadow:4px 4px 0 rgba(0,0,0,.55)}
+nav a.on{background:#fde68a;color:#111827;border-color:#fde68a;font-weight:700}
+</style></head><body>
+<canvas id="game" width="240" height="160"></canvas><div class="scan"></div>
+<main>
+<div class="kicker">TEST 04 · PIXEL</div>
+<h1>像素星球</h1>
+<p class="sub">小时候游戏厅的味道：方块山、方块月亮，还有一架小飞船在星空里慢慢飞。背景是代码逐个像素画的。</p>
+<div class="hud">
+<div><b>⭐ 12800</b><span>得分 SCORE</span></div>
+<div><b>❤️ ×3</b><span>生命 LIFE</span></div>
+<div><b>🪙 ×42</b><span>金币 COIN</span></div>
+</div>
+<div class="cards">
+<div class="card"><h2>👾 方块怪</h2><p>像素风的秘诀是格子要大、颜色要少，一眼回到红白机年代。</p></div>
+<div class="card"><h2>🚀 小飞船</h2><p>飞船在背景里上下浮动，尾巴还会喷火，仔细看。</p></div>
+<div class="card"><h2>🕹️ 街机感</h2><p>标题的双色阴影和扫描线，都是老街机屏幕的记号。</p></div>
+</div>
+<div class="blink">▶ PRESS START 开始游戏</div>
+</main>
+<nav>
+<a href="/test/">🧪 测试页</a><a href="/test/aurora/">🌌 极光</a><a href="/test/glass/">🫧 玻璃</a><a href="/test/ink/">🏮 水墨</a><a class="on" href="/test/pixel/">👾 像素</a><a href="/test/neon/">🌆 霓虹</a>
+</nav>
+<script>
+(function(){var c=document.getElementById('game'),x=c.getContext('2d');x.imageSmoothingEnabled=false;
+var stars=[];for(var i=0;i<90;i++)stars.push({x:Math.random()*240,y:Math.random()*105,c:['#fff','#67e8f9','#f9a8d4','#fde68a'][i%4]});
+function px(a,b,w,h,col){x.fillStyle=col;x.fillRect(a|0,b|0,w,h);}
+function draw(t){
+ var g=x.createLinearGradient(0,0,0,160);g.addColorStop(0,'#0a0a2e');g.addColorStop(.65,'#1e1b4b');g.addColorStop(1,'#312e81');
+ x.fillStyle=g;x.fillRect(0,0,240,160);
+ stars.forEach(function(s,i){if((t/500+i)%3<2.4)px(s.x,s.y,1.6,1.6,s.c);});
+ // pixel moon
+ px(196,16,22,22,'#fde68a');px(192,20,30,14,'#fde68a');px(200,12,14,30,'#fde68a');
+ px(202,22,4,4,'#f59e0b');px(212,30,3,3,'#f59e0b');
+ // mountains (stepped)
+ x.fillStyle='#1e293b';
+ var peaks=[[0,118,60,64],[44,118,58,86],[96,118,64,58],[150,118,56,80],[198,118,52,66]];
+ peaks.forEach(function(p){for(var s=0;s<7;s++){var w=p[2]*(1-s/7.5);px(p[0]+(p[2]-w)/2,p[1]-p[3]*(s+1)/7,w,p[3]/7+1,'#1e293b');}});
+ // ground blocks
+ for(var gx=0;gx<240;gx+=12){px(gx,128,12,10,'#166534');px(gx,128,12,3,'#22c55e');px(gx,138,12,22,'#78350f');px(gx+2,144,3,3,'#92400e');px(gx+7,152,3,3,'#92400e');}
+ // coins
+ for(var k=0;k<5;k++){var cy=104+Math.sin(t/350+k)*3;px(30+k*44,cy,7,7,'#facc15');px(32+k*44,cy+2,3,3,'#fef08a');}
+ // ship
+ var sx=52+Math.sin(t/1600)*26,sy=52+Math.sin(t/420)*5;
+ px(sx,sy,26,7,'#e5e7eb');px(sx+6,sy-6,13,6,'#93c5fd');px(sx+2,sy+7,7,4,'#ef4444');px(sx+18,sy+7,7,4,'#ef4444');
+ px(sx-7,sy+1,7,5,'#f59e0b');px(sx-12-Math.random()*5,sy+2,6,3,'#facc15');
+ requestAnimationFrame(draw);}
+requestAnimationFrame(draw);})();
+</script>
+</body></html>

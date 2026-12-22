@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>极光之夜 · 测试页</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#020617;color:#ecfeff;overflow-x:hidden;min-height:100vh}
+canvas#sky{position:fixed;inset:0;width:100%;height:100%}
+.aurora{position:fixed;inset:-20% -10% auto;height:75vh;pointer-events:none;filter:blur(38px);opacity:.85;
+ background:linear-gradient(100deg,transparent 5%,rgba(52,255,170,.55) 28%,rgba(56,189,248,.5) 48%,rgba(168,85,247,.45) 68%,transparent 92%);
+ transform:skewY(-7deg);animation:sway 11s ease-in-out infinite alternate}
+.aurora.b{top:6vh;opacity:.5;animation-duration:15s;animation-direction:alternate-reverse}
+@keyframes sway{from{transform:skewY(-7deg) translateX(-4%) scaleY(.92)}to{transform:skewY(-4deg) translateX(4%) scaleY(1.12)}}
+main{position:relative;z-index:2;max-width:860px;margin:0 auto;padding:16vh 22px 40px;text-align:center}
+.kicker{letter-spacing:6px;font-size:14px;color:#a5f3fc}
+h1{font-size:clamp(46px,11vw,92px);letter-spacing:10px;margin:18px 0 14px;text-shadow:0 0 34px rgba(52,255,170,.65),0 4px 30px rgba(0,0,0,.6)}
+.sub{font-size:clamp(17px,3.4vw,21px);line-height:1.9;color:#cffafe;max-width:620px;margin:0 auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:16px;margin:52px 0 10px;text-align:left}
+.card{background:rgba(8,47,73,.42);border:1px solid rgba(165,243,252,.28);border-radius:20px;padding:22px;backdrop-filter:blur(10px)}
+.card h2{font-size:21px;margin-bottom:8px}.card p{color:#bae6fd;line-height:1.8;font-size:15.5px}
+.mountains{position:fixed;left:0;right:0;bottom:0;height:26vh;z-index:1;pointer-events:none}
+nav{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:26px 18px 46px}
+nav a{color:#ecfeff;text-decoration:none;border:1px solid rgba(165,243,252,.45);border-radius:999px;padding:10px 18px;background:rgba(8,47,73,.5);font-size:15px}
+nav a.on{background:#0e7490}
+</style></head><body>
+<canvas id="sky"></canvas><div class="aurora"></div><div class="aurora b"></div>
+<svg class="mountains" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0 320 L180 130 L330 235 L520 80 L700 220 L900 60 L1080 210 L1260 110 L1440 240 L1440 320Z" fill="#04121f"/>
+<path d="M470 118 L520 80 L575 122 L545 112 L520 128 L495 110Z M845 102 L900 60 L958 106 L925 94 L900 112 L872 92Z" fill="#e0f2fe" opacity=".9"/>
+</svg>
+<main>
+<div class="kicker">TEST 01 · AURORA</div>
+<h1>极光之夜</h1>
+<p class="sub">把日子过慢一点，连夜空都可以慢慢看。绿色的光在天上流动，星星一颗一颗亮起来，雪山在下面安安静静。</p>
+<div class="cards">
+<div class="card"><h2>🌌 光的河流</h2><p>极光是太阳风撞进大气层画出的光带，绿得像翡翠，动起来像绸缎。</p></div>
+<div class="card"><h2>⭐ 星星作伴</h2><p>这一页的星星是代码一颗颗画的，还会轻轻眨眼，不用任何图片。</p></div>
+<div class="card"><h2>🏔️ 雪山压阵</h2><p>山顶留了雪，画面才有远近。华丽归华丽，字还是要看得清。</p></div>
+</div>
+</main>
+<nav>
+<a href="/test/">🧪 测试页</a><a class="on" href="/test/aurora/">🌌 极光</a><a href="/test/glass/">🫧 玻璃</a><a href="/test/ink/">🏮 水墨</a><a href="/test/pixel/">👾 像素</a><a href="/test/neon/">🌆 霓虹</a>
+</nav>
+<script>
+(function(){var c=document.getElementById('sky'),x=c.getContext('2d'),stars=[];
+function size(){c.width=innerWidth;c.height=innerHeight;stars=[];
+for(var i=0;i<Math.min(260,innerWidth/4);i++)stars.push({x:Math.random()*c.width,y:Math.random()*c.height*.85,r:Math.random()*1.6+.4,p:Math.random()*6.28});}
+size();addEventListener('resize',size);
+(function draw(t){x.clearRect(0,0,c.width,c.height);
+var g=x.createLinearGradient(0,0,0,c.height);g.addColorStop(0,'#020617');g.addColorStop(.6,'#06202e');g.addColorStop(1,'#04121f');
+x.fillStyle=g;x.fillRect(0,0,c.width,c.height);
+stars.forEach(function(s){var a=.45+.55*Math.abs(Math.sin(t/900+s.p));x.globalAlpha=a;x.fillStyle='#e0faff';
+x.beginPath();x.arc(s.x,s.y,s.r,0,6.29);x.fill();});
+x.globalAlpha=1;requestAnimationFrame(draw);})(0);})();
+</script>
+</body></html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>测试页 · earir</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#0b0e1a;color:#eef0ff;min-height:100vh;padding:36px 20px 60px}
+.wrap{max-width:920px;margin:0 auto}
+h1{font-size:clamp(32px,6vw,48px);letter-spacing:2px}
+.sub{color:#aab0d8;font-size:17px;line-height:1.8;margin:12px 0 30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:18px}
+a.card{display:block;text-decoration:none;color:inherit;border-radius:22px;padding:26px 24px;min-height:170px;position:relative;overflow:hidden;
+ border:1px solid rgba(255,255,255,.16);transition:transform .25s,box-shadow .25s}
+a.card:hover{transform:translateY(-5px);box-shadow:0 24px 44px -16px rgba(0,0,0,.65)}
+.card .no{font-size:13px;letter-spacing:3px;opacity:.85}
+.card h2{font-size:27px;margin:10px 0 8px}
+.card p{font-size:15.5px;line-height:1.75;opacity:.92}
+.c1{background:linear-gradient(150deg,#052e2b,#065f46 45%,#1e3a8a)}
+.c2{background:linear-gradient(150deg,#7c3aed,#db2777 60%,#f59e0b)}
+.c3{background:linear-gradient(160deg,#f5efe0,#e7dcc3);color:#292524}
+.c4{background:linear-gradient(160deg,#111827,#1e1b4b);image-rendering:pixelated}
+.c5{background:linear-gradient(160deg,#0f0529,#3b0764 55%,#831843)}
+.foot{margin-top:34px;color:#7c83ad;font-size:14.5px;line-height:1.8}
+.foot a{color:#a5b4fc}
+</style></head><body><div class="wrap">
+<h1>🧪 测试页</h1>
+<p class="sub">这里是 mg 的试验区：五种完全不同风格的华丽页面，看看哪种感觉对。正式网站还是温暖好读的样子，华丽只放这里。</p>
+<div class="grid">
+<a class="card c1" href="/test/aurora/"><div class="no">01 · AURORA</div><h2>🌌 极光之夜</h2><p>流动的极光、满天星斗，雪山剪影压阵。</p></a>
+<a class="card c2" href="/test/glass/"><div class="no">02 · GLASS</div><h2>🫧 玻璃拟态</h2><p>彩色光球后面，磨砂玻璃卡片层层叠叠。</p></a>
+<a class="card c3" href="/test/ink/"><div class="no">03 · INK</div><h2>🏮 水墨山水</h2><p>宣纸、远山、红印章，竖排题字。</p></a>
+<a class="card c4" href="/test/pixel/"><div class="no">04 · PIXEL</div><h2>👾 像素星球</h2><p>复古街机像素风，星空和方块地形。</p></a>
+<a class="card c5" href="/test/neon/"><div class="no">05 · NEON</div><h2>🌆 霓虹大道</h2><p>赛博落日、透视网格，发光大字。</p></a>
+</div>
+<p class="foot">每个页面底部都能跳到其他四种风格。<a href="/">← 回首页</a></p>
+</div></body></html>

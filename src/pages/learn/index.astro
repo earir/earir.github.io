@@ -22,12 +22,6 @@ const subjects = [
     href: "/learn/python/",
   },
   {
-    icon: "📓",
-    title: "Python 互动笔记本",
-    desc: "Livebook 风格：一格讲解一格代码，浏览器里真运行 Python，变量跨格共享，改完就能看结果。",
-    href: "/learn/notebook/",
-  },
-  {
     icon: "💧",
     title: "Elixir 互动笔记本（体验版）",
     desc: "Livebook 风格：一格讲解一格代码，浏览器模拟运行 Elixir 入门子集，先看看什么样、以后可以学。",
@@ -69,12 +63,6 @@ const subjects = [
     desc: "刚入门从初级开始对弈，赢一局升一级，带规则讲解和提示。",
     href: "/chess/",
   },
-  {
-    icon: "🏮",
-    title: "历史音频",
-    desc: "中华上下五千年、吕思勉中国通史、央视中国通史：从盘古开天辟地听到近代，睡前 2–3 集。",
-    href: "/learn/history-audio/",
-  },
 ];
 
 // 以后要加的科目先占位，内容做好后填上 href 移到 subjects 里
@@ -113,4 +101,17 @@ const upcoming = [
   });
 </script>
 <script src="/study-guard.js" defer></script>
+<style>
+  /* 2026-12-22 界面小改：借鉴 MengTo beautiful-shadows 分层阴影 + design-first 层级，只动质感不动功能 */
+  .topics{gap:14px}
+  .topic{border:1px solid rgba(180,83,9,.10);border-radius:18px;padding:18px;background:rgba(255,253,248,.92);
+    box-shadow:0 0 0 1px rgba(120,72,20,.04),0 1px 1px -.5px rgba(120,72,20,.05),0 3px 3px -1.5px rgba(120,72,20,.05),0 6px 6px -3px rgba(120,72,20,.05),0 12px 12px -6px rgba(120,72,20,.06),0 24px 24px -12px rgba(120,72,20,.06);
+    transition:transform .2s ease,box-shadow .2s ease}
+  a.topic:hover,a.topic:focus-visible{transform:translateY(-3px);
+    box-shadow:0 0 0 1px rgba(180,83,9,.14),0 2px 2px -1px rgba(120,72,20,.06),0 6px 6px -3px rgba(120,72,20,.07),0 14px 14px -7px rgba(120,72,20,.08),0 28px 28px -14px rgba(120,72,20,.10)}
+  .topic .icon{width:52px;height:52px;font-size:26px;border-radius:14px;
+    background:linear-gradient(160deg,#fff7ed,#ffedd5);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 6px rgba(180,83,9,.12)}
+  .topic h3{font-size:18px;margin:0 0 4px;letter-spacing:.5px}
+  .topic p{font-size:14.5px;line-height:1.65;color:#4b5563}
+</style>
 </Layout>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>水墨山水 · 测试页</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Songti SC","STSong","SimSun",serif;color:#292524;min-height:100vh;overflow-x:hidden;
+ background:radial-gradient(1200px 600px at 80% -10%,#fffaf0,transparent),linear-gradient(180deg,#f7f1e1,#efe5cf);padding:34px 20px 50px}
+.wrap{max-width:940px;margin:0 auto;position:relative}
+.kicker{letter-spacing:8px;font-size:14px;color:#78716c;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.hero{display:flex;gap:26px;align-items:flex-start;margin-top:16px}
+.vertical{writing-mode:vertical-rl;font-size:clamp(40px,9vw,72px);letter-spacing:16px;line-height:1.25;font-weight:700}
+.seal{display:inline-block;background:#b91c1c;color:#fff7ed;font-size:19px;letter-spacing:4px;padding:10px 8px;border-radius:6px;
+ writing-mode:vertical-rl;box-shadow:0 6px 16px -6px rgba(185,28,28,.55);transform:rotate(-2deg)}
+.intro{flex:1;min-width:0;padding-top:10px}
+.intro p{font-size:clamp(17px,3.6vw,20px);line-height:2.05;color:#44403c}
+.painting{margin:34px 0 8px;border:10px solid #fffdf6;outline:1px solid #d6c9a8;border-radius:4px;
+ box-shadow:0 30px 60px -24px rgba(87,64,35,.45);background:#f3ead3}
+.painting svg{display:block;width:100%;height:auto}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:18px;margin-top:26px}
+.col{background:rgba(255,253,246,.78);border:1px solid #e2d5b8;border-radius:14px;padding:24px;
+ box-shadow:0 2px 3px rgba(87,64,35,.06),0 14px 28px -16px rgba(87,64,35,.28)}
+.col h2{font-size:23px;letter-spacing:3px;margin-bottom:10px}
+.col p{line-height:1.95;font-size:16px;color:#44403c}
+nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:36px 6px 6px;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+nav a{color:#57534e;text-decoration:none;border:1px solid #d6c9a8;border-radius:999px;padding:10px 18px;background:rgba(255,253,246,.85);font-size:15px}
+nav a.on{background:#292524;color:#f7f1e1;border-color:#292524}
+</style></head><body><div class="wrap">
+<div class="kicker">TEST 03 · INK</div>
+<div class="hero">
+<div class="vertical">水墨山水</div>
+<div class="intro">
+<p>宣纸铺开，远山一层淡过一层，江上有一叶小舟。这一页不用照片，山、水、云、舟全是代码画的线条和色块，留白就是呼吸。</p>
+<p style="margin-top:14px">华丽不一定是发光，也可以是安静。字竖着排，印章盖在旁边，味道就出来了。</p>
+</div>
+<div class="seal">治愈生活</div>
+</div>
+<div class="painting">
+<svg viewBox="0 0 1200 520" role="img" aria-label="水墨山水画：远山、江水与小舟">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8f2df"/><stop offset="1" stop-color="#e9dfc6"/></linearGradient>
+<linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#57534e" stop-opacity=".28"/><stop offset="1" stop-color="#57534e" stop-opacity=".08"/></linearGradient>
+<linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#44403c" stop-opacity=".5"/><stop offset="1" stop-color="#44403c" stop-opacity=".14"/></linearGradient>
+<linearGradient id="m3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#292524" stop-opacity=".82"/><stop offset="1" stop-color="#292524" stop-opacity=".35"/></linearGradient>
+</defs>
+<rect width="1200" height="520" fill="url(#sky)"/>
+<circle cx="980" cy="105" r="46" fill="#dc2626" opacity=".82"/>
+<path d="M0 300 L180 150 L330 260 L520 110 L700 255 L880 140 L1050 260 L1200 175 L1200 520 L0 520Z" fill="url(#m1)"/>
+<ellipse cx="300" cy="240" rx="330" ry="34" fill="#fffdf6" opacity=".55"/>
+<path d="M0 370 L230 225 L420 340 L640 205 L850 345 L1020 250 L1200 345 L1200 520 L0 520Z" fill="url(#m2)"/>
+<ellipse cx="760" cy="330" rx="380" ry="30" fill="#fffdf6" opacity=".5"/>
+<path d="M0 520 L0 440 L260 330 L470 445 L700 350 L940 460 L1200 390 L1200 520Z" fill="url(#m3)"/>
+<g stroke="#292524" stroke-width="3" fill="none" stroke-linecap="round" opacity=".75">
+<path d="M250 120 q14 -12 28 0 q14 -12 28 0"/><path d="M340 92 q11 -10 22 0 q11 -10 22 0"/><path d="M180 160 q10 -9 20 0 q10 -9 20 0"/>
+</g>
+<g>
+<path d="M520 452 q70 22 150 0 l-18 20 q-57 12 -114 0Z" fill="#1c1917"/>
+<rect x="588" y="404" width="5" height="50" fill="#1c1917"/>
+<path d="M593 406 L650 448 L593 448Z" fill="#fffdf6" opacity=".92"/>
+<circle cx="566" cy="430" r="8" fill="#1c1917"/><path d="M566 438 l-4 16 h10 l-2 -16Z" fill="#1c1917"/>
+<path d="M480 486 q60 -10 120 0 M640 492 q70 -10 140 0" stroke="#78716c" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>
+</g>
+<g fill="#1c1917" opacity=".85">
+<path d="M96 470 l10 -58 10 58Z"/><path d="M128 478 l8 -44 8 44Z"/><path d="M1050 452 l11 -64 11 64Z"/><path d="M1086 462 l8 -46 8 46Z"/>
+</g>
+</svg>
+</div>
+<div class="cols">
+<div class="col"><h2>远山</h2><p>三层山，墨色一层比一层重，远近就出来了。云雾横在山腰，遮一半露一半。</p></div>
+<div class="col"><h2>江舟</h2><p>一叶扁舟，一个渔翁。不用画脸，意境全在留白里。</p></div>
+<div class="col"><h2>印章</h2><p>红印是整页唯一的艳色，盖下去，画就有了落款。</p></div>
+</div>
+<nav>
+<a href="/test/">🧪 测试页</a><a href="/test/aurora/">🌌 极光</a><a href="/test/glass/">🫧 玻璃</a><a class="on" href="/test/ink/">🏮 水墨</a><a href="/test/pixel/">👾 像素</a><a href="/test/neon/">🌆 霓虹</a>
+</nav>
+</div></body></html>

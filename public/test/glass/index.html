@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>玻璃拟态 · 测试页</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh;color:#fff;overflow-x:hidden;
+ background:linear-gradient(150deg,#312e81,#7c3aed 42%,#db2777 75%,#f59e0b);padding:34px 20px 50px}
+.orb{position:fixed;border-radius:50%;filter:blur(2px);pointer-events:none;opacity:.85}
+.o1{width:46vmin;height:46vmin;left:-10vmin;top:-8vmin;background:radial-gradient(circle at 32% 30%,#fde68a,#f59e0b 62%,transparent 72%);animation:float 9s ease-in-out infinite alternate}
+.o2{width:52vmin;height:52vmin;right:-14vmin;top:22vh;background:radial-gradient(circle at 35% 30%,#a5f3fc,#06b6d4 60%,transparent 72%);animation:float 12s ease-in-out infinite alternate-reverse}
+.o3{width:38vmin;height:38vmin;left:16vw;bottom:-14vmin;background:radial-gradient(circle at 35% 30%,#fbcfe8,#ec4899 62%,transparent 72%);animation:float 10s ease-in-out infinite alternate}
+@keyframes float{from{transform:translateY(-14px)}to{transform:translateY(20px)}}
+.wrap{position:relative;z-index:2;max-width:920px;margin:0 auto}
+.kicker{letter-spacing:6px;font-size:14px;opacity:.9}
+h1{font-size:clamp(42px,9vw,76px);letter-spacing:6px;margin:14px 0 12px;text-shadow:0 6px 34px rgba(0,0,0,.35)}
+.sub{font-size:clamp(17px,3.4vw,20px);line-height:1.9;max-width:640px}
+.panel{margin-top:38px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.42);border-radius:28px;
+ padding:30px;backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
+ box-shadow:0 24px 50px -18px rgba(30,10,60,.55),inset 0 1px 0 rgba(255,255,255,.55)}
+.panel h2{font-size:26px;margin-bottom:10px}.panel p{line-height:1.9;font-size:16.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px;margin-top:18px}
+.mini{background:rgba(255,255,255,.20);border:1px solid rgba(255,255,255,.45);border-radius:22px;padding:22px;
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 16px 32px -14px rgba(30,10,60,.5)}
+.mini .big{font-size:36px}.mini h3{font-size:20px;margin:10px 0 6px}.mini p{line-height:1.8;font-size:15.5px}
+.btn{display:inline-block;margin-top:24px;background:rgba(255,255,255,.92);color:#7c2d12;font-weight:700;font-size:17px;
+ text-decoration:none;padding:15px 30px;border-radius:999px;box-shadow:0 14px 30px -10px rgba(30,10,60,.55)}
+nav{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:34px 6px 6px}
+nav a{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:10px 18px;background:rgba(255,255,255,.16);backdrop-filter:blur(10px);font-size:15px}
+nav a.on{background:rgba(255,255,255,.92);color:#7c2d12;font-weight:700}
+</style></head><body>
+<div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+<div class="wrap">
+<div class="kicker">TEST 02 · GLASS</div>
+<h1>玻璃拟态</h1>
+<p class="sub">像隔着一块磨砂玻璃看彩虹：背景越鲜艳，玻璃越通透。苹果的系统界面就是这一路的。</p>
+<section class="panel">
+<h2>🫧 一块大玻璃</h2>
+<p>这一整块是半透明的，背后的彩色光球透过它变得柔和。边框有一道高光，阴影是分层的，所以看起来像真的浮在背景上面，而不是贴上去的色块。</p>
+<a class="btn" href="/test/">回测试页看看别的 →</a>
+</section>
+<div class="grid">
+<div class="mini"><div class="big">🍵</div><h3>喝茶</h3><p>小卡片也是玻璃的，叠在光球上颜色会自己变。</p></div>
+<div class="mini"><div class="big">📖</div><h3>读书</h3><p>字在玻璃上也要看得清，所以底色不能太透。</p></div>
+<div class="mini"><div class="big">🌙</div><h3>晚安</h3><p>这种风格适合做音乐、日记这类安静的小页面。</p></div>
+</div>
+<nav>
+<a href="/test/">🧪 测试页</a><a href="/test/aurora/">🌌 极光</a><a class="on" href="/test/glass/">🫧 玻璃</a><a href="/test/ink/">🏮 水墨</a><a href="/test/pixel/">👾 像素</a><a href="/test/neon/">🌆 霓虹</a>
+</nav>
+</div></body></html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>霓虹大道 · 测试页</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#0d0221;color:#fdf4ff;min-height:100vh;overflow-x:hidden}
+.sky{position:fixed;inset:0;background:linear-gradient(180deg,#0d0221 0%,#2a0a4a 38%,#701a5e 62%,#c2410c 82%,#f59e0b 100%)}
+.sun{position:fixed;left:50%;top:16vh;transform:translateX(-50%);width:min(62vmin,430px);aspect-ratio:1;border-radius:50%;
+ background:linear-gradient(180deg,#fde68a,#f97316 55%,#db2777);box-shadow:0 0 90px rgba(249,115,22,.65);
+ -webkit-mask-image:repeating-linear-gradient(180deg,#000 0 62%,transparent 62% calc(62% + 3px),#000 calc(62% + 3px) 74%,transparent 74% calc(74% + 5px),#000 calc(74% + 5px) 86%,transparent 86% calc(86% + 8px),#000 calc(86% + 8px));
+ mask-image:repeating-linear-gradient(180deg,#000 0 62%,transparent 62% calc(62% + 3px),#000 calc(62% + 3px) 74%,transparent 74% calc(74% + 5px),#000 calc(74% + 5px) 86%,transparent 86% calc(86% + 8px),#000 calc(86% + 8px))}
+.gridfloor{position:fixed;left:-60%;right:-60%;bottom:-6vh;height:46vh;transform:perspective(320px) rotateX(62deg);transform-origin:bottom;
+ background:repeating-linear-gradient(90deg,rgba(34,211,238,.75) 0 2px,transparent 2px 64px),
+ repeating-linear-gradient(0deg,rgba(232,121,249,.8) 0 2px,transparent 2px 44px);
+ animation:drive 1.1s linear infinite;filter:drop-shadow(0 0 6px rgba(34,211,238,.8))}
+@keyframes drive{to{background-position:0 0,0 44px}}
+main{position:relative;z-index:2;max-width:920px;margin:0 auto;padding:12vh 20px 26px;text-align:center}
+.kicker{letter-spacing:6px;font-size:14px;color:#a5f3fc;text-shadow:0 0 14px rgba(34,211,238,.9)}
+h1{font-size:clamp(48px,12vw,100px);letter-spacing:12px;margin:16px 0 10px;font-style:italic;font-weight:900;
+ background:linear-gradient(180deg,#fff 18%,#a5f3fc 42%,#e879f9 72%,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 0 22px rgba(232,121,249,.55)) drop-shadow(3px 3px 0 rgba(34,211,238,.45))}
+.sub{font-size:clamp(16px,3.6vw,20px);line-height:1.9;max-width:620px;margin:0 auto;text-shadow:0 2px 16px rgba(0,0,0,.65)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px;margin-top:46px;text-align:left}
+.card{background:rgba(13,2,33,.62);border:1px solid rgba(232,121,249,.55);border-radius:18px;padding:22px;
+ box-shadow:0 0 0 1px rgba(34,211,238,.18),0 18px 36px -14px rgba(0,0,0,.7),inset 0 0 26px rgba(112,26,94,.35);backdrop-filter:blur(6px)}
+.card h2{font-size:21px;margin-bottom:8px;color:#f0abfc}.card p{line-height:1.85;font-size:15.5px;color:#f5d0fe}
+nav{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:30px 16px 52px}
+nav a{color:#fdf4ff;text-decoration:none;border:1px solid rgba(34,211,238,.7);border-radius:999px;padding:10px 18px;
+ background:rgba(13,2,33,.65);font-size:15px;box-shadow:0 0 14px rgba(34,211,238,.35)}
+nav a.on{background:#db2777;border-color:#f9a8d4;box-shadow:0 0 20px rgba(219,39,119,.75);font-weight:700}
+</style></head><body>
+<div class="sky"></div><div class="sun"></div><div class="gridfloor"></div>
+<main>
+<div class="kicker">TEST 05 · NEON</div>
+<h1>霓虹大道</h1>
+<p class="sub">八十年代的落日，条纹太阳挂在天边，地面的网格一路向前滚动，像开着车冲向晚霞。</p>
+<div class="cards">
+<div class="card"><h2>🌇 条纹落日</h2><p>太阳下半截被横条切开，是蒸汽波风格最经典的记号。</p></div>
+<div class="card"><h2>🛣️ 透视网格</h2><p>地面网格用透视压扁再滚动，就有了往前开的速度感。</p></div>
+<div class="card"><h2>💜 发光大字</h2><p>标题是渐变加霓虹光晕，斜体一加，赛博味就满了。</p></div>
+</div>
+</main>
+<nav>
+<a href="/test/">🧪 测试页</a><a href="/test/aurora/">🌌 极光</a><a href="/test/glass/">🫧 玻璃</a><a href="/test/ink/">🏮 水墨</a><a href="/test/pixel/">👾 像素</a><a class="on" href="/test/neon/">🌆 霓虹</a>
+</nav>
+</body></html>
