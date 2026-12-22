@@ -1,10 +1,10 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 ---
-<Layout title="🌸 心理测验库 · 治愈生活" description="想测测你的性格吗？看看你喜欢什么。">
+<Layout title="🌸 心理测试 · 治愈生活" description="想测测你的性格吗？看看你喜欢什么。">
 <a class="back" href="/">← 返回首页</a>
 <div class="pagecard quizcard">
-  <h1>🌸 心理测验库</h1>
+  <h1>🌸 心理测试</h1>
   <p class="sub">想测测你的性格吗？看看你喜欢什么。</p>
   <div id="homebar" class="homebar">
     <button class="bigbtn" id="startTop">▶ 开始测试</button>
@@ -57,9 +57,9 @@ import Layout from "../../layouts/Layout.astro";
   .qbox h2{margin:4px 0 8px}
   .prog{height:10px;background:#fde68a;border-radius:99px;overflow:hidden;margin:14px 0}
   .prog i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#ec4899);transition:width .3s}
-  .qbox h3{font-size:28px;line-height:1.5;margin:14px 0 6px}
-  .opts{display:grid;grid-template-columns:1fr;gap:14px;margin-top:18px}
-  .opt{display:block;width:100%;text-align:left;background:#fff;color:#374151;border:2px solid #fde68a;border-radius:18px;padding:20px 22px;font-size:22px;line-height:1.5;min-height:68px}
+  .qbox h3{font-size:36px;line-height:1.55;margin:16px 0 8px}
+  .opts{display:grid;grid-template-columns:1fr;gap:18px;margin-top:22px}
+  .opt{display:block;width:100%;text-align:left;background:#fff;color:#374151;border:2px solid #fde68a;border-radius:20px;padding:24px 26px;font-size:26px;line-height:1.55;min-height:84px}
   .opt:hover{border-color:#f59e0b;background:#fffbeb}
   .result{text-align:center;padding:28px 18px}
   .result .emoji{font-size:64px}
@@ -76,7 +76,7 @@ import Layout from "../../layouts/Layout.astro";
   .card .st{font-size:13px;color:var(--muted)}
   .card button{width:100%;margin-top:10px;padding:10px;min-height:44px}
   .hist{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin:10px 0;line-height:1.7}
-  @media(max-width:640px){.qbox{padding:18px}.qbox h3{font-size:25px}.opt{font-size:21px;padding:18px;min-height:64px}.result h2{font-size:26px}.authform input{flex:1}.cards{grid-template-columns:1fr 1fr}.card{padding:12px}}
+  @media(max-width:640px){.qbox{padding:20px 16px}.qbox h3{font-size:32px;line-height:1.55}.opts{gap:16px}.opt{font-size:24px;padding:22px 20px;min-height:78px}.result h2{font-size:28px}.authform input{flex:1}.cards{grid-template-columns:1fr 1fr}.card{padding:12px}}
 </style>
 <script is:inline>
 (function(){
@@ -226,12 +226,12 @@ function renderLibrary(){
   if(!q){$("searchResults").innerHTML="";return}
   var list=SETS.filter(function(s){return matchSet(s,q)});
   if(!list.length){
-    $("searchResults").innerHTML='<div class="profile">没找到「'+esc(q)+'」相关的测验，换个词试试，比如：压力、旅行、沟通、学习、情绪。<br><button id="clearSearch" class="ghost" style="margin-top:10px">清除搜索</button> <button id="startAnyway" style="margin-top:10px">▶ 直接开始测试</button></div>';
+    $("searchResults").innerHTML='<div class="profile">没找到「'+esc(q)+'」相关的测试，换个词试试，比如：压力、旅行、沟通、学习、情绪。<br><button id="clearSearch" class="ghost" style="margin-top:10px">清除搜索</button> <button id="startAnyway" style="margin-top:10px">▶ 直接开始测试</button></div>';
     $("clearSearch").onclick=function(){$("search").value="";renderLibrary();$("search").focus()};
     $("startAnyway").onclick=randomSet;
     return;
   }
-  $("searchResults").innerHTML='<p class="sub">和「'+esc(q)+'」相关的测验，点一个开始：</p><div class="cards">'+list.map(function(s){
+  $("searchResults").innerHTML='<p class="sub">和「'+esc(q)+'」相关的测试，点一个开始：</p><div class="cards">'+list.map(function(s){
     var done=doneInRound(s),last=latestOf(s);
     return '<div class="card'+(done?" done":"")+'"><div class="t">'+s.emoji+" "+esc(s.title)+'</div>'+
       '<div class="st">'+(done?("✅ 做过"+(last?(" · "+esc(last.result)):"")):"还没做过")+'</div>'+
@@ -272,7 +272,7 @@ function renderQ(){
   '<div class="prog"><i style="width:'+(i/cur.qs.length*100)+'%"></i></div>'+
   '<p class="sub">第 '+(i+1)+' / '+cur.qs.length+' 题 · 凭第一感觉选就好</p><h3>'+esc(q[0])+'</h3><div class="opts">'+
   q[1].map(function(o,j){return '<button class="opt" data-j="'+j+'">'+"ABCD"[j]+". "+esc(o)+'</button>'}).join("")+'</div>'+
-  '<p style="margin-top:16px"><button class="ghost" id="backlib">← 回测验库</button></p></div>';
+  '<p style="margin-top:16px"><button class="ghost" id="backlib">← 回心理测试</button></p></div>';
   document.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){answers.push(+b.dataset.j);renderQ()}});
   $("backlib").onclick=function(){refresh()};
 }

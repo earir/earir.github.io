@@ -1,4 +1,4 @@
-/* 每日学习统一账号：与心理测验、Python、英语、象棋同一账号（learn-token）。
+/* 每日学习统一账号：与心理测试、Python、英语、象棋同一账号（learn-token）。
    记录各游戏得分/对错/正确率，错题进错题本，同步到 D1 progress.records。
    用法：页面引入本脚本后 LearnAccount.record('word',{score,correct,wrong,mistakes:[{q,a,note}]})
          LearnAccount.syncSaves(['word-shooter-wrong']) 跨设备同步本地存档
@@ -10,7 +10,7 @@
   var GAME_NAMES = {
     word: "🎯 单词行动", code: "💻 编程闯关", circuit: "⚡ 连电路",
     chem: "🧪 化学实验室", game: "🔤 英语词力竞技场", chess: "♟️ 国际象棋",
-    study: "🧠 学习方法", python: "🐍 Python", notebook: "📓 Python 互动笔记本", livebook: "📖 活页课本", elixir: "💧 Elixir 互动笔记本", history: "🏮 历史音频", quiz: "🌸 心理测验"
+    study: "🧠 学习方法", python: "🐍 Python", notebook: "📓 Python 互动笔记本", livebook: "📖 活页课本", elixir: "💧 Elixir 互动笔记本", history: "🏮 历史音频", quiz: "🌸 心理测试"
   };
   var PROJECTS = {
     "/study/": "🧠 学习方法", "/learn/python/": "🐍 Python 单例项目",
@@ -309,7 +309,7 @@
       if (!token()) {
         el.innerHTML =
           '<div class="la-box"><h2>👤 登录 / 注册</h2>' +
-          '<p>一个账号通用全部学习游戏和心理测验，成绩、正确率、错题都会记下来，换设备也不丢。</p>' + continueHtml() +
+          '<p>一个账号通用全部学习游戏和心理测试，成绩、正确率、错题都会记下来，换设备也不丢。</p>' + continueHtml() +
           '<div class="la-form"><input id="la-user" placeholder="用户名（2-20字）" autocomplete="username">' +
           '<input id="la-pass" type="password" placeholder="密码（至少6位）" autocomplete="current-password"></div>' +
           '<div class="la-btns"><button id="la-login" class="la-primary">登录</button>' +
@@ -359,7 +359,7 @@
       }
       el.innerHTML =
         '<div class="la-box"><h2>👋 ' + esc(user()) + '</h2>' +
-        '<p>已登录，全部学习游戏和心理测验共用这个账号，成绩自动记录。</p>' + continueHtml() +
+        '<p>已登录，全部学习游戏和心理测试共用这个账号，成绩自动记录。</p>' + continueHtml() +
         '<div class="la-btns"><button id="la-logout">退出登录</button></div>' +
         entry("stats", "📊 我的成绩",
           rows.length
