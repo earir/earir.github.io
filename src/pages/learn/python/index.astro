@@ -258,6 +258,33 @@ print("第一行是：", lines[0].strip())`,
 `,
     expect: "最高分：100",
   },
+  {
+    title: "第14课：异常处理 try / except",
+    intro: `<p><b>程序出错就崩溃？给它装个安全气囊。</b>上一课读文件时说过：读一个不存在的文件，程序会报 FileNotFoundError 然后直接停下。用户输错数字、除数是 0、文件被删了……这些意外在真实程序里天天发生。异常处理就是提前想好「万一出错怎么办」，让程序不崩溃，而是友好地处理掉。</p><p><b>try 和 except 是一对。</b>把可能出错的代码放进 <code>try:</code> 下面缩进，紧跟着写 <code>except 错误类型:</code>，下面写出错时要做的事。运行正常时 except 里的代码完全不执行；一旦 try 里出错，Python 立刻跳到 except 继续跑，后面的代码照常执行。就像走钢丝时下面有安全网：没事时用不上，掉下来时接住你。</p><p><b>常见错误类型要对号入座。</b><code>ValueError</code>：值不对，比如把「abc」转成整数；<code>ZeroDivisionError</code>：除以 0；<code>FileNotFoundError</code>：文件不存在；<code>IndexError</code>：列表下标超出范围。except 后面写哪种，就只接哪种错误，其他错误照样崩——所以要想清楚这段代码可能出什么错。也可以写多个 except 分别处理。</p><p><b>else 和 finally 是选配。</b><code>else:</code> 里的代码只在没出错时执行；<code>finally:</code> 里的代码不管出没出错都执行，常用来关文件、收尾。初学阶段先把 try/except 用熟，else/finally 知道有这回事就行。</p><p><b>逐行看示例：</b>先故意把「abc」转整数，ValueError 被接住，打印提示而不是崩溃；再算 10 除以 0，ZeroDivisionError 被接住；最后读一个不存在的文件，FileNotFoundError 被接住。三次「事故」之后程序还活着，最后一行照常打印。运行后把数字改成正常的，看看 except 还会不会执行。</p><p><b>常见错误：</b>except 后面什么都不写、把所有错误一股脑吞掉，出问题都不知道；try 里放太多代码，出错了不知道是哪一行；except 里只写 pass 什么都不做，错误被悄悄藏起来。记住：接住错误是为了处理它，不是藏起它。</p>`,
+    code: `try:
+    n = int("abc")
+    print("转换成功：", n)
+except ValueError:
+    print("这不是一个数字，没法转换")
+
+try:
+    print(10 / 0)
+except ZeroDivisionError:
+    print("除数不能是 0")
+
+try:
+    with open("不存在的文件.txt", "r", encoding="utf-8") as f:
+        print(f.read())
+except FileNotFoundError:
+    print("文件不存在，先检查文件名")
+
+print("程序没有崩溃，继续运行")`,
+    exercise: "练习：用 try/except 计算 100 除以 0：把 print(100 / 0) 放进 try，except ZeroDivisionError 里打印「出错了：除数不能是 0」。最后再打印一行「计算结束」。期望输出两行：出错了：除数不能是 0 / 计算结束。",
+    exerciseCode: `# 在下面写你的代码：用 try/except 接住除以 0 的错误
+`,
+    expect: "出错了：除数不能是 0\n计算结束",
+  },
+
 ];
 ---
 <Layout title="🐍 Python 单例项目 · 交互式 Python" description="边学边练：浏览器里直接运行 Python 代码">
