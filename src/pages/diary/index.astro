@@ -183,6 +183,41 @@ import Layout from "../../layouts/Layout.astro";
   }
 </style>
 
+<style is:global>
+  /* 日历和列表是 JS 动态注入的，Astro 作用域样式对它们不生效，这里用全局样式兜底 */
+  #calendar .cal{background:rgba(255,251,235,.9);border:1px solid #fed7aa;border-radius:18px;padding:16px;margin:12px 0}
+  #calendar .calhead{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
+  #calendar .calhead h3{margin:0;color:#92400e;font-family:"Songti SC","STSong",serif;font-size:18px}
+  #calendar .calnav{background:#fff;color:#92400e;border:1px solid #f59e0b;border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer;min-height:36px}
+  #calendar .calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+  #calendar .calgrid>div{padding:8px 0;border-radius:10px;font-size:14px;color:var(--muted)}
+  #calendar .calgrid .wk{font-weight:700;color:#92400e;padding:4px 0 8px}
+  #calendar .calgrid .wknd{color:#ec4899}
+  #calendar .calgrid .has{background:#fef3c7;color:#92400e;font-weight:700;cursor:pointer}
+  #calendar .calgrid .today{outline:2px solid #ec4899;font-weight:700}
+  #list .month{font-family:"Songti SC","STSong",serif;font-size:20px;color:#92400e;margin:26px 0 10px;letter-spacing:2px}
+  #list .entry{display:flex;gap:16px;margin:14px 0}
+  #list .datebadge{flex:0 0 64px;text-align:center;background:linear-gradient(160deg,#f59e0b,#ec4899);color:#fff;border-radius:18px;padding:12px 4px;height:fit-content;box-shadow:0 6px 16px rgba(236,72,153,.25)}
+  #list .datebadge b{font-size:26px;display:block;line-height:1.1}
+  #list .datebadge span{font-size:12px;opacity:.92}
+  #list .card{flex:1;min-width:0;background:rgba(255,253,245,.95);border:1px solid #fde68a;border-radius:18px;padding:18px 20px;box-shadow:0 6px 18px rgba(180,83,9,.07)}
+  #list .card h3{margin:0 0 6px;font-size:20px;font-family:"Songti SC","STSong",serif}
+  #list .meta{color:var(--muted);font-size:13.5px;margin-bottom:8px}
+  #list .body{line-height:1.95;font-size:16.5px;white-space:pre-wrap;word-break:break-word;font-family:"Songti SC","STSong",serif}
+  #list .card .ops{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  #list .tag{display:inline-block;background:#fffbeb;border:1px solid #f59e0b;color:#92400e;border-radius:999px;padding:2px 10px;font-size:12.5px;margin-left:6px}
+  #list .empty{text-align:center;color:var(--muted);padding:36px 10px;line-height:2}
+  #onThisDay .otd{background:linear-gradient(160deg,#fdf2f8,#fff7ed);border:1px solid #fbcfe8;border-radius:18px;padding:16px 20px;margin:16px 0;line-height:1.8}
+  #stats .stat{background:linear-gradient(160deg,#fff7ed,#fdf2f8);border:1px solid #fde68a;border-radius:16px;padding:10px 20px;min-width:100px}
+  #stats .stat b{font-size:24px;display:block;color:#b45309}
+  #stats .stat span{color:var(--muted);font-size:13px}
+  @media(max-width:640px){
+    #list .entry{gap:10px}#list .datebadge{flex-basis:52px}#list .datebadge b{font-size:21px}
+    #list .card{padding:14px 16px}
+    #calendar .calgrid{gap:3px}#calendar .calgrid>div{font-size:13px;padding:7px 0}
+  }
+</style>
+
 <script is:inline>
 var $=function(id){return document.getElementById(id)};
 var token="",user="",mine=[],pub=[],tab="mine",mood="",editId=null;
@@ -242,19 +277,30 @@ function renderStats(){
     +'<div class="stat"><b>'+streak()+'</b><span>连续天数</span></div>'
     +'<div class="stat"><b>'+words+'</b><span>总字数</span></div>';
 }
+var calY=null,calM=null;
 function renderCalendar(){
   if(tab!=="mine"||!user){$("calendar").innerHTML="";return}
-  var now=new Date(),y=now.getFullYear(),m=now.getMonth();
-  var first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+  var now=new Date();
+  if(calY===null){calY=now.getFullYear();calM=now.getMonth()}
+  var y=calY,m=calM;
+  var first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();
   var has={};mine.forEach(function(e){has[e.date]=1});
-  var h='<div class="cal"><h3>'+y+" 年 "+(m+1)+' 月</h3><div class="calgrid">';
-  WEEK.forEach(function(w){h+="<div><b>"+w.slice(1)+"</b></div>"});
+  var h='<div class="cal"><div class="calhead"><button class="calnav" id="calPrev">‹ 上月</button>'
+    +"<h3>"+y+" 年 "+(m+1)+' 月</h3><button class="calnav" id="calNext">下月 ›</button></div><div class="calgrid">';
+  ["一","二","三","四","五","六","日"].forEach(function(w,i){h+='<div class="wk'+(i>=5?" wknd":"")+'">周'+w+"</div>"});
   for(var i=0;i<first;i++)h+="<div></div>";
   for(var d=1;d<=days;d++){
     var ds=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
-    h+='<div class="'+(has[ds]?"has":"")+(ds===todayStr()?" today":"")+'">'+d+(has[ds]?" 📔":"")+"</div>";
+    var wd=(first+d-1)%7;
+    h+='<div class="'+(has[ds]?"has":"")+(ds===todayStr()?" today":"")+(wd>=5?" wknd":"")+'"'
+      +(has[ds]?' data-ds="'+ds+'" title="点开看这天的日记"':"")+">"+d+(has[ds]?" 📔":"")+"</div>";
   }
   $("calendar").innerHTML=h+"</div></div>";
+  $("calPrev").onclick=function(){calM--;if(calM<0){calM=11;calY--}renderCalendar()};
+  $("calNext").onclick=function(){calM++;if(calM>11){calM=0;calY++}renderCalendar()};
+  Array.prototype.forEach.call(document.querySelectorAll("#calendar [data-ds]"),function(c){
+    c.onclick=function(){var t=document.getElementById("entry-"+c.dataset.ds);if(t)t.scrollIntoView({behavior:"smooth",block:"center"})};
+  });
 }
 function renderOTD(){
   var t=todayStr().slice(5);
@@ -263,7 +309,7 @@ function renderOTD(){
 }
 function entryHtml(e,own){
   var d=new Date(e.date+"T00:00:00");
-  return '<div class="entry"><div class="datebadge"><b>'+d.getDate()+'</b><span>'+(d.getMonth()+1)+"月 · "+WEEK[d.getDay()]+'</span></div>'
+  return '<div class="entry" id="entry-'+esc(e.date)+'"><div class="datebadge"><b>'+d.getDate()+'</b><span>'+(d.getMonth()+1)+"月 · "+WEEK[d.getDay()]+'</span></div>'
     +'<div class="card"><h3>'+esc(e.title||"无题")+(e.mood?" "+esc(e.mood):"")
     +(own?(e.public?'<span class="tag">🌍 公开</span>':'<span class="tag">🔒 私人</span>'):"")+"</h3>"
     +'<div class="meta">'+esc(e.date)+(e.weather?" · "+esc(e.weather):"")+(own?"":" · "+esc(e.username||""))+"</div>"
