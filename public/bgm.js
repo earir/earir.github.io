@@ -2,6 +2,7 @@
 (function(){
   if(window.__bgmLoaded) return; window.__bgmLoaded=true;
   var tracks=[
+    {t:'Winter Chimes · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Winter%20Chimes.mp3'},
     {t:'Eternal Hope · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Eternal%20Hope.mp3'},
     {t:'Calmant · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Calmant.mp3'},
     {t:'Peaceful Desolation · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Peaceful%20Desolation.mp3'},

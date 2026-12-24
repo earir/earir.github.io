@@ -285,6 +285,26 @@ print("程序没有崩溃，继续运行")`,
     expect: "出错了：除数不能是 0\n计算结束",
   },
 
+  {
+    title: "第15课：模块与 import",
+    intro: `<p><b>不用什么都自己写，Python 有一整个工具箱。</b>前面 14 课用的 print、len、int 都是自带的。但想算平方根、生成随机数、看今天日期，自己从零写太费劲。模块就是别人写好、打包好的工具箱，用 <code>import</code> 把它拿进来，就能直接用里面的工具。</p><p><b>import 的三种常见写法。</b>一是 <code>import math</code>，之后用 <code>math.sqrt(16)</code>，点号前面是模块名，后面是工具名，像「工具箱.工具」。二是 <code>from math import sqrt</code>，只拿一个工具，之后直接写 <code>sqrt(16)</code>。三是起外号 <code>import random as rd</code>，名字太长时缩短它。初学推荐第一种，看代码时一眼知道工具从哪来。</p><p><b>几个最常用的标准模块。</b><code>math</code> 管数学：sqrt 开平方、pi 圆周率、ceil 向上取整。<code>random</code> 管随机：randint(1, 6) 像掷骰子，choice 从列表里随机挑一个。<code>datetime</code> 管日期时间：date.today() 就是今天。这些都随 Python 一起装好，不用另外下载，这叫标准库。</p><p><b>逐行看示例：</b>先 import math，算 144 的平方根和圆周率的近似值；再 import random，掷一次骰子、从水果列表里随机挑一个（每次运行结果可能不同，这正是随机的意思）；最后用 datetime 打印今天的日期。运行两次对比一下，哪些行变了、哪些没变。</p><p><b>常见错误：</b>模块名拼错，比如把 math 写成 maths，会报 ModuleNotFoundError；import 了却忘记加模块名前缀，直接写 sqrt(16)，会报 NameError；自己建的文件和模块同名（比如起名叫 random.py），Python 会先找到你的文件，工具全乱套。还有一个好习惯：import 写在文件最上面，一眼看清这个程序用了哪些工具箱。</p>`,
+    code: `import math
+import random
+from datetime import date
+
+print("144 的平方根是", math.sqrt(144))
+print("圆周率约是", round(math.pi, 4))
+
+print("掷骰子：", random.randint(1, 6))
+fruits = ["苹果", "香蕉", "橙子", "葡萄"]
+print("随机挑一个水果：", random.choice(fruits))
+
+print("今天是", date.today())`,
+    exercise: "练习：import math，计算 81 的平方根并打印，格式为「81 的平方根是 9.0」。提示：math.sqrt(81) 的结果是 9.0，直接拼进 print 里即可。",
+    exerciseCode: `# 在下面写你的代码：先 import math，再打印 81 的平方根
+`,
+    expect: "81 的平方根是 9.0",
+  },
 ];
 ---
 <Layout title="🐍 Python 单例项目 · 交互式 Python" description="边学边练：浏览器里直接运行 Python 代码">

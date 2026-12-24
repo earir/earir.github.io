@@ -3,6 +3,7 @@ import Layout from "../../layouts/Layout.astro";
 
 // 每日推荐 1 首轻音乐，最新在最前，最多保留 15 首；与 Layout 背景音乐播放列表同步
 const tracks = [
+  { title: "Winter Chimes", author: "Kevin MacLeod", date: "2026-12-24", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Winter%20Chimes.mp3", download: "https://media.earir.com/music/Winter-Chimes.mp3", desc: "今日推荐。平安夜听一首《Winter Chimes》（冬日风铃）：Kevin MacLeod 的钢琴独奏，全长约 2 分 38 秒，官方标签是平静、明亮。作者自己的介绍说，右手有一个不断重复的持续音，像风铃一样贯穿全曲，最后一次重复时加入对位声部。不是圣诞颂歌，就是冬夜里清清亮亮的一串琴声，适合睡前、关灯前和安静陪家人时听。来源 incompetech.com，CC-BY 4.0 授权，署名作者即可免费使用。" },
   { title: "Eternal Hope", author: "Kevin MacLeod", date: "2026-12-23", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Eternal%20Hope.mp3", download: "https://media.earir.com/music/Eternal-Hope.mp3", desc: "今日推荐。Kevin MacLeod 的一首钢琴打底的作品，全长约 4 分 44 秒，作者自己的介绍是「层层推进、充满希望的一首，钢琴独奏托底」。弦乐、圆号和合唱在后面慢慢铺开，像冬夜里一点点亮起来的灯，不吵，却越听越有劲。适合睡前、安静阅读和给自己打气时听。来源 incompetech.com，CC-BY 授权，署名作者即可免费使用。" },
   { title: "Calmant", author: "Kevin MacLeod", date: "2026-12-22", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Calmant.mp3", download: "https://media.earir.com/music/Calmant.mp3", desc: "今日推荐。Kevin MacLeod 的一首慢速钢琴小品，约 58 拍/分钟，全长约 3 分 24 秒。作者自己的介绍只有一句「缓慢流动的半琶音主题」——音符像水一样一层层漫过去，沉静里带一点点忧郁，正适合冬至夜里关灯前听。适合睡前、安静阅读和放空时听。来源 incompetech.com，CC-BY 4.0 授权，署名作者即可免费使用。" },
   { title: "Peaceful Desolation", author: "Kevin MacLeod", date: "2026-12-21", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Peaceful%20Desolation.mp3", download: "https://media.earir.com/music/Peaceful-Desolation.mp3", desc: "今日推荐。Kevin MacLeod 的一首慢速小品，约 54 拍/分钟，全长约 1 分 31 秒。弦乐和木管把和弦一块块轻轻推过去，开头有点暗，结尾慢慢透亮，像冬夜里走着走着，看见远处一盏灯。适合睡前、安静阅读和放空时听。来源 incompetech.com，CC-BY 4.0 授权，署名作者即可免费使用。" },
@@ -32,7 +33,7 @@ const tracks = [
 <a class="back" href="/">← 返回首页</a>
   <div class="pagecard">
     <h1>🎵 背景音乐</h1>
-    <p>每日推荐 1 首轻音乐，共 12 首，点按钮试听。右下角的碟片是随机播放：点一下播放/暂停，双击切到下一首。</p>
+    <p>每日推荐 1 首轻音乐，共 13 首，点按钮试听。右下角的碟片是随机播放：点一下播放/暂停，双击切到下一首。</p>
     {tracks.map((track) => (
       <div class="track">
         <button class="playbtn" aria-label={`播放 ${track.title}`}>▶</button>
