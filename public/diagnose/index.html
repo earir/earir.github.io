@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>知识点诊断 · 每日学习</title>
+<style>
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(160deg,#fff7ed,#ffedd5);margin:0;color:#374151}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+.card{background:rgba(255,253,248,.96);border-radius:18px;padding:22px;box-shadow:0 10px 30px rgba(180,83,9,.12);margin-top:16px}
+h1{font-size:26px;margin:8px 0}button{cursor:pointer;border:0;border-radius:12px;padding:12px 18px;font-size:16px;background:#f59e0b;color:#fff;font-weight:600}
+button.ghost{background:#fff;color:#92400e;border:1px solid #fcd34d}
+.sel{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.sel button{background:#fff;color:#92400e;border:2px solid #fde68a}
+.sel button.on{background:#f59e0b;color:#fff;border-color:#f59e0b}
+.opt{display:block;width:100%;text-align:left;margin:10px 0;background:#fff;color:#374151;border:2px solid #fde68a;font-weight:400}
+.opt.right{background:#dcfce7;border-color:#22c55e}.opt.wrong{background:#fee2e2;border-color:#ef4444}
+input[type=text]{font-size:18px;padding:12px;border:2px solid #fcd34d;border-radius:12px;width:60%}
+.bar{height:10px;background:#fde68a;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:#f59e0b;transition:width .3s}
+.chain{line-height:2}.tag{display:inline-block;background:#fef3c7;border-radius:8px;padding:2px 10px;margin:2px}
+.foot{font-size:13px;color:#9ca3af;margin-top:24px;line-height:1.7}
+a{color:#b45309}
+</style></head><body><div class="wrap">
+<a href="/learn/">← 返回每日学习</a>
+<div class="card" id="app"><h1>🩺 知识点诊断</h1><p>加载题库中…</p></div>
+<p class="foot">数据来源：<a href="https://github.com/xiaoyang111222/cn-math-taxonomy">cn-math-taxonomy</a>（中小学知识图谱），按 CC BY-NC 4.0 许可非商业使用并署名。题目与先修关系仅供学习参考。</p>
+</div>
+<script>
+var D=null,state={};
+var SUBJ={math:'🔢 数学',chinese:'📖 语文',english:'🔤 英语'};
+function el(id){return document.getElementById(id)}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+fetch('data.json').then(function(r){return r.json()}).then(function(d){D=d;
+ D.tmap={};D.topics.forEach(function(t){D.tmap[t.id]=t});
+ D.pre={};D.deps.forEach(function(e){(D.pre[e[0]]=D.pre[e[0]]||[]).push(e[1])});
+ D.byTopic={};D.questions.forEach(function(q){(D.byTopic[q.t]=D.byTopic[q.t]||[]).push(q)});
+ home();
+}).catch(function(){el('app').innerHTML='<h1>🩺 知识点诊断</h1><p>题库加载失败，刷新试试。</p>'});
+function home(){
+ state={s:'math',g:5};
+ el('app').innerHTML='<h1>🩺 知识点诊断</h1><p>选学科和年级，抽 10 道题。答错的题会沿着知识图谱往前追，找出真正没学牢的源头知识点。</p>'
+ +'<h3>学科</h3><div class="sel" id="ss">'+Object.keys(SUBJ).map(function(k){return '<button data-s="'+k+'" class="'+(k===state.s?'on':'')+'">'+SUBJ[k]+'</button>'}).join('')+'</div>'
+ +'<h3>年级</h3><div class="sel" id="gs">'+[1,2,3,4,5,6].map(function(g){return '<button data-g="'+g+'" class="'+(g===state.g?'on':'')+'">'+g+' 年级</button>'}).join('')+'</div>'
+ +'<button id="start">开始诊断（10 题）</button>';
+ el('ss').onclick=function(e){if(e.target.dataset.s){state.s=e.target.dataset.s;homeKeep()}};
+ el('gs').onclick=function(e){if(e.target.dataset.g){state.g=+e.target.dataset.g;homeKeep()}};
+ el('start').onclick=start;
+ function homeKeep(){var s=state.s,g=state.g;home();state.s=s;state.g=g;
+  document.querySelectorAll('#ss button').forEach(function(b){b.className=b.dataset.s===s?'on':''});
+  document.querySelectorAll('#gs button').forEach(function(b){b.className=+b.dataset.g===g?'on':''});}
+}
+function start(){
+ var topics=D.topics.filter(function(t){return t.s===state.s&&t.g===state.g&&D.byTopic[t.id]});
+ if(!topics.length){alert('这个年级暂时没有题，换个年级试试');return}
+ shuffle(topics);
+ state.quiz=topics.slice(0,10).map(function(t){
+   var qs=D.byTopic[t.id].slice();shuffle(qs);
+   return {topic:t,q:qs[0],ok:null};});
+ state.i=0;state.weak={};
+ show();
+}
+function show(){
+ var item=state.quiz[state.i],q=item.q;
+ var html='<div class="bar"><i style="width:'+(state.i/state.quiz.length*100)+'%"></i></div>'
+ +'<p>第 '+(state.i+1)+' / '+state.quiz.length+' 题 · '+SUBJ[state.s]+' '+state.g+'年级 · 知识点：'+item.topic.name+'</p>'
+ +'<h2 style="font-size:20px;line-height:1.6">'+q.p+'</h2><div id="ans">';
+ if(q.type==='choice'&&q.c){html+=q.c.map(function(c){return '<button class="opt" data-k="'+c.key+'">'+c.key+'. '+c.text+'</button>'}).join('')}
+ else{html+='<input type="text" id="inp" placeholder="写下答案"> <button id="sub">提交</button>'}
+ html+='</div><div id="fb"></div>';
+ el('app').innerHTML=html;
+ function judge(val){
+   var ok=String(val).trim().toLowerCase()===String(q.a).trim().toLowerCase();
+   item.ok=ok;
+   if(!ok)trace(item.topic.id,0,{});
+   var fb='<p style="font-size:17px">'+(ok?'✅ 答对了！':'❌ 正确答案：<b>'+q.a+'</b>')+'</p>'
+     +(q.e?'<p>'+q.e+'</p>':'')
+     +'<button id="next">'+(state.i+1<state.quiz.length?'下一题':'看诊断结果')+'</button>';
+   el('fb').innerHTML=fb;
+   el('next').onclick=function(){state.i++;state.i<state.quiz.length?show():result()};
+ }
+ if(q.type==='choice'&&q.c){
+   document.querySelectorAll('.opt').forEach(function(b){b.onclick=function(){
+     document.querySelectorAll('.opt').forEach(function(x){x.disabled=true;
+       if(x.dataset.k===q.a)x.className='opt right';});
+     if(b.dataset.k!==q.a)b.className='opt wrong';
+     judge(b.dataset.k);}});
+ }else{
+   el('sub').onclick=function(){judge(el('inp').value)};
+   el('inp').onkeydown=function(e){if(e.key==='Enter')judge(el('inp').value)};
+   el('inp').focus();
+ }
+}
+function trace(id,depth,seen){
+ if(depth>4||seen[id])return;seen[id]=1;
+ (D.pre[id]||[]).forEach(function(p){
+   if(D.tmap[p]){state.weak[p]=(state.weak[p]||0)+1;trace(p,depth+1,seen)}});
+}
+function result(){
+ var right=state.quiz.filter(function(x){return x.ok}).length;
+ var wrong=state.quiz.filter(function(x){return !x.ok});
+ var weak=Object.keys(state.weak).map(function(id){return{t:D.tmap[id],n:state.weak[id]}})
+   .sort(function(a,b){return b.n-a.n}).slice(0,8);
+ var html='<h1>🩺 诊断结果</h1><p style="font-size:18px">'+SUBJ[state.s]+' '+state.g+'年级：答对 <b>'+right+' / '+state.quiz.length+'</b></p>';
+ if(!wrong.length){html+='<p>🎉 全对，这一册的知识点很扎实，可以挑战高一年级了。</p>'}
+ else{
+  html+='<h3>答错的知识点</h3><p class="chain">'+wrong.map(function(x){return '<span class="tag">'+x.topic.name+'（'+x.topic.g+'年级）</span>'}).join('')+'</p>';
+  if(weak.length)html+='<h3>往前追溯：先补这些源头</h3><p>下面是答错知识点依赖的前置知识，按被牵连次数排，先补排前面的：</p><ol class="chain">'
+   +weak.map(function(w){return '<li><b>'+w.t.name+'</b>（'+w.t.g+'年级 · '+w.t.ch+'）'+(w.t.desc?'<br><span style="color:#6b7280">'+w.t.desc+'</span>':'')+'</li>'}).join('')+'</ol>';
+ }
+ html+='<button onclick="home()">再测一次</button> <a href="/learn/"><button class="ghost">回每日学习</button></a>';
+ el('app').innerHTML=html;
+}
+</script></body></html>
