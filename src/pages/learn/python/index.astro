@@ -305,6 +305,29 @@ print("今天是", date.today())`,
 `,
     expect: "81 的平方根是 9.0",
   },
+  {
+    title: "第16课：os / sys 系统操作",
+    intro: `<p><b>上一课学会了拿工具箱，这一课拿两个最实用的：os 和 sys。</b>os 是 operating system（操作系统）的缩写，管电脑里的文件和文件夹；sys 管正在运行的 Python 本人。打个比方：os 像房子管家，知道每个房间（文件夹）在哪、柜子（文件）叫什么、门牌（路径）怎么走；sys 像直接问 Python 本人：你是什么版本。以后写批量改名、整理照片的脚本，天天要和 os 打交道。</p><p><b>os 里最常用的是 os.path，专门处理路径这串文字。</b><code>os.path.join("photos", "cat.jpg")</code> 把几段拼成完整路径，好处是不用自己操心斜杠：网页和 Linux 用正斜杠，Windows 用反斜杠，join 自动用对的那种。<code>os.path.basename(路径)</code> 只取最后的文件名，<code>os.path.dirname(路径)</code> 只取前面的文件夹部分，<code>os.path.splitext(路径)</code> 把名字和扩展名拆开，<code>os.path.exists(路径)</code> 判断文件在不在，返回 True 或 False。到了自己电脑上，还有 <code>os.listdir()</code> 看文件夹里有什么、<code>os.getcwd()</code> 看当前在哪个文件夹。</p><p><b>sys 最常用的是查版本。</b><code>sys.version_info.major</code> 是 Python 的主版本号，现在都是 3，minor 是次版本号。判断「版本够不够新」就看它，别去数 sys.version 那一长串文字。另外 <code>sys.argv</code> 是启动程序时从命令行带进来的话，<code>sys.exit()</code> 是主动结束程序，这两个在网页里用不上，知道有这回事就行。</p><p><b>逐行看示例：</b>先 import os 和 sys；join 把 photos、2026、cat.jpg 三段拼成一条路径存进 path 并打印；basename 抠出文件名 cat.jpg；dirname 抠出文件夹部分；splitext 一次返回两个值，用 name 和 ext 两个变量接住，打印名字和 .jpg；os.sep 是当前系统的路径分隔符，网页里是正斜杠；最后打印主版本号 3，再用 exists 查一个不存在的文件，得到 False。</p><p><b>常见错误：</b>忘了 import 就直接用 os，报 NameError；把 join 写成 <code>os.join</code>，它住在 os.path 里面，要写全 <code>os.path.join</code>；自己用加号手拼斜杠，换到 Windows 就出错，能用 join 就别手拼；splitext 返回两个值，只用一个变量接会打包成元组，打印出来带括号；还有别在网页里乱试 sys.exit()，它会把程序直接结束。</p>`,
+    code: `import os
+import sys
+
+path = os.path.join("photos", "2026", "cat.jpg")
+print(path)
+print(os.path.basename(path))
+print(os.path.dirname(path))
+name, ext = os.path.splitext(path)
+print(name, ext)
+print("分隔符是", os.sep)
+print("Python 主版本号是", sys.version_info.major)
+print("文件存在吗", os.path.exists("不存在的文件.txt"))`,
+    exercise: "练习：用 os.path.join 把 \"music\" 和 \"song.mp3\" 拼成路径存进 path，再用 splitext 拆出扩展名，最后打印一行「文件名是 song.mp3，扩展名是 .mp3」（文件名用 os.path.basename(path) 取）。",
+    exerciseCode: `import os
+
+path = os.path.join("music", "song.mp3")
+# 在下面用 splitext 拆出扩展名，再打印文件名和扩展名
+`,
+    expect: "文件名是 song.mp3，扩展名是 .mp3",
+  },
 ];
 ---
 <Layout title="🐍 Python 单例项目 · 交互式 Python" description="边学边练：浏览器里直接运行 Python 代码">
