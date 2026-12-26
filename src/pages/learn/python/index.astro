@@ -328,6 +328,42 @@ path = os.path.join("music", "song.mp3")
 `,
     expect: "文件名是 song.mp3，扩展名是 .mp3",
   },
+  {
+    title: "第17课：面向对象——类与对象",
+    intro: `<p><b>前16课写的都是「一步一步的指令」，这一课换个思路：把数据和本事打包成一个「东西」。</b>比如一只猫，它有名字、年龄（这是数据），还会叫、会睡（这是本事）。在 Python 里，描述「猫这类东西长什么样、会什么」的图纸叫<b>类（class）</b>，照图纸造出来的一只具体的猫叫<b>对象（object）</b>。一张图纸能造很多只猫，每只名字年龄各不相同，但都会叫。</p><p><b>类怎么写：</b><code>class Cat:</code> 开头，类名习惯首字母大写。下面缩进写方法（就是类里面的函数）。有个特殊方法 <code>__init__</code>，造对象时自动执行，专门负责把数据装进去：<code>def __init__(self, name, age):</code>，里面 <code>self.name = name</code>。这里的 <code>self</code> 指「我自己这只猫」，self.name 是「我自己的名字」，右边的 name 是造我时传进来的名字。普通方法比如 <code>def speak(self):</code>，第一个参数也写 self，用的时候不用传，Python 自动把对象自己塞进去。</p><p><b>对象怎么造、怎么用：</b><code>mimi = Cat("咪咪", 3)</code> 就造好一只猫，括号里的参数正好对应 __init__ 的 name 和 age。取数据用点号：<code>mimi.name</code> 是「咪咪」。调用本事也用点号：<code>mimi.speak()</code>，注意带括号，因为 speak 是方法（动作）；name 不带括号，因为它是数据。分不清就想：是「东西」不带括号，是「动作」带括号。</p><p><b>逐行看示例：</b>先定义 Cat 类，__init__ 把名字年龄存到 self 身上，speak 返回一句话介绍自己；再造咪咪和大橘两只猫，分别打印名字和 speak() 的结果；最后给大橘过生日，age 加 1 再打印。注意改大橘的年龄不影响咪咪——每个对象各存各的数据，这正是打包的好处。</p><p><b>常见错误：</b>方法忘了写 self，调用时报参数个数不对；__init__ 两边各是两个下划线，写成一个下划线就不会自动执行，数据装不进去；取数据时把 mimi.name 写成 mimi.name()，数据不是动作，加括号会报错；类名和变量名大小写混着写，Cat 和 cat 是两个不同的名字。记住一句话：类是图纸，对象是实物，self 是「我自己」。</p>`,
+    code: `class Cat:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+    def speak(self):
+        return f"我是{self.name}，今年{self.age}岁，喵！"
+
+mimi = Cat("咪咪", 3)
+daju = Cat("大橘", 5)
+
+print(mimi.name)
+print(mimi.speak())
+print(daju.speak())
+
+daju.age = daju.age + 1
+print("大橘过生日啦，现在", daju.age, "岁")
+print("咪咪还是", mimi.age, "岁")`,
+    exercise: "练习：照示例定义一个 Dog 类，__init__ 接收 name 和 age 存到 self 上，再写一个 speak 方法返回「我是X，今年Y岁，汪！」。然后造一只叫旺财、2岁的狗，打印它的 speak() 结果。期望输出：我是旺财，今年2岁，汪！",
+    exerciseCode: `class Dog:
+    def __init__(self, name, age):
+        # 把 name 和 age 存到 self 上
+        pass
+
+    def speak(self):
+        # 返回介绍自己的话
+        pass
+
+wangcai = Dog("旺财", 2)
+print(wangcai.speak())
+`,
+    expect: "我是旺财，今年2岁，汪！",
+  },
 ];
 ---
 <Layout title="🐍 Python 单例项目 · 交互式 Python" description="边学边练：浏览器里直接运行 Python 代码">

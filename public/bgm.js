@@ -1,7 +1,7 @@
 // 全站背景音乐：localStorage 保存曲目+进度+播放状态，切换页面后恢复同一首同一位置续播
 (function(){
   if(window.__bgmLoaded) return; window.__bgmLoaded=true;
-  var tracks=[
+      {t:'Gymnopedie No 2 · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gymnopedie%20No%202.mp3'},
     {t:'Silent Night · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Silent%20Night.mp3'},
     {t:'Winter Chimes · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Winter%20Chimes.mp3'},
     {t:'Eternal Hope · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Eternal%20Hope.mp3'},
