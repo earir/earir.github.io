@@ -71,6 +71,17 @@
   #matchMsg{min-height:34px;font-size:19px;font-weight:700;margin-top:12px}
   .safe{margin-top:14px;font-size:15px;color:#b9d8ca;line-height:1.6}
   .stars{font-size:20px}
+  /* 化学小测验 */
+  .quizTop{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:19px;font-weight:700;margin-bottom:12px}
+  .quizQ{font-size:clamp(22px,4.5vw,30px);font-weight:800;line-height:1.45;margin:8px 0 16px}
+  .quizType{display:inline-block;background:#1f7a5c;border-radius:999px;padding:4px 14px;font-size:15px;font-weight:700;margin-bottom:6px}
+  .quizOpts{display:flex;flex-direction:column;gap:12px}
+  .quizOpt{width:100%;min-height:72px;text-align:left;padding:14px 18px;border-radius:16px;border:2.5px solid #2c5a4a;background:#0f2a22;color:#eef7f2;font-size:21px;font-weight:700;cursor:pointer;line-height:1.4}
+  .quizOpt.right{border-color:#3ecf9b;background:rgba(62,207,155,.22)}
+  .quizOpt.wrong{border-color:#e53935;background:rgba(229,57,53,.2)}
+  .quizOpt:disabled{cursor:default;opacity:.92}
+  #quizMsg{min-height:40px;font-size:19px;line-height:1.55;margin-top:14px}
+  .quizEnd{font-size:clamp(24px,5vw,34px);font-weight:900;line-height:1.5;text-align:center;padding:18px 0}
 </style>
 </head>
 <body>
@@ -82,6 +93,7 @@
   <div class="tabs">
     <button class="tab on" id="tabMix">🧪 混合实验室</button>
     <button class="tab" id="tabMatch">⚛️ 元素配对</button>
+    <button class="tab" id="tabQuiz">📝 化学小测验</button>
   </div>
 
   <!-- 混合实验室 -->
@@ -136,6 +148,22 @@
       </div>
     </div>
   </div>
+
+  <!-- 化学小测验 -->
+  <div class="panel" id="panelQuiz">
+    <div class="card">
+      <div class="quizTop">
+        <span id="quizProg">化学小测验</span>
+        <span id="quizScore"></span>
+      </div>
+      <div id="quizBody"></div>
+      <div id="quizMsg"></div>
+      <div class="row">
+        <button class="btn" id="btnQuizNext" style="display:none">下一题 →</button>
+        <button class="btn ghostbtn" id="btnQuizRestart" style="display:none">↺ 再来一轮</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -149,7 +177,12 @@ var REAGENTS=[
  {id:"soap",ico:"🧼",name:"肥皂水",type:"碱性",ph:9.5,color:"#d9f2e4"},
  {id:"cabbage",ico:"🥬",name:"紫甘蓝汁",type:"指示剂",ph:7,color:"#8e5bb5"},
  {id:"salt",ico:"🧂",name:"食盐",type:"固体",ph:7,color:null},
- {id:"oil",ico:"🫒",name:"食用油",type:"不溶于水",ph:7,color:"#ffd34d"}
+ {id:"oil",ico:"🫒",name:"食用油",type:"不溶于水",ph:7,color:"#ffd34d"},
+ {id:"cola",ico:"🥤",name:"可乐",type:"酸性",ph:2.5,color:"#5a3421"},
+ {id:"milk",ico:"🥛",name:"牛奶",type:"接近中性",ph:6.6,color:"#fff8e7"},
+ {id:"turmeric",ico:"🫚",name:"姜黄水",type:"指示剂",ph:7,color:"#f2b705"},
+ {id:"eggshell",ico:"🥚",name:"鸡蛋壳",type:"固体",ph:7,color:null},
+ {id:"sodapowder",ico:"🧁",name:"小苏打粉",type:"碱性固体",ph:8.5,color:null}
 ];
 var QUESTS=[
  {id:"fizz",title:"🌋 冒泡火山",desc:"让烧杯咕嘟咕嘟冒泡",hint:"提示：酸 + 小苏打会产生二氧化碳气体。"},
@@ -157,9 +190,14 @@ var QUESTS=[
  {id:"bluegreen",title:"🦚 变蓝绿",desc:"用指示剂测出碱性（变蓝/绿）",hint:"提示：紫甘蓝汁遇到碱性会变蓝绿。"},
  {id:"layers",title:"🫒 油水分离",desc:"让油浮在水面上分层",hint:"提示：油比水轻，又不溶于水。"},
  {id:"emulsion",title:"🥛 油水相融",desc:"让油和水混在一起变乳白",hint:"提示：肥皂能把油包住，搅拌一下试试。"},
- {id:"neutral",title:"⚖️ 酸碱中和",desc:"把变色的指示剂调回紫色（中性）",hint:"提示：变粉红后一点点加碱，或变蓝绿后一点点加酸。"}
+ {id:"neutral",title:"⚖️ 酸碱中和",desc:"把变色的指示剂调回紫色（中性）",hint:"提示：变粉红后一点点加碱，或变蓝绿后一点点加酸。"},
+ {id:"eggshell",title:"🥚 蛋壳冒泡",desc:"让鸡蛋壳在酸里冒泡",hint:"提示：蛋壳主要成分是碳酸钙，先倒醋/柠檬汁/可乐，再放蛋壳。"},
+ {id:"turmeric",title:"🫚 姜黄测碱",desc:"让姜黄水遇到碱变红棕色",hint:"提示：先加姜黄水，再加小苏打水或肥皂水。"},
+ {id:"milkcurdle",title:"🥛 牛奶凝固",desc:"让牛奶遇到酸结块凝固",hint:"提示：先倒牛奶，再加柠檬汁或醋，搅拌一下。"},
+ {id:"colafizz",title:"🥤 可乐喷泉",desc:"让可乐加小苏打粉猛烈冒泡",hint:"提示：先倒可乐，再撒小苏打粉。真做时要在水槽边、大人陪同。"},
+ {id:"rainbow",title:"🌈 双指示剂",desc:"烧杯里同时有紫甘蓝汁和姜黄水两种指示剂",hint:"提示：两种指示剂都加进去，再加酸或碱看颜色。"}
 ];
-var state={level:0,ph:7,has:{},oil:0,emulsified:false,indicator:false,wasColored:false};
+var state={level:0,ph:7,has:{},oil:0,emulsified:false,indicator:false,wasColored:false,turmeric:false,milk:false,curdled:false};
 var progress={quests:{},bestMatch:0};
 try{progress=Object.assign(progress,JSON.parse(localStorage.getItem("chem-progress")||"{}"));}catch(e){}
 function save(){try{localStorage.setItem("chem-progress",JSON.stringify(progress));}catch(e){} if(window.LearnAccount)LearnAccount.saveLocalKey("chem-progress");}
@@ -167,6 +205,11 @@ function $(id){return document.getElementById(id);}
 function reagent(id){for(var i=0;i<REAGENTS.length;i++)if(REAGENTS[i].id===id)return REAGENTS[i];return null;}
 
 function liquidColor(){
+  if(state.curdled)return "#fff3d6";
+  if(state.turmeric&&state.ph>7.5&&!state.indicator)return "#b3402a";
+  if(state.turmeric&&!state.indicator)return "#f2b705";
+  if(state.milk)return "#fff8e7";
+  if(state.has.cola&&!state.indicator)return "#5a3421";
   if(state.emulsified)return "#f3ead2";
   if(state.indicator){
     if(state.ph<3.5)return "#e53935";
@@ -231,6 +274,38 @@ function pour(id){
     else msg="🫒 倒进了食用油。再加点水看看会怎样？";
     render(msg+extra);return;
   }
+  if(id==="eggshell"){
+    state.has.eggshell=true;
+    if(state.level>0&&(state.has.vinegar||state.has.lemon||state.has.cola)&&state.ph<6.5){
+      bubbles(38,true);
+      render("🥚 蛋壳表面冒起小泡！蛋壳主要成分<b>碳酸钙</b>遇到酸，生成<b>二氧化碳</b>。泡久了蛋壳会慢慢变软哦。"+completeQuest("eggshell","蛋壳冒泡"));
+    }else if(state.level>0){
+      render("🥚 蛋壳放进去了，没什么变化。试试先倒醋、柠檬汁或可乐，再放蛋壳。");
+    }else{
+      render("🥚 蛋壳放进空烧杯了。再倒点醋或可乐看看！");
+    }
+    return;
+  }
+  if(id==="sodapowder"){
+    state.has.sodapowder=true;state.has.soda=true;
+    if(state.level>0&&state.has.cola&&state.ph<6.5){
+      bubbles(60,true);
+      $("beaker").classList.add("fizz");
+      setTimeout(function(){$("beaker").classList.remove("fizz");},2000);
+      state.ph=Math.min(7.5,state.ph+2.5);
+      render("🥤 可乐喷泉！小苏打粉遇到可乐里的酸，<b>二氧化碳</b>一下子全跑出来。真做时要在水槽边、大人陪同。"+completeQuest("colafizz","可乐喷泉")+completeQuest("fizz","冒泡火山"));
+    }else if(state.level>0&&(state.has.vinegar||state.has.lemon)&&state.ph<6.5){
+      bubbles(50,true);
+      state.ph=Math.min(8,state.ph+2.5);
+      render("🌋 小苏打粉遇到酸，咕嘟咕嘟冒泡，生成<b>二氧化碳气体</b>！"+completeQuest("fizz","冒泡火山"));
+    }else if(state.level>0){
+      state.ph=Math.min(9,state.ph+1);
+      render("🧁 小苏打粉溶解了，液体变成<b>碱性</b>。加姜黄水或紫甘蓝汁能测出来。");
+    }else{
+      render("🧁 小苏打粉倒进空烧杯了。加点水或可乐看看！");
+    }
+    return;
+  }
   if(id==="salt"){
     if(state.level===0){render("🧂 食盐倒进空烧杯了。加点水，它会溶解消失哦。");state.has.salt=true;return;}
     state.has.salt=true;bubbles(8,false);
@@ -243,10 +318,28 @@ function pour(id){
   state.ph=(state.ph*vol+r.ph*add)/(vol+add);
   state.has[id]=true;
   var acidNow=state.ph<6.5,alkNow=state.ph>7.5;
-  var fizz=(id==="soda"&&(state.has.vinegar||state.has.lemon)&&beforePH<6.5)||
-           ((id==="vinegar"||id==="lemon")&&state.has.soda&&beforePH>7);
-  if(id==="cabbage"){
+  var fizz=(id==="soda"&&(state.has.vinegar||state.has.lemon||state.has.cola)&&beforePH<6.5)||
+           ((id==="vinegar"||id==="lemon"||id==="cola")&&state.has.soda&&beforePH>7);
+  if(id==="turmeric"){
+    state.turmeric=true;
+    if(state.indicator)extra+=completeQuest("rainbow","双指示剂");
+    if(alkNow){msg="🫚 姜黄水变<b>红棕色</b>了——说明液体是<b>碱性</b>的！姜黄也是一种天然指示剂。";extra+=completeQuest("turmeric","姜黄测碱");}
+    else if(acidNow)msg="🫚 姜黄水还是黄色——酸性不会让它变红棕。再加小苏打水试试。";
+    else msg="🫚 姜黄水是黄色指示剂：遇到碱会变红棕色。加小苏打水或肥皂水试试！";
+  }else if(id==="milk"){
+    state.milk=true;
+    if(state.has.vinegar||state.has.lemon||state.has.cola){
+      state.curdled=true;
+      msg="🥛 牛奶遇到酸<b>凝固结块</b>了！酸让牛奶里的蛋白质抱成团，做酸奶和奶酪就是这个原理。";
+      extra+=completeQuest("milkcurdle","牛奶凝固");
+    }else msg="🥛 倒进了牛奶，接近中性。加柠檬汁或醋，看看它会怎样？";
+  }else if((id==="vinegar"||id==="lemon"||id==="cola")&&state.milk&&!state.curdled){
+    state.curdled=true;
+    msg="🥛 牛奶遇到酸<b>凝固结块</b>了！酸让牛奶里的蛋白质抱成团，做酸奶和奶酪就是这个原理。";
+    extra+=completeQuest("milkcurdle","牛奶凝固");
+  }else if(id==="cabbage"){
     state.indicator=true;
+    if(state.turmeric)extra+=completeQuest("rainbow","双指示剂");
     if(state.level<=add+1)msg="🥬 紫甘蓝汁是天然<b>酸碱指示剂</b>：遇酸变红、遇碱变蓝绿。再往里加醋或小苏打水试试！";
     else if(acidNow)msg="🌸 指示剂变<b>粉红</b>了——说明液体是<b>酸性</b>的！";
     else if(alkNow)msg="🦚 指示剂变<b>蓝绿</b>了——说明液体是<b>碱性</b>的！";
@@ -274,7 +367,8 @@ function pour(id){
   if(state.indicator&&state.level>0){
     if(acidNow){state.wasColored=true;extra+=completeQuest("pink","变粉红");}
     if(alkNow){state.wasColored=true;extra+=completeQuest("bluegreen","变蓝绿");}
-    if(wasInd&&wasColored&&state.ph>=6.5&&state.ph<=7.5&&(id==="soda"||id==="soap"||id==="vinegar"||id==="lemon")){
+    if(state.turmeric&&alkNow&&(id==="soda"||id==="soap")){extra+=completeQuest("turmeric","姜黄测碱");}
+    if(wasInd&&wasColored&&state.ph>=6.5&&state.ph<=7.5&&(id==="soda"||id==="soap"||id==="vinegar"||id==="lemon"||id==="cola")){
       msg="⚖️ 颜色变回<b>紫色</b>了！酸和碱互相抵消，这叫<b>中和反应</b>，pH 回到中性附近。";
       extra+=completeQuest("neutral","酸碱中和");
       state.wasColored=false;
@@ -297,7 +391,7 @@ function stir(){
   render("🥄 搅拌均匀啦。");
 }
 function emptyBeaker(){
-  state={level:0,ph:7,has:{},oil:0,emulsified:false,indicator:false,wasColored:false};
+  state={level:0,ph:7,has:{},oil:0,emulsified:false,indicator:false,wasColored:false,turmeric:false,milk:false,curdled:false};
   render("🫗 倒空啦，烧杯干干净净。重新开始实验吧！");
 }
 function renderQuests(){
@@ -368,7 +462,15 @@ var ELEMENTS=[
  {s:"Zn",n:"锌",use:"给铁防锈镀一层它"},
  {s:"Si",n:"硅",use:"沙子和芯片的原料"},
  {s:"S",n:"硫",use:"温泉边黄黄的它"},
- {s:"K",n:"钾",use:"香蕉里富含它"}
+ {s:"K",n:"钾",use:"香蕉里富含它"},
+ {s:"Mg",n:"镁",use:"叶绿素里有它，植物靠它变绿"},
+ {s:"P",n:"磷",use:"骨头和牙齿里有它"},
+ {s:"He",n:"氦",use:"气球里充它，能浮起来"},
+ {s:"Ne",n:"氖",use:"霓虹灯发光靠它"},
+ {s:"I",n:"碘",use:"碘酒和加碘盐里有它"},
+ {s:"Ba",n:"钡",use:"烟花绿色火焰常有它"},
+ {s:"Pb",n:"铅",use:"只认识符号，不要接触铅制品"},
+ {s:"Hg",n:"汞",use:"水银，只认识符号，千万不要碰"}
 ];
 var match={round:1,score:0,selSym:null,selName:null,left:0,lock:false,right:0,wrongN:0};
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
@@ -439,15 +541,187 @@ $("btnNextRound").addEventListener("click",function(){match.round++;startRound()
 $("btnRestartMatch").addEventListener("click",function(){match.round=1;match.score=0;startRound();});
 startRound();
 
-/* 页签 */
-function showTab(mix){
-  $("tabMix").classList.toggle("on",mix);
-  $("tabMatch").classList.toggle("on",!mix);
-  $("panelMix").classList.toggle("on",mix);
-  $("panelMatch").classList.toggle("on",!mix);
+
+/* ============ 化学小测验（初中化学三级题库） ============ */
+var LEVELS={1:"🌱 入门",2:"🌿 进阶",3:"🌳 挑战",0:"🎲 混合随机"};
+var QUESTIONS=[
+/* 🌱 入门 */
+{l:1,th:"物质变化与性质",ty:"选择",q:"冰融化成水，属于什么变化？",o:["物理变化","化学变化","燃烧","生锈"],a:0,why:"只是状态变了，没有生成新物质，是物理变化。"},
+{l:1,th:"物质变化与性质",ty:"选择",q:"纸张燃烧后变成灰，属于什么变化？",o:["物理变化","化学变化","溶解","蒸发"],a:1,why:"燃烧生成了新物质，是化学变化。"},
+{l:1,th:"物质变化与性质",ty:"判断",q:"判断：铁生锈是化学变化。",o:["对","错"],a:0,why:"铁与氧气、水反应生成铁锈，是化学变化。"},
+{l:1,th:"空气与氧气",ty:"选择",q:"空气中含量最多的气体是？",o:["氧气","氮气","二氧化碳","氦气"],a:1,why:"空气约 78% 是氮气，氧气约 21%。"},
+{l:1,th:"空气与氧气",ty:"选择",q:"蜡烛能在空气中燃烧，主要是因为空气中有？",o:["氮气","二氧化碳","氧气","水蒸气"],a:2,why:"氧气能支持燃烧。"},
+{l:1,th:"空气与氧气",ty:"判断",q:"判断：氧气本身可以燃烧，所以叫助燃气体。",o:["对","错"],a:1,why:"氧气能支持燃烧，但本身不燃烧。"},
+{l:1,th:"水与溶液",ty:"选择",q:"食盐放进水里搅一搅不见了，这个过程叫？",o:["融化","溶解","蒸发","凝固"],a:1,why:"盐变成更小的粒子均匀散在水里，叫溶解。"},
+{l:1,th:"水与溶液",ty:"选择",q:"油和水静置后会？",o:["完全混合","油沉底","油浮在水面分层","变成固体"],a:2,why:"油比水轻又不溶于水，所以浮在上面。"},
+{l:1,th:"水与溶液",ty:"选择",q:"把泥沙从水里分出来，最合适的方法是？",o:["过滤","蒸发","燃烧","冷冻"],a:0,why:"泥沙不溶于水，过滤可以把它留在滤纸上。"},
+{l:1,th:"元素与化学式",ty:"选择",q:"水的化学式是？",o:["CO2","H2O","O2","NaCl"],a:1,why:"一个水分子由 2 个氢原子和 1 个氧原子组成。"},
+{l:1,th:"元素与化学式",ty:"选择",q:"元素符号 Fe 代表？",o:["铅","铜","铁","锌"],a:2,why:"Fe 是铁的元素符号。"},
+{l:1,th:"元素与化学式",ty:"选择",q:"元素符号 O 代表？",o:["氢","氧","碳","氮"],a:1,why:"O 是氧的元素符号。"},
+{l:1,th:"化学方程式与质量守恒",ty:"判断",q:"判断：化学反应前后，原子的种类不会改变。",o:["对","错"],a:0,why:"反应只是原子重新组合，原子种类和个数不变。"},
+{l:1,th:"碳和碳的氧化物",ty:"选择",q:"把燃着的蜡烛罩在玻璃杯里，过一会儿会熄灭，主要是因为？",o:["氧气被消耗","氮气变多了","杯子太冷","蜡烛累了"],a:0,why:"燃烧消耗氧气，氧气不足火焰就熄灭。"},
+{l:1,th:"碳和碳的氧化物",ty:"选择",q:"活性炭能吸附冰箱异味，利用的是它的？",o:["磁性","吸附性","导电性","酸性"],a:1,why:"活性炭疏松多孔，吸附能力强。"},
+{l:1,th:"金属",ty:"选择",q:"电线常用铜做芯，主要是因为铜？",o:["很轻","导电性好","是金色的","不生锈"],a:1,why:"铜导电性好，价格也合适。"},
+{l:1,th:"金属",ty:"选择",q:"给铁栏杆刷油漆，主要是为了？",o:["让它变重","隔绝空气和水防锈","让它导电","让它变软"],a:1,why:"隔绝氧气和水，铁就不容易生锈。"},
+{l:1,th:"酸碱盐",ty:"选择",q:"柠檬汁是酸性还是碱性？",o:["酸性","碱性","中性","油性"],a:0,why:"柠檬汁含柠檬酸，pH 约 2，是酸性的。"},
+{l:1,th:"酸碱盐",ty:"选择",q:"肥皂水通常是？",o:["酸性","碱性","中性","强酸性"],a:1,why:"肥皂水 pH 大于 7，是碱性的。"},
+{l:1,th:"酸碱盐",ty:"选择",q:"纯净水接近中性，pH 大约是？",o:["0","2","7","14"],a:2,why:"pH=7 中性，小于 7 酸性，大于 7 碱性。"},
+{l:1,th:"酸碱盐",ty:"判断",q:"判断：紫甘蓝汁遇到酸变红，遇到碱变蓝绿。",o:["对","错"],a:0,why:"紫甘蓝汁是天然酸碱指示剂。"},
+{l:1,th:"生活化学与安全",ty:"选择",q:"水壶有水垢，用什么泡容易除掉？",o:["食用油","白醋","牛奶","食盐"],a:1,why:"水垢主要是碳酸钙，醋酸能把它溶解。"},
+{l:1,th:"生活化学与安全",ty:"选择",q:"做馒头面团膨胀，是因为酵母产生了？",o:["氧气","氢气","二氧化碳","氮气"],a:2,why:"酵母发酵产生二氧化碳，气泡撑大面团。"},
+{l:1,th:"生活化学与安全",ty:"选择",q:"在家里做小实验，最安全的做法是？",o:["自己偷偷做","大人陪同，用厨房材料","用不明液体试","尝一口判断"],a:1,why:"要在大人陪同下，用醋、小苏打等安全材料。"},
+{l:1,th:"生活化学与安全",ty:"判断",q:"判断：不明液体可以小口尝一下来判断是什么。",o:["对","错"],a:1,why:"不明液体绝不能尝，告诉大人处理。"},
+{l:1,th:"物质变化与性质",ty:"实验预测",q:"鸡蛋壳放进白醋里，会看到？",o:["蛋壳变大","蛋壳表面冒小泡","醋变蓝色","什么都不发生"],a:1,why:"蛋壳碳酸钙遇酸生成二氧化碳，所以冒泡。"},
+/* 🌿 进阶 */
+{l:2,th:"元素与化学式",ty:"选择",q:"镁元素符号是 Mg，氧是 O，氧化镁的化学式是？",o:["MgO2","MgO","Mg2O","OMg2"],a:1,why:"镁 +2 价、氧 -2 价，化合价相等，化学式 MgO。"},
+{l:2,th:"元素与化学式",ty:"选择",q:"铝是 +3 价，氧是 -2 价，氧化铝的化学式是？",o:["AlO","Al2O3","Al3O2","AlO3"],a:1,why:"交叉化合价：Al2O3 中正负总价相等。"},
+{l:2,th:"元素与化学式",ty:"选择",q:"氢氧化钙的化学式是？",o:["CaOH","Ca(OH)2","CaO","CaCO3"],a:1,why:"钙 +2 价，氢氧根 -1 价，需要 2 个氢氧根。"},
+{l:2,th:"元素与化学式",ty:"选择",q:"Na2CO3 俗称纯碱，它属于？",o:["酸","碱","盐","氧化物"],a:2,why:"碳酸钠由钠离子和碳酸根组成，属于盐，水溶液呈碱性。"},
+{l:2,th:"化学方程式与质量守恒",ty:"选择",q:"3 克碳完全燃烧生成 11 克二氧化碳，参加反应的氧气质量是？",o:["3 克","8 克","11 克","14 克"],a:1,why:"质量守恒：11-3=8 克氧气。"},
+{l:2,th:"化学方程式与质量守恒",ty:"判断",q:"判断：化学反应前后物质总质量不变。",o:["对","错"],a:0,why:"这就是质量守恒定律。"},
+{l:2,th:"水与溶液",ty:"选择",q:"10 克食盐完全溶解在 90 克水中，溶液溶质质量分数是？",o:["10%","11%","90%","100%"],a:0,why:"10÷(10+90)=10%。"},
+{l:2,th:"水与溶液",ty:"选择",q:"把浓溶液加水稀释，溶质的质量会？",o:["变多","变少","不变","消失"],a:2,why:"稀释只是加溶剂，溶质质量不变，浓度变小。"},
+{l:2,th:"水与溶液",ty:"选择",q:"电解水时，负极和正极产生气体的体积比约为？",o:["1∶1","2∶1","1∶2","3∶1"],a:1,why:"负极氢气、正极氧气，体积比约 2∶1。"},
+{l:2,th:"空气与氧气",ty:"选择",q:"实验室用过氧化氢制氧气时，二氧化锰起什么作用？",o:["反应物","催化剂","溶剂","指示剂"],a:1,why:"二氧化锰加快反应，本身质量和化学性质不变，是催化剂。"},
+{l:2,th:"金属",ty:"选择",q:"锌、铁、铜的活动性由强到弱是？",o:["铜>铁>锌","锌>铁>铜","铁>锌>铜","锌>铜>铁"],a:1,why:"金属活动性顺序中锌在铁前、铁在铜前。"},
+{l:2,th:"金属",ty:"实验预测",q:"把铁钉放进硫酸铜溶液，过一会儿铁钉表面会？",o:["变金黄","附着红色固体","冒大量气泡","溶解消失"],a:1,why:"铁置换出铜，红色铜附着在铁钉表面。"},
+{l:2,th:"金属",ty:"选择",q:"下列金属中，通常不能与稀盐酸反应放出氢气的是？",o:["锌","铁","镁","铜"],a:3,why:"铜排在氢后面，不能置换酸中的氢。"},
+{l:2,th:"酸碱盐",ty:"选择",q:"稀盐酸与锌反应生成的气体是？",o:["氧气","二氧化碳","氢气","氯气"],a:2,why:"活泼金属与酸反应生成盐和氢气。"},
+{l:2,th:"酸碱盐",ty:"选择",q:"紫色石蕊溶液遇到碱性溶液会变？",o:["红色","蓝色","无色","黑色"],a:1,why:"石蕊遇酸变红，遇碱变蓝。"},
+{l:2,th:"酸碱盐",ty:"选择",q:"酸和碱反应生成盐和水，这类反应叫？",o:["分解反应","中和反应","置换反应","燃烧"],a:1,why:"酸碱中和生成盐和水。"},
+{l:2,th:"酸碱盐",ty:"判断",q:"判断：pH=3 的溶液比 pH=5 的溶液酸性强。",o:["对","错"],a:0,why:"pH 越小，酸性越强。"},
+{l:2,th:"碳和碳的氧化物",ty:"选择",q:"一氧化碳有毒，主要是因为它会？",o:["腐蚀皮肤","与血红蛋白结合使人缺氧","让血液结冰","刺激眼睛流泪"],a:1,why:"一氧化碳与血红蛋白结合能力强，造成缺氧中毒。"},
+{l:2,th:"碳和碳的氧化物",ty:"选择",q:"检验二氧化碳常用什么？",o:["澄清石灰水","紫色石蕊","带火星木条","肥皂水"],a:0,why:"二氧化碳使澄清石灰水变浑浊。"},
+{l:2,th:"物质变化与性质",ty:"选择",q:"下列属于化学性质的是？",o:["颜色","硬度","可燃性","熔点"],a:2,why:"可燃性要在化学变化中表现，是化学性质。"},
+{l:2,th:"生活化学与安全",ty:"选择",q:"硬水洗衣服时肥皂泡沫少、易起浮渣，硬水中较多的是？",o:["钠盐","钙镁化合物","糖","酒精"],a:1,why:"含较多钙、镁化合物的水叫硬水。"},
+{l:2,th:"生活化学与安全",ty:"选择",q:"切开的苹果变黄褐色，主要是因为被？",o:["氧化","冷冻","溶解","磁化"],a:0,why:"苹果中物质与氧气反应变色，柠檬汁可减慢。"},
+{l:2,th:"元素与化学式",ty:"选择",q:"H2SO4 是哪种酸？",o:["盐酸","硫酸","硝酸","碳酸"],a:1,why:"H2SO4 是硫酸，HCl 是盐酸。"},
+{l:2,th:"化学方程式与质量守恒",ty:"选择",q:"化学方程式中配平的依据是？",o:["颜色相同","原子种类和个数守恒","状态相同","温度相同"],a:1,why:"配平使反应前后每种原子个数相等。"},
+{l:2,th:"水与溶液",ty:"判断",q:"判断：饱和溶液一定是浓溶液，不饱和溶液一定是稀溶液。",o:["对","错"],a:1,why:"饱和与否和浓稀没有必然关系，要看溶解度。"},
+{l:2,th:"金属",ty:"判断",q:"判断：铝制品表面有一层致密氧化膜，所以比较耐腐蚀。",o:["对","错"],a:0,why:"氧化铝薄膜能保护内部铝。"},
+/* 🌳 挑战 */
+{l:3,th:"化学方程式与质量守恒",ty:"选择",q:"方程式 2H2 + O2 点燃 2H2O 配平是否正确？",o:["正确","氢原子不守恒","氧原子不守恒","系数应全为 1"],a:0,why:"左右氢 4 个、氧 2 个，原子守恒。"},
+{l:3,th:"化学方程式与质量守恒",ty:"选择",q:"甲烷燃烧 CH4 + 2O2 点燃 CO2 + 2H2O，产物中水分子个数是？",o:["1","2","3","4"],a:1,why:"配平后水前系数是 2。"},
+{l:3,th:"空气与氧气",ty:"选择",q:"检验一瓶气体是不是氧气，最好用？",o:["澄清石灰水","带火星的木条","燃着的木条看颜色","闻气味"],a:1,why:"氧气能使带火星木条复燃。"},
+{l:3,th:"碳和碳的氧化物",ty:"选择",q:"除去一氧化碳中混有的少量二氧化碳，可将气体通过？",o:["水","氢氧化钠溶液","浓硫酸","石灰水固体"],a:1,why:"二氧化碳被氢氧化钠溶液吸收，一氧化碳不反应。"},
+{l:3,th:"酸碱盐",ty:"选择",q:"区分食盐和纯碱（碳酸钠）两种白色粉末，可加？",o:["水看颜色","白醋看是否冒泡","食用油","食盐水"],a:1,why:"碳酸钠遇酸冒二氧化碳，食盐不冒泡。"},
+{l:3,th:"酸碱盐",ty:"选择",q:"稀释浓硫酸时正确操作是？（只作认识，不要自己做）",o:["水倒入浓硫酸","浓硫酸沿器壁慢慢倒入水并搅拌","直接混合摇匀","加热后混合"],a:1,why:"酸入水、慢慢倒、不断搅拌，防止液体飞溅。"},
+{l:3,th:"元素与化学式",ty:"选择",q:"水的相对分子质量是？（H=1，O=16）",o:["16","17","18","20"],a:2,why:"1×2+16=18。"},
+{l:3,th:"元素与化学式",ty:"选择",q:"碳酸钙 CaCO3 的相对分子质量是？（Ca=40，C=12，O=16）",o:["68","84","100","116"],a:2,why:"40+12+16×3=100。"},
+{l:3,th:"元素与化学式",ty:"选择",q:"碳酸钙中钙元素的质量分数是？",o:["20%","30%","40%","50%"],a:2,why:"40÷100=40%。"},
+{l:3,th:"水与溶液",ty:"选择",q:"50 克 20% 的食盐溶液加 50 克水，浓度变为？",o:["20%","15%","10%","5%"],a:2,why:"溶质 10 克，溶液变 100 克，浓度 10%。"},
+{l:3,th:"水与溶液",ty:"选择",q:"从食盐水中得到食盐晶体，常用？",o:["过滤","蒸发结晶","燃烧","磁铁吸引"],a:1,why:"蒸发水，食盐结晶析出。"},
+{l:3,th:"金属",ty:"选择",q:"把锌、铁、铜分别放入稀盐酸，冒泡最快的是？",o:["铜","铁","锌","一样快"],a:2,why:"锌活动性最强，与酸反应最快。"},
+{l:3,th:"金属",ty:"实验预测",q:"铜丝放入硝酸银溶液，现象是？",o:["无现象","铜表面附着银白色固体，溶液变蓝","冒氢气","铜溶解变黑"],a:1,why:"铜置换出银，生成蓝色硝酸铜溶液。"},
+{l:3,th:"物质变化与性质",ty:"选择",q:"燃烧需要同时具备的三个条件是？",o:["可燃物、氧气、温度达到着火点","可燃物、水、光照","氧气、催化剂、压强","可燃物、氮气、低温"],a:0,why:"燃烧三条件缺一不可，灭火就是破坏其一。"},
+{l:3,th:"生活化学与安全",ty:"选择",q:"油锅着火，正确做法是？",o:["浇水","盖上锅盖隔绝空气","端锅跑","吹灭"],a:1,why:"盖锅盖隔绝氧气；浇水会让油飞溅更危险。"},
+{l:3,th:"生活化学与安全",ty:"选择",q:"酸雨的形成主要与哪种气体排放有关？",o:["二氧化硫","氧气","氮气","氦气"],a:0,why:"二氧化硫等酸性气体是酸雨主要成因。"},
+{l:3,th:"空气与氧气",ty:"选择",q:"收集不易溶于水的气体可用排水法，氧气收集常用？",o:["排水法或向上排空气法","向下排空气法","只能用排水法","只能向下排空气"],a:0,why:"氧气不易溶于水且密度比空气大，两种方法都可。"},
+{l:3,th:"化学方程式与质量守恒",ty:"选择",q:"12 克碳完全燃烧生成二氧化碳多少克？（C=12，CO2=44）",o:["12 克","22 克","44 克","88 克"],a:2,why:"12 克碳对应 44 克二氧化碳。"},
+{l:3,th:"酸碱盐",ty:"实验预测",q:"向氢氧化钠溶液滴入酚酞变红，再逐滴加稀盐酸，颜色会？",o:["越来越红","红色慢慢褪去","变蓝色","变黑色"],a:1,why:"盐酸中和氢氧化钠，碱性消失，酚酞褪色。"},
+{l:3,th:"碳和碳的氧化物",ty:"判断",q:"判断：二氧化碳能使紫色石蕊溶液变红。",o:["对","错"],a:0,why:"二氧化碳与水生成碳酸，碳酸使石蕊变红。"},
+{l:3,th:"物质变化与性质",ty:"选择",q:"探究铁生锈条件时，放在干燥空气中的铁钉主要起什么作用？",o:["加快生锈","作对照","产生氧气","吸收水分"],a:1,why:"对照实验能比较水和空气各自的作用。"},
+{l:3,th:"水与溶液",ty:"选择",q:"过滤操作中玻璃棒的作用是？",o:["搅拌加速溶解","引流","加热","测量体积"],a:1,why:"玻璃棒靠在滤纸三层处引流液体。"},
+{l:3,th:"元素与化学式",ty:"选择",q:"某元素原子核内有 8 个质子，它是？",o:["碳","氮","氧","氟"],a:2,why:"质子数决定元素种类，8 号元素是氧。"},
+{l:3,th:"金属",ty:"判断",q:"判断：金在自然界常以单质形式存在，因为它化学性质很稳定。",o:["对","错"],a:0,why:"金活动性很弱，不易与其他物质反应。"},
+{l:3,th:"生活化学与安全",ty:"判断",q:"判断：天然气泄漏时应立即开灯检查漏气位置。",o:["对","错"],a:1,why:"开关电器可能产生火花，应关阀、通风、到室外求助。"},
+{l:3,th:"化学方程式与质量守恒",ty:"选择",q:"反应 A+B=C+D 中，5 克 A 与足量 B 反应生成 8 克 C 和 2 克 D，参加反应的 B 是？",o:["1 克","3 克","5 克","10 克"],a:2,why:"质量守恒：5+B=8+2，B=5 克。"}
+];
+var quiz={mode:0,list:[],idx:0,right:0,wrong:0,answered:false};
+function quizHome(){
+  if(!progress.quizBest)progress.quizBest={};
+  var html="<p class='quizQ'>按初中化学从浅到深：先选难度，每轮 10 题。</p><div class='quizOpts'>";
+  [1,2,3,0].forEach(function(m){
+    var n=m===0?QUESTIONS.length:QUESTIONS.filter(function(q){return q.l===m;}).length;
+    var best=progress.quizBest[m]!=null?" · 最高 "+progress.quizBest[m]+" 分":"";
+    html+="<button class='quizOpt' data-mode='"+m+"'>"+LEVELS[m]+"（"+n+" 题）"+best+"</button>";
+  });
+  html+="</div>";
+  $("quizBody").innerHTML=html;
+  $("quizProg").textContent="化学小测验 · 共 "+QUESTIONS.length+" 题";
+  $("quizScore").textContent="";
+  $("quizMsg").textContent="";
+  $("btnQuizNext").style.display="none";
+  $("btnQuizRestart").style.display="none";
+  $("quizBody").querySelectorAll(".quizOpt").forEach(function(b){
+    b.addEventListener("click",function(){startQuiz(parseInt(b.dataset.mode,10));});
+  });
 }
-$("tabMix").addEventListener("click",function(){showTab(true);});
-$("tabMatch").addEventListener("click",function(){showTab(false);});
+function startQuiz(mode){
+  quiz.mode=mode;
+  var pool=mode===0?QUESTIONS.slice():QUESTIONS.filter(function(q){return q.l===mode;});
+  quiz.list=shuffle(pool).slice(0,10);
+  quiz.idx=0;quiz.right=0;quiz.wrong=0;
+  $("btnQuizRestart").style.display="none";
+  showQuestion();
+}
+function showQuestion(){
+  quiz.answered=false;
+  var item=quiz.list[quiz.idx];
+  $("quizProg").textContent=LEVELS[quiz.mode]+" · 第 "+(quiz.idx+1)+" / 10 题";
+  $("quizScore").textContent="答对 "+quiz.right+" 题";
+  $("quizMsg").textContent="";
+  $("btnQuizNext").style.display="none";
+  var opts=item.o.map(function(text,i){return {text:text,ok:i===item.a};});
+  if(opts.length>2)shuffle(opts);
+  var html="<span class='quizType'>"+LEVELS[item.l]+" · "+item.th+" · "+item.ty+"</span><p class='quizQ'>"+item.q+"</p><div class='quizOpts'>";
+  opts.forEach(function(op){html+="<button class='quizOpt' data-ok='"+(op.ok?1:0)+"'>"+op.text+"</button>";});
+  html+="</div>";
+  $("quizBody").innerHTML=html;
+  $("quizBody").querySelectorAll(".quizOpt").forEach(function(b){
+    b.addEventListener("click",function(){answerQuiz(b,item);});
+  });
+}
+function answerQuiz(btn,item){
+  if(quiz.answered)return;
+  quiz.answered=true;
+  var ok=btn.dataset.ok==="1";
+  $("quizBody").querySelectorAll(".quizOpt").forEach(function(b){
+    b.disabled=true;
+    if(b.dataset.ok==="1")b.classList.add("right");
+  });
+  if(ok){quiz.right++;$("quizMsg").innerHTML="✅ 答对啦！"+item.why;}
+  else{
+    quiz.wrong++;btn.classList.add("wrong");
+    $("quizMsg").innerHTML="❌ 不对哦。正确答案是「"+item.o[item.a]+"」。"+item.why;
+    if(window.LearnAccount)LearnAccount.record("chem",{noPlay:true,score:0,correct:0,wrong:0,mistakes:[{q:item.q,a:item.o[item.a],note:"化学小测验·"+LEVELS[item.l]+"·"+item.th}]});
+  }
+  $("quizScore").textContent="答对 "+quiz.right+" 题";
+  $("btnQuizNext").textContent=quiz.idx>=9?"看结果 🏁":"下一题 →";
+  $("btnQuizNext").style.display="";
+}
+function finishQuiz(){
+  var score=quiz.right*10;
+  if(!progress.quizBest)progress.quizBest={};
+  if(progress.quizBest[quiz.mode]==null||score>progress.quizBest[quiz.mode]){progress.quizBest[quiz.mode]=score;save();}
+  $("quizProg").textContent=LEVELS[quiz.mode]+" · 本轮完成";
+  $("quizScore").textContent="最高 "+progress.quizBest[quiz.mode]+" 分";
+  var praise=quiz.right>=9?"太厉害了，化学小达人！🏆":(quiz.right>=7?"很不错，继续保持！🎉":(quiz.right>=5?"不错，错题本复习一下会更好 💪":"没关系，看讲解再来一轮 🌱"));
+  $("quizBody").innerHTML="<div class='quizEnd'>答对 "+quiz.right+" / 10 题 · 正确率 "+(quiz.right*10)+"%<br>得分 "+score+" 分<br>"+praise+"</div>";
+  $("quizMsg").textContent=quiz.wrong>0?"答错的题已记进错题本，在每日学习页可以复习。":"全对，没有错题！";
+  $("btnQuizNext").style.display="none";
+  $("btnQuizRestart").style.display="";
+  if(window.LearnAccount)LearnAccount.record("chem",{score:score,correct:quiz.right,wrong:quiz.wrong});
+}
+$("btnQuizRestart").addEventListener("click",function(){startQuiz(quiz.mode);});
+$("btnQuizNext").addEventListener("click",function(){
+  if(quiz.idx>=9){finishQuiz();return;}
+  quiz.idx++;showQuestion();
+});
+quizHome();
+
+/* 页签 */
+function showTab(which){
+  $("tabMix").classList.toggle("on",which==="mix");
+  $("tabMatch").classList.toggle("on",which==="match");
+  $("tabQuiz").classList.toggle("on",which==="quiz");
+  $("panelMix").classList.toggle("on",which==="mix");
+  $("panelMatch").classList.toggle("on",which==="match");
+  $("panelQuiz").classList.toggle("on",which==="quiz");
+}
+$("tabMix").addEventListener("click",function(){showTab("mix");});
+$("tabMatch").addEventListener("click",function(){showTab("match");});
+$("tabQuiz").addEventListener("click",function(){showTab("quiz");});
 </script>
 <script src="/learn-account.js"></script>
 <script>LearnAccount.badge();LearnAccount.syncSaves(["chem-progress"]);</script>
