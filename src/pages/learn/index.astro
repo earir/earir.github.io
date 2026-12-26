@@ -1,105 +1,73 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 
-// 每日学习总入口：子项目打包在这里，以后加语文/数学往 subjects 数组里加一项即可
-const subjects = [
+// 每日学习总入口：按大类分组展示，新增项目往对应分组的 items 里加一项即可
+const groups = [
   {
-    icon: "🧠",
-    title: "学习方法",
-    desc: "六个学习方法闯关：学一招，练一招，带番茄钟和每日打卡。",
-    href: "/study/",
+    title: "🧭 学习方法",
+    items: [
+      { icon: "🧠", title: "学习方法", desc: "六个学习方法闯关：学一招，练一招，带番茄钟和每日打卡。", href: "/study/" },
+      { icon: "📖", title: "活页课本", desc: "人教版课本插图变成可动手操作的 3D 活页：物理、化学、数学、地理、英语，33 册教材 240 张活页。", href: "/learn/livebook/" },
+      { icon: "🩺", title: "查漏补缺", desc: "小初高数学 / 语文 / 英语知识点诊断：答错换易题、再错沿知识图谱回溯，先找到真正没学会的那一步。", href: "/diagnose/" },
+    ],
   },
   {
-    icon: "📖",
-    title: "活页课本",
-    desc: "人教版课本插图变成可动手操作的 3D 活页：物理、化学、数学、地理、英语，33 册教材 240 张活页。",
-    href: "/learn/livebook/",
+    title: "📖 语文",
+    items: [
+      { icon: "🏮", title: "诗文江湖", desc: "名句接龙、错别字找茬、成语接龙、文言侦探、飞花令，在江湖里练语文。", href: "/chinese-game/" },
+      { icon: "🎧", title: "历史音频", desc: "中华上下五千年、吕思勉中国通史、央视中国通史，睡前听一听。", href: "/learn/history-audio/" },
+    ],
   },
   {
-    icon: "🐍",
-    title: "Python 单例项目",
-    desc: "每日一课，边学边练 Python，浏览器里直接运行代码。",
-    href: "/learn/python/",
+    title: "🔢 数学",
+    items: [
+      { icon: "🎯", title: "数理竞技场", desc: "坐标打靶、方程天平、24 点竞速、函数赛车、猜算式，动手玩数学。", href: "/math-game/" },
+    ],
   },
   {
-    icon: "💧",
-    title: "Elixir 互动笔记本（体验版）",
-    desc: "Livebook 风格：一格讲解一格代码，浏览器模拟运行 Elixir 入门子集，先看看什么样、以后可以学。",
-    href: "/learn/elixir/",
+    title: "🔤 英语",
+    items: [
+      { icon: "🔤", title: "英语", desc: "词力竞技场：KET / PET / FCE 分级，单词、语法、阅读、听力、口语闯关。", href: "/game/" },
+      { icon: "🎯", title: "单词行动", desc: "背单词射击：看中文拼英文开火，答错掉血，错词自动进复盘本。小升初 / KET / PET 词库。", href: "/word-shooter/" },
+      { icon: "🐢", title: "慢速英语", desc: "停止翻译：慢速朗读、画面联想、跟读模仿，用简单英语建立英语思维，每天 10 分钟。", href: "/learn/slow-english/" },
+    ],
   },
   {
-    icon: "💻",
-    title: "编程闯关",
-    desc: "代码指挥官：用代码块或 Python 指令控制机器人走格子、收集宝石、避开陷阱，12 关学顺序、循环、函数和判断。",
-    href: "/code-quest/",
+    title: "🔬 理科与编程",
+    items: [
+      { icon: "🐍", title: "Python 单例项目", desc: "每日一课，边学边练 Python，浏览器里直接运行代码。", href: "/learn/python/" },
+      { icon: "💻", title: "编程闯关", desc: "代码指挥官：用代码块或 Python 指令控制机器人走格子、收集宝石、避开陷阱，12 关学顺序、循环、函数和判断。", href: "/code-quest/" },
+      { icon: "⚡", title: "是学霸就来连电路", desc: "连导线点亮灯泡：电池、开关、串联、并联 8 关闯关，物理启蒙。", href: "/circuit/" },
+      { icon: "🧪", title: "互动化学实验室", desc: "拖试剂混合看反应：酸碱指示剂变色、冒泡、油水分离，实验任务 + 元素符号配对 + 化学小测验。", href: "/chem-lab/" },
+      { icon: "📓", title: "Python 互动笔记本", desc: "一格讲解一格代码，浏览器里真运行 Python，改一改再跑。", href: "/learn/notebook/" },
+      { icon: "💧", title: "Elixir 互动笔记本（体验版）", desc: "Livebook 风格：一格讲解一格代码，浏览器模拟运行 Elixir 入门子集，先看看什么样、以后可以学。", href: "/learn/elixir/" },
+    ],
   },
   {
-    icon: "🔤",
-    title: "英语",
-    desc: "词力竞技场：KET / PET / FCE 分级，单词、语法、阅读、听力、口语闯关。",
-    href: "/game/",
+    title: "♟️ 棋类与奖励",
+    items: [
+      { icon: "♟️", title: "国际象棋", desc: "刚入门从初级开始对弈，赢一局升一级，带规则讲解和提示。", href: "/chess/" },
+      { icon: "🎮", title: "小游戏", desc: "打卡满 10 天解锁的奖励小游戏。", href: "/games/" },
+    ],
   },
-  {
-    icon: "🎯",
-    title: "单词行动",
-    desc: "背单词射击：看中文拼英文开火，答错掉血，错词自动进复盘本。小升初 / KET / PET 词库。",
-    href: "/word-shooter/",
-  },
-  {
-    icon: "🐢",
-    title: "慢速英语",
-    desc: "停止翻译：慢速朗读、画面联想、跟读模仿，用简单英语建立英语思维，每天 10 分钟。",
-    href: "/learn/slow-english/",
-  },
-  {
-    icon: "⚡",
-    title: "是学霸就来连电路",
-    desc: "连导线点亮灯泡：电池、开关、串联、并联 8 关闯关，物理启蒙。",
-    href: "/circuit/",
-  },
-  {
-    icon: "🧪",
-    title: "互动化学实验室",
-    desc: "拖试剂混合看反应：酸碱指示剂变色、冒泡、油水分离，6 个实验任务 + 元素符号配对。",
-    href: "/chem-lab/",
-  },
-  {
-    icon: "♟️",
-    title: "国际象棋",
-    desc: "刚入门从初级开始对弈，赢一局升一级，带规则讲解和提示。",
-    href: "/chess/",
-  },
-  {
-    icon: "🩺",
-    title: "查漏补缺",
-    desc: "小初高数学 / 语文 / 英语知识点诊断：答错换易题、再错沿知识图谱回溯，先找到真正没学会的那一步。",
-    href: "/diagnose/",
-  },
-];
-
-// 以后要加的科目先占位，内容做好后填上 href 移到 subjects 里
-const upcoming = [
-  { icon: "📖", title: "语文", desc: "古诗文、阅读理解，敬请期待。" },
-  { icon: "🔢", title: "数学", desc: "知识点讲解与练习，敬请期待。" },
 ];
 ---
-<Layout title="📚 每日学习 · 梦想启航" description="每日学习：Python 单例项目、英语">
+<Layout title="📚 每日学习 · 梦想启航" description="每日学习：语文、数学、英语、Python 与理科游戏">
 <a class="back" href="/">← 返回首页</a>
   <div class="pagecard">
     <h1>📚 每日学习</h1>
     <p>选一个开始。</p>
     <div id="learn-account"></div>
-    <div class="topics">
-      {subjects.map((s) => (
-        <a class="topic" href={s.href} style="text-decoration:none;color:inherit"><div class="icon">{s.icon}</div><div><h3>{s.title}</h3><p>{s.desc}</p></div></a>
-      ))}
-    </div>
-    <h2>以后还会加</h2>
-    <div class="topics">
-      {upcoming.map((s) => (
-        <div class="topic" style="opacity:.55"><div class="icon">{s.icon}</div><div><h3>{s.title}</h3><p>{s.desc}</p></div></div>
-      ))}
-    </div>
+    {groups.map((g) => (
+      <section class="group">
+        <h2 class="group-title">{g.title}</h2>
+        <div class="topics">
+          {g.items.map((s) => (
+            <a class="topic" href={s.href} style="text-decoration:none;color:inherit"><div class="icon">{s.icon}</div><div><h3>{s.title}</h3><p>{s.desc}</p></div></a>
+          ))}
+        </div>
+      </section>
+    ))}
   </div>
 <script is:inline src="/learn-account.js"></script>
 <script is:inline>LearnAccount.mount(document.getElementById("learn-account"));</script>
@@ -115,6 +83,8 @@ const upcoming = [
 <script src="/study-guard.js" defer></script>
 <style>
   /* 2026-12-22 界面小改：借鉴 MengTo beautiful-shadows 分层阴影 + design-first 层级，只动质感不动功能 */
+  .group{margin-top:26px}
+  .group-title{font-size:24px;margin:0 0 12px;letter-spacing:1px}
   .topics{gap:14px}
   .topic{border:1px solid rgba(180,83,9,.10);border-radius:18px;padding:18px;background:rgba(255,253,248,.92);
     box-shadow:0 0 0 1px rgba(120,72,20,.04),0 1px 1px -.5px rgba(120,72,20,.05),0 3px 3px -1.5px rgba(120,72,20,.05),0 6px 6px -3px rgba(120,72,20,.05),0 12px 12px -6px rgba(120,72,20,.06),0 24px 24px -12px rgba(120,72,20,.06);

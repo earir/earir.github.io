@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>诗文江湖 · 每日学习</title>
+<meta name="description" content="名句接龙、错别字找茬、成语接龙对战、文言侦探、飞花令，初中语文闯关游戏。">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(160deg,#2b1a12,#4a2418 52%,#5c2e1e);color:#fff6e8;min-height:100dvh;padding:14px}
+.wrap{max-width:900px;margin:0 auto}
+.back{color:#ffd9a0;text-decoration:none;font-size:17px;display:inline-block;padding:10px 4px;min-height:44px}
+h1{font-size:clamp(28px,5vw,40px);margin:4px 0 2px;letter-spacing:1px}
+.sub{color:#f0d7b8;font-size:16px;line-height:1.6;margin-bottom:12px}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.tab{min-height:60px;padding:10px 18px;border-radius:16px;border:2px solid #8a5a33;background:#3a2013;color:#fff6e8;font-size:18px;font-weight:700;cursor:pointer;flex:1 1 30%}
+.tab.on{background:#b5451f;border-color:#ffb347;color:#fff}
+.panel{display:none}.panel.on{display:block}
+.card{background:rgba(255,246,232,.07);border:1.5px solid #8a5a33;border-radius:20px;padding:18px}
+.top{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:18px;font-weight:700;margin-bottom:12px;line-height:1.5}
+.stem{font-size:clamp(24px,4.6vw,32px);font-weight:800;line-height:1.55;margin:10px 0 16px;word-break:break-all}
+.stem .kw{color:#ffb347;text-decoration:underline;text-underline-offset:6px}
+.opts{display:flex;flex-direction:column;gap:12px}
+.opt{width:100%;min-height:64px;text-align:left;padding:14px 18px;border-radius:16px;border:2.5px solid #8a5a33;background:#331c10;color:#fff6e8;font-size:22px;font-weight:700;cursor:pointer;line-height:1.45;word-break:break-all}
+.opt.right{border-color:#7ed491;background:rgba(74,160,90,.35)}
+.opt.wrong{border-color:#ff6b5e;background:rgba(200,50,40,.35)}
+.opt:disabled{cursor:default;opacity:.95}
+.msg{min-height:44px;font-size:19px;line-height:1.6;margin-top:14px;word-break:break-all}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{min-height:60px;padding:10px 24px;border-radius:16px;border:none;background:#b5451f;color:#fff;font-size:19px;font-weight:700;cursor:pointer}
+.btn.alt{background:#3a2013;border:2px solid #8a5a33}
+.btn:disabled{opacity:.45}
+.end{font-size:clamp(24px,5vw,34px);font-weight:900;line-height:1.6;text-align:center;padding:20px 0}
+.tag{display:inline-block;background:#8a5a33;border-radius:999px;padding:4px 14px;font-size:15px;font-weight:700;margin-bottom:6px}
+.chars{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px}
+.ch{min-width:52px;min-height:60px;padding:6px 4px;border-radius:12px;border:2px solid #8a5a33;background:#331c10;color:#fff6e8;font-size:28px;font-weight:700;cursor:pointer;line-height:1.2}
+.ch.picked{border-color:#ffb347;background:#6b3410}
+.ch.bad{border-color:#ff6b5e;background:rgba(200,50,40,.4)}
+.ch:disabled{opacity:.85;cursor:default}
+.cands{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.chain{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;font-size:19px;line-height:1.5}
+.chain .idiom{background:rgba(255,179,71,.16);border:1.5px solid #8a5a33;border-radius:12px;padding:8px 12px;font-weight:700}
+.chain .who{font-size:13px;color:#f0d7b8;display:block;font-weight:400}
+.hearts{font-size:24px;letter-spacing:2px}
+.timerbar{height:14px;border-radius:7px;background:rgba(0,0,0,.35);overflow:hidden;margin:8px 0 4px}
+.timerfill{height:100%;background:#ffb347;border-radius:7px;transition:width .2s linear}
+.foot{margin-top:18px;font-size:14px;color:#e8cba3;line-height:1.7}
+.foot a{color:#ffd9a0}
+@media(max-width:480px){.tab{flex:1 1 44%;font-size:17px}.card{padding:14px}.opt{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="/learn/?stay=1">← 返回每日学习</a>
+<h1>⚔️ 诗文江湖</h1>
+<p class="sub">五场擂台：名句接龙、错别字找茬、成语对战、文言侦探、飞花令。答错的题会自动记进错题本。</p>
+<div class="tabs">
+<button class="tab on" data-tab="poem">📜 名句接龙竞速</button>
+<button class="tab" data-tab="typo">🔍 错别字找茬</button>
+<button class="tab" data-tab="idiom">🐉 成语接龙对战</button>
+<button class="tab" data-tab="wenyan">🕵️ 文言侦探</button>
+<button class="tab" data-tab="feihua">🌸 飞花令</button>
+</div>
+
+<div class="panel on" id="panel-poem"><div class="card">
+<div class="top"><span id="poemProg">名句接龙</span><span id="poemScore"></span><span id="poemBest"></span></div>
+<div id="poemBody"></div><div class="msg" id="poemMsg"></div>
+<div class="row"><button class="btn" id="poemNext" style="display:none">下一题 →</button>
+<button class="btn alt" id="poemRestart" style="display:none">↺ 再来一轮</button></div>
+</div></div>
+
+<div class="panel" id="panel-typo"><div class="card">
+<div class="top"><span id="typoProg">错别字找茬</span><span id="typoScore"></span></div>
+<div id="typoBody"></div><div class="msg" id="typoMsg"></div>
+<div class="row"><button class="btn" id="typoNext" style="display:none">下一句 →</button>
+<button class="btn alt" id="typoRestart" style="display:none">↺ 再来一轮</button></div>
+</div></div>
+
+<div class="panel" id="panel-idiom"><div class="card">
+<div class="top"><span id="idiomProg">成语接龙对战</span><span id="idiomScore"></span></div>
+<div id="idiomBody"></div><div class="msg" id="idiomMsg"></div>
+<div class="row"><button class="btn alt" id="idiomRestart" style="display:none">↺ 再战一局</button></div>
+</div></div>
+
+<div class="panel" id="panel-wenyan"><div class="card">
+<div class="top"><span id="wenyanProg">文言侦探</span><span id="wenyanScore"></span></div>
+<div id="wenyanBody"></div><div class="msg" id="wenyanMsg"></div>
+<div class="row"><button class="btn" id="wenyanNext" style="display:none">下一题 →</button>
+<button class="btn alt" id="wenyanRestart" style="display:none">↺ 再来一轮</button></div>
+</div></div>
+
+<div class="panel" id="panel-feihua"><div class="card">
+<div class="top"><span id="feihuaProg">飞花令</span><span id="feihuaScore"></span><span class="hearts" id="feihuaHearts"></span></div>
+<div class="timerbar" id="feihuaBarWrap" style="display:none"><div class="timerfill" id="feihuaBar" style="width:100%"></div></div>
+<div id="feihuaBody"></div><div class="msg" id="feihuaMsg"></div>
+<div class="row"><button class="btn" id="feihuaNext" style="display:none">继续接令 →</button>
+<button class="btn alt" id="feihuaRestart" style="display:none">↺ 再来一局</button></div>
+</div></div>
+
+<p class="foot">古诗文原文为公有领域，篇目范围参考 GitHub <a href="https://github.com/diuci/chinese-language-k12" target="_blank" rel="noopener">diuci/chinese-language-k12</a>（CC BY 4.0），讲解为本站原创。</p>
+</div>
+<script>
+"use strict";
+function $(id){return document.getElementById(id);}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+var progress={};
+try{progress=JSON.parse(localStorage.getItem("chinese-progress")||"{}")||{};}catch(e){progress={};}
+function save(){try{localStorage.setItem("chinese-progress",JSON.stringify(progress));}catch(e){}if(window.LearnAccount&&LearnAccount.saveLocalKey)LearnAccount.saveLocalKey("chinese-progress");}
+function recordMistake(q,a,note){if(window.LearnAccount)LearnAccount.record("chinese",{noPlay:true,score:0,correct:0,wrong:0,mistakes:[{q:q,a:a,note:note}]});}
+function recordEnd(score,correct,wrong){if(window.LearnAccount)LearnAccount.record("chinese",{score:score,correct:correct,wrong:wrong});}
+
+/* ===== 名句题库：[上句,下句,出处] 公有领域原文 ===== */
+var POEMS=[
+["关关雎鸠","在河之洲","《诗经·关雎》"],["窈窕淑女","君子好逑","《诗经·关雎》"],
+["蒹葭苍苍","白露为霜","《诗经·蒹葭》"],["所谓伊人","在水一方","《诗经·蒹葭》"],
+["青青子衿","悠悠我心","《诗经·子衿》"],["昔我往矣","杨柳依依","《诗经·采薇》"],
+["今我来思","雨雪霏霏","《诗经·采薇》"],["海日生残夜","江春入旧年","王湾《次北固山下》"],
+["潮平两岸阔","风正一帆悬","王湾《次北固山下》"],["乡书何处达","归雁洛阳边","王湾《次北固山下》"],
+["客路青山外","行舟绿水前","王湾《次北固山下》"],["山重水复疑无路","柳暗花明又一村","陆游《游山西村》"],
+["萧鼓追随春社近","衣冠简朴古风存","陆游《游山西村》"],["晴川历历汉阳树","芳草萋萋鹦鹉洲","崔颢《黄鹤楼》"],
+["日暮乡关何处是","烟波江上使人愁","崔颢《黄鹤楼》"],["昔人已乘黄鹤去","此地空余黄鹤楼","崔颢《黄鹤楼》"],
+["黄鹤一去不复返","白云千载空悠悠","崔颢《黄鹤楼》"],["大漠孤烟直","长河落日圆","王维《使至塞上》"],
+["征蓬出汉塞","归雁入胡天","王维《使至塞上》"],["造化钟神秀","阴阳割昏晓","杜甫《望岳》"],
+["会当凌绝顶","一览众山小","杜甫《望岳》"],["荡胸生层云","决眦入归鸟","杜甫《望岳》"],
+["飞来山上千寻塔","闻说鸡鸣见日升","王安石《登飞来峰》"],["不畏浮云遮望眼","自缘身在最高层","王安石《登飞来峰》"],
+["枯藤老树昏鸦","小桥流水人家","马致远《天净沙·秋思》"],["古道西风瘦马","夕阳西下","马致远《天净沙·秋思》"],
+["夕阳西下","断肠人在天涯","马致远《天净沙·秋思》"],["我寄愁心与明月","随风直到夜郎西","李白《闻王昌龄左迁龙标遥有此寄》"],
+["杨花落尽子规啼","闻道龙标过五溪","李白《闻王昌龄左迁龙标遥有此寄》"],["峨眉山月半轮秋","影入平羌江水流","李白《峨眉山月歌》"],
+["夜发清溪向三峡","思君不见下渝州","李白《峨眉山月歌》"],["何当共剪西窗烛","却话巴山夜雨时","李商隐《夜雨寄北》"],
+["君问归期未有期","巴山夜雨涨秋池","李商隐《夜雨寄北》"],["君自故乡来","应知故乡事","王维《杂诗》"],
+["来日绮窗前","寒梅著花未","王维《杂诗》"],["劝君更尽一杯酒","西出阳关无故人","王维《送元二使安西》"],
+["渭城朝雨浥轻尘","客舍青青柳色新","王维《送元二使安西》"],["孤帆远影碧空尽","唯见长江天际流","李白《黄鹤楼送孟浩然之广陵》"],
+["故人西辞黄鹤楼","烟花三月下扬州","李白《黄鹤楼送孟浩然之广陵》"],["朝辞白帝彩云间","千里江陵一日还","李白《早发白帝城》"],
+["两岸猿声啼不住","轻舟已过万重山","李白《早发白帝城》"],["乱花渐欲迷人眼","浅草才能没马蹄","白居易《钱塘湖春行》"],
+["几处早莺争暖树","谁家新燕啄春泥","白居易《钱塘湖春行》"],["孤山寺北贾亭西","水面初平云脚低","白居易《钱塘湖春行》"],
+["最爱湖东行不足","绿杨阴里白沙堤","白居易《钱塘湖春行》"],["沉舟侧畔千帆过","病树前头万木春","刘禹锡《酬乐天扬州初逢席上见赠》"],
+["巴山楚水凄凉地","二十三年弃置身","刘禹锡《酬乐天扬州初逢席上见赠》"],["晴空一鹤排云上","便引诗情到碧霄","刘禹锡《秋词》"],
+["自古逢秋悲寂寥","我言秋日胜春朝","刘禹锡《秋词》"],["停车坐爱枫林晚","霜叶红于二月花","杜牧《山行》"],
+["远上寒山石径斜","白云生处有人家","杜牧《山行》"],["商女不知亡国恨","隔江犹唱后庭花","杜牧《泊秦淮》"],
+["烟笼寒水月笼沙","夜泊秦淮近酒家","杜牧《泊秦淮》"],["无可奈何花落去","似曾相识燕归来","晏殊《浣溪沙》"],
+["一曲新词酒一杯","去年天气旧亭台","晏殊《浣溪沙》"],["采菊东篱下","悠然见南山","陶渊明《饮酒》"],
+["山气日夕佳","飞鸟相与还","陶渊明《饮酒》"],["结庐在人境","而无车马喧","陶渊明《饮酒》"],
+["问君何能尔","心远地自偏","陶渊明《饮酒》"],["落红不是无情物","化作春泥更护花","龚自珍《己亥杂诗》"],
+["我劝天公重抖擞","不拘一格降人才","龚自珍《己亥杂诗》"],["九州生气恃风雷","万马齐喑究可哀","龚自珍《己亥杂诗》"],
+["海内存知己","天涯若比邻","王勃《送杜少府之任蜀州》"],["无为在歧路","儿女共沾巾","王勃《送杜少府之任蜀州》"],
+["举头望明月","低头思故乡","李白《静夜思》"],["床前明月光","疑是地上霜","李白《静夜思》"],
+["春眠不觉晓","处处闻啼鸟","孟浩然《春晓》"],["夜来风雨声","花落知多少","孟浩然《春晓》"],
+["白日依山尽","黄河入海流","王之涣《登鹳雀楼》"],["欲穷千里目","更上一层楼","王之涣《登鹳雀楼》"],
+["日照香炉生紫烟","遥看瀑布挂前川","李白《望庐山瀑布》"],["飞流直下三千尺","疑是银河落九天","李白《望庐山瀑布》"],
+["两个黄鹂鸣翠柳","一行白鹭上青天","杜甫《绝句》"],["窗含西岭千秋雪","门泊东吴万里船","杜甫《绝句》"],
+["春潮带雨晚来急","野渡无人舟自横","韦应物《滁州西涧》"],["接天莲叶无穷碧","映日荷花别样红","杨万里《晓出净慈寺送林子方》"],
+["欲把西湖比西子","淡妆浓抹总相宜","苏轼《饮湖上初晴后雨》"],["水光潋滟晴方好","山色空蒙雨亦奇","苏轼《饮湖上初晴后雨》"],
+["不识庐山真面目","只缘身在此山中","苏轼《题西林壁》"],["横看成岭侧成峰","远近高低各不同","苏轼《题西林壁》"],
+["山外青山楼外楼","西湖歌舞几时休","林升《题临安邸》"],["暖风熏得游人醉","直把杭州作汴州","林升《题临安邸》"],
+["遗民泪尽胡尘里","南望王师又一年","陆游《秋夜将晓出篱门迎凉有感》"],["夜阑卧听风吹雨","铁马冰河入梦来","陆游《十一月四日风雨大作》"],
+["僵卧孤村不自哀","尚思为国戍轮台","陆游《十一月四日风雨大作》"],["山河破碎风飘絮","身世浮沉雨打萍","文天祥《过零丁洋》"],
+["人生自古谁无死","留取丹心照汗青","文天祥《过零丁洋》"],["长风破浪会有时","直挂云帆济沧海","李白《行路难》"],
+["停杯投箸不能食","拔剑四顾心茫然","李白《行路难》"],["欲渡黄河冰塞川","将登太行雪满山","李白《行路难》"],
+["东风不与周郎便","铜雀春深锁二乔","杜牧《赤壁》"],["折戟沉沙铁未销","自将磨洗认前朝","杜牧《赤壁》"],
+["春蚕到死丝方尽","蜡炬成灰泪始干","李商隐《无题》"],["相见时难别亦难","东风无力百花残","李商隐《无题》"],
+["晓镜但愁云鬓改","夜吟应觉月光寒","李商隐《无题》"],["少小离家老大回","乡音无改鬓毛衰","贺知章《回乡偶书》"],
+["儿童相见不相识","笑问客从何处来","贺知章《回乡偶书》"],["碧玉妆成一树高","万条垂下绿丝绦","贺知章《咏柳》"],
+["不知细叶谁裁出","二月春风似剪刀","贺知章《咏柳》"],["忽如一夜春风来","千树万树梨花开","岑参《白雪歌送武判官归京》"],
+["北风卷地白草折","胡天八月即飞雪","岑参《白雪歌送武判官归京》"],["千山鸟飞绝","万径人踪灭","柳宗元《江雪》"],
+["孤舟蓑笠翁","独钓寒江雪","柳宗元《江雪》"],["柴门闻犬吠","风雪夜归人","刘长卿《逢雪宿芙蓉山主人》"],
+["日暮苍山远","天寒白屋贫","刘长卿《逢雪宿芙蓉山主人》"],["月下飞天镜","云生结海楼","李白《渡荆门送别》"],
+["山随平野尽","江入大荒流","李白《渡荆门送别》"],["仍怜故乡水","万里送行舟","李白《渡荆门送别》"],
+["前不见古人","后不见来者","陈子昂《登幽州台歌》"],["念天地之悠悠","独怆然而涕下","陈子昂《登幽州台歌》"],
+["学而不思则罔","思而不学则殆","《论语》"],["温故而知新","可以为师矣","《论语》"],
+["三人行","必有我师焉","《论语》"],["逝者如斯夫","不舍昼夜","《论语》"],
+["知之者不如好之者","好之者不如乐之者","《论语》"],["富贵不能淫","贫贱不能移","《孟子》"],
+["生于忧患","死于安乐","《孟子》"],["路漫漫其修远兮","吾将上下而求索","屈原《离骚》"],
+["万里赴戎机","关山度若飞","《木兰诗》"],["朔气传金柝","寒光照铁衣","《木兰诗》"],
+["将军百战死","壮士十年归","《木兰诗》"],["双兔傍地走","安能辨我是雄雌","《木兰诗》"],
+["山不在高","有仙则名","刘禹锡《陋室铭》"],["水不在深","有龙则灵","刘禹锡《陋室铭》"],
+["斯是陋室","惟吾德馨","刘禹锡《陋室铭》"],["苔痕上阶绿","草色入帘青","刘禹锡《陋室铭》"],
+["谈笑有鸿儒","往来无白丁","刘禹锡《陋室铭》"],["出淤泥而不染","濯清涟而不妖","周敦颐《爱莲说》"],
+["中通外直","不蔓不枝","周敦颐《爱莲说》"],["香远益清","亭亭净植","周敦颐《爱莲说》"],
+["先天下之忧而忧","后天下之乐而乐","范仲淹《岳阳楼记》"],["不以物喜","不以己悲","范仲淹《岳阳楼记》"],
+["醉翁之意不在酒","在乎山水之间也","欧阳修《醉翁亭记》"],["野芳发而幽香","佳木秀而繁阴","欧阳修《醉翁亭记》"],
+["土地平旷","屋舍俨然","陶渊明《桃花源记》"],["黄发垂髫","并怡然自乐","陶渊明《桃花源记》"],
+["芳草鲜美","落英缤纷","陶渊明《桃花源记》"],["两岸连山","略无阙处","郦道元《三峡》"],
+["重岩叠嶂","隐天蔽日","郦道元《三峡》"],["清荣峻茂","良多趣味","郦道元《三峡》"],
+["山川之美","古来共谈","陶弘景《答谢中书书》"],["高峰入云","清流见底","陶弘景《答谢中书书》"],
+["晓雾将歇","猿鸟乱鸣","陶弘景《答谢中书书》"],["夕日欲颓","沉鳞竞跃","陶弘景《答谢中书书》"],
+["庭下如积水空明","水中藻荇交横","苏轼《记承天寺夜游》"],["何夜无月","何处无竹柏","苏轼《记承天寺夜游》"],
+["明月几时有","把酒问青天","苏轼《水调歌头》"],["人有悲欢离合","月有阴晴圆缺","苏轼《水调歌头》"],
+["但愿人长久","千里共婵娟","苏轼《水调歌头》"],["大江东去","浪淘尽千古风流人物","苏轼《念奴娇·赤壁怀古》"],
+["乱石穿空","惊涛拍岸","苏轼《念奴娇·赤壁怀古》"],["卷起千堆雪","江山如画","苏轼《念奴娇·赤壁怀古》"],
+["羽扇纶巾","谈笑间樯橹灰飞烟灭","苏轼《念奴娇·赤壁怀古》"],["莫听穿林打叶声","何妨吟啸且徐行","苏轼《定风波》"],
+["竹杖芒鞋轻胜马","谁怕一蓑烟雨任平生","苏轼《定风波》"],["回首向来萧瑟处","归去也无风雨也无晴","苏轼《定风波》"],
+["醉里挑灯看剑","梦回吹角连营","辛弃疾《破阵子》"],["了却君王天下事","赢得生前身后名","辛弃疾《破阵子》"],
+["老夫聊发少年狂","左牵黄右擎苍","苏轼《江城子·密州出猎》"],["会挽雕弓如满月","西北望射天狼","苏轼《江城子·密州出猎》"],
+["塞下秋来风景异","衡阳雁去无留意","范仲淹《渔家傲》"],["浊酒一杯家万里","燕然未勒归无计","范仲淹《渔家傲》"],
+["羌管悠悠霜满地","人不寐将军白发征夫泪","范仲淹《渔家傲》"],["驿外断桥边","寂寞开无主","陆游《卜算子·咏梅》"],
+["零落成泥碾作尘","只有香如故","陆游《卜算子·咏梅》"],["无意苦争春","一任群芳妒","陆游《卜算子·咏梅》"],
+["国破山河在","城春草木深","杜甫《春望》"],["感时花溅泪","恨别鸟惊心","杜甫《春望》"],
+["烽火连三月","家书抵万金","杜甫《春望》"],["安得广厦千万间","大庇天下寒士俱欢颜","杜甫《茅屋为秋风所破歌》"],
+["黑云压城城欲摧","甲光向日金鳞开","李贺《雁门太守行》"],["报君黄金台上意","提携玉龙为君死","李贺《雁门太守行》"],
+["无言独上西楼","月如钩","李煜《相见欢》"],["春花秋月何时了","往事知多少","李煜《虞美人》"],
+["小楼昨夜又东风","故国不堪回首月明中","李煜《虞美人》"],["问君能有几多愁","恰似一江春水向东流","李煜《虞美人》"],
+["缺月挂疏桐","漏断人初静","苏轼《卜算子·黄州定慧院寓居作》"],["拣尽寒枝不肯栖","寂寞沙洲冷","苏轼《卜算子·黄州定慧院寓居作》"],
+["怒发冲冠","凭栏处潇潇雨歇","岳飞《满江红》"],["莫等闲白了少年头","空悲切","岳飞《满江红》"],
+["东临碣石","以观沧海","曹操《观沧海》"],["水何澹澹","山岛竦峙","曹操《观沧海》"],
+["日月之行","若出其中","曹操《观沧海》"],["老骥伏枥","志在千里","曹操《龟虽寿》"],
+["烈士暮年","壮心不已","曹操《龟虽寿》"],["青山横北郭","白水绕东城","李白《送友人》"],
+["浮云游子意","落日故人情","李白《送友人》"],["挥手自兹去","萧萧班马鸣","李白《送友人》"],
+["谁家玉笛暗飞声","散入春风满洛城","李白《春夜洛城闻笛》"],["此夜曲中闻折柳","何人不起故园情","李白《春夜洛城闻笛》"],
+["故园东望路漫漫","双袖龙钟泪不干","岑参《逢入京使》"],["马上相逢无纸笔","凭君传语报平安","岑参《逢入京使》"],
+["草树知春不久归","百般红紫斗芳菲","韩愈《晚春》"],["杨花榆荚无才思","惟解漫天作雪飞","韩愈《晚春》"],
+["八月湖水平","涵虚混太清","孟浩然《望洞庭湖赠张丞相》"],["气蒸云梦泽","波撼岳阳城","孟浩然《望洞庭湖赠张丞相》"],
+["正是江南好风景","落花时节又逢君","杜甫《江南逢李龟年》"],["此曲只应天上有","人间能得几回闻","杜甫《赠花卿》"],
+["迟日江山丽","春风花草香","杜甫《绝句》"],["泥融飞燕子","沙暖睡鸳鸯","杜甫《绝句》"],
+["好雨知时节","当春乃发生","杜甫《春夜喜雨》"],["随风潜入夜","润物细无声","杜甫《春夜喜雨》"],
+["晓看红湿处","花重锦官城","杜甫《春夜喜雨》"],["千里莺啼绿映红","水村山郭酒旗风","杜牧《江南春》"],
+["南朝四百八十寺","多少楼台烟雨中","杜牧《江南春》"],["清明时节雨纷纷","路上行人欲断魂","杜牧《清明》"],
+["借问酒家何处有","牧童遥指杏花村","杜牧《清明》"],["银烛秋光冷画屏","轻罗小扇扑流萤","杜牧《秋夕》"],
+["天阶夜色凉如水","卧看牵牛织女星","杜牧《秋夕》"],["青山隐隐水迢迢","秋尽江南草未凋","杜牧《寄扬州韩绰判官》"],
+["二十四桥明月夜","玉人何处教吹箫","杜牧《寄扬州韩绰判官》"],["朱雀桥边野草花","乌衣巷口夕阳斜","刘禹锡《乌衣巷》"],
+["旧时王谢堂前燕","飞入寻常百姓家","刘禹锡《乌衣巷》"],["九曲黄河万里沙","浪淘风簸自天涯","刘禹锡《浪淘沙》"],
+["湖光秋月两相和","潭面无风镜未磨","刘禹锡《望洞庭》"],["遥望洞庭山水翠","白银盘里一青螺","刘禹锡《望洞庭》"],
+["杨柳青青江水平","闻郎江上踏歌声","刘禹锡《竹枝词》"],["东边日出西边雨","道是无晴却有晴","刘禹锡《竹枝词》"],
+["月落乌啼霜满天","江枫渔火对愁眠","张继《枫桥夜泊》"],["姑苏城外寒山寺","夜半钟声到客船","张继《枫桥夜泊》"],
+["春江潮水连海平","海上明月共潮生","张若虚《春江花月夜》"],["江畔何人初见月","江月何年初照人","张若虚《春江花月夜》"],
+["落霞与孤鹜齐飞","秋水共长天一色","王勃《滕王阁序》"],["老当益壮","宁移白首之心","王勃《滕王阁序》"],
+["穷且益坚","不坠青云之志","王勃《滕王阁序》"],["峰峦如聚","波涛如怒","张养浩《山坡羊·潼关怀古》"],
+["兴百姓苦","亡百姓苦","张养浩《山坡羊·潼关怀古》"],["天接云涛连晓雾","星河欲转千帆舞","李清照《渔家傲》"],
+["九万里风鹏正举","风休住蓬舟吹取三山去","李清照《渔家傲》"],["常记溪亭日暮","沉醉不知归路","李清照《如梦令》"],
+["兴尽晚回舟","误入藕花深处","李清照《如梦令》"],["争渡争渡","惊起一滩鸥鹭","李清照《如梦令》"]
+];
+var EXTRA_LINES=[
+"花开堪折直须折","人面桃花相映红","桃花潭水深千尺","春花秋月何时了","落花时节又逢君","映日荷花别样红","霜叶红于二月花","乱花渐欲迷人眼",
+"海上生明月","明月松间照","小时不识月","月是故乡明","举头望明月","月落乌啼霜满天","月下飞天镜","明月几时有",
+"春风又绿江南岸","风吹草低见牛羊","随风潜入夜","北风卷地白草折","古道西风瘦马","夜来风雨声","东风无力百花残","长风破浪会有时",
+"春色满园关不住","一枝红杏出墙来","春蚕到死丝方尽","春潮带雨晚来急","春江潮水连海平","春眠不觉晓","春风花草香","春花秋月何时了",
+"白日依山尽","远上寒山石径斜","山重水复疑无路","山外青山楼外楼","青山横北郭","山随平野尽","山气日夕佳","山河破碎风飘絮",
+"黄河之水天上来","水光潋滟晴方好","桃花潭水深千尺","水何澹澹","水面初平云脚低","春江潮水连海平","小桥流水人家","山重水复疑无路",
+"窗含西岭千秋雪","独钓寒江雪","胡天八月即飞雪","雪上空留马行处","暮雪下辕门","卷起千堆雪","梅须逊雪三分白","雪却输梅一段香",
+"劝君更尽一杯酒","把酒问青天","浊酒一杯家万里","醉翁之意不在酒","一曲新词酒一杯","借问酒家何处有","白日放歌须纵酒","酒酣胸胆尚开张",
+"朝辞白帝彩云间","不畏浮云遮望眼","白云千载空悠悠","云想衣裳花想容","黄河远上白云间","云生结海楼","荡胸生层云","闲云潭影日悠悠",
+"夜来风雨声","夜泊秦淮近酒家","夜阑卧听风吹雨","海日生残夜","夜发清溪向三峡","谁家今夜扁舟子","巴山夜雨涨秋池","夜吟应觉月光寒"
+];
+
+/* ===== 错别字：[前半,错字,后半,正字,候选,讲解] 原创句子 ===== */
+var TYPOS=[
+["他跑","的","飞快，眨眼就到了终点。","得",["的","得","地","底"],"动词后补充说明程度用「得」：跑得飞快。"],
+["她认真","的","检查了每一道题。","地",["的","得","地","底"],"修饰动词「检查」用「地」：认真地检查。"],
+["这是我","得","书包，请别拿错。","的",["的","得","地","底"],"表示所属用「的」：我的书包。"],
+["请你","在","说一遍，我没听清。","再",["在","再","载","栽"],"表示重复一次用「再」：再说一遍。"],
+["他","再","教室里认真读书。","在",["在","再","载","栽"],"表示处所用「在」：在教室里。"],
+["这件","做","品是他亲手完成的。","作",["做","作","座","坐"],"「作品」是名词，用「作」。"],
+["妈妈正在","作","饭，厨房里飘出香味。","做",["做","作","座","坐"],"具体动作「做饭」用「做」。"],
+["他","即","然答应了，就应该做到。","既",["即","既","计","记"],"「既然」表示已经如此，用「既」。"],
+["比赛","既","将开始，请选手准备。","即",["即","既","计","记"],"「即将」表示就要，用「即」。"],
+["他","己","经完成了今天的作业。","已",["己","已","巳","乙"],"「已经」用「已」，开口向上。"],
+["做人要先管好自","已","，再要求别人。","己",["己","已","巳","乙"],"「自己」用「己」，开口向左。"],
+["他仔细分","辩","了两种植物的叶子。","辨",["辨","辩","辫","瓣"],"分辨、辨别用「辨」，中间是点撇。"],
+["双方展开了激烈的争","辨","。","辩",["辨","辩","辫","瓣"],"争辩、辩论用「辩」，中间是言字旁。"],
+["妹妹扎着两条小","辩","子，跑起来一晃一晃。","辫",["辨","辩","辫","瓣"],"辫子用「辫」，中间是绞丝旁。"],
+["天气干","躁","，要注意多喝水。","燥",["燥","躁","澡","藻"],"干燥用火字旁「燥」。"],
+["他脾气急","燥","，说话总是很冲。","躁",["燥","躁","澡","藻"],"急躁是性子急，用足字旁「躁」。"],
+["墙上挂着一","副","山水画。","幅",["幅","副","福","辐"],"画用「幅」计量：一幅画。"],
+["他戴着一","幅","眼镜看书。","副",["幅","副","福","辐"],"成对的东西用「副」：一副眼镜。"],
+["院子里种着一","颗","老槐树。","棵",["棵","颗","课","稞"],"树木用「棵」计量：一棵树。"],
+["天上有一","棵","特别亮的星星。","颗",["棵","颗","课","稞"],"小而圆的东西用「颗」：一颗星星。"],
+["出门记得","带","帽子，今天风大。","戴",["戴","带","代","待"],"把帽子放在头上用「戴」。"],
+["他随身","戴","着一把雨伞。","带",["戴","带","代","待"],"携带物品用「带」：带着雨伞。"],
+["他学习很努","历","，成绩进步很快。","力",["历","厉","力","立"],"努力用「力」；「历」是经历、历来。"],
+["老师严","历","地批评了迟到的同学。","厉",["历","厉","力","立"],"严厉用「厉」，厂字头下是万。"],
+["他每天坚持","炼","习书法。","练",["练","炼","链","恋"],"练习用「练」，绞丝旁。"],
+["钢铁是在高温中冶","练","出来的。","炼",["练","炼","链","恋"],"冶炼金属用火字旁「炼」。"],
+["我们","须","要团结合作才能完成任务。","需",["需","须","儒","虚"],"需要用「需」，雨字头。"],
+["这是考试时必","需","遵守的规则。","须",["需","须","虚","儒"],"必须用「须」，三撇。"],
+["大","像","的鼻子长长的，耳朵像扇子。","象",["象","像","相","向"],"动物大象用「象」。"],
+["他长得真","象","他的父亲。","像",["象","像","相","向"],"相像、好像用「像」，单人旁。"],
+["妈妈正在核对这个月的","帐","单。","账",["账","帐","张","章"],"账单、账目用贝字旁「账」。"],
+["我们在草原上搭起了一顶","账","篷。","帐",["账","帐","张","章"],"帐篷用巾字旁「帐」。"],
+["他提着一个竹","蓝","去买菜。","篮",["篮","蓝","兰","栏"],"篮子用竹字头「篮」。"],
+["天空是","篮","色的，飘着几朵白云。","蓝",["篮","蓝","兰","栏"],"颜色蓝色用草字头「蓝」。"],
+["他耐心等","侯","着朋友的到来。","候",["侯","候","后","厚"],"等候用「候」，中间有一竖。"],
+["古代的诸","候","各自治理一方土地。","侯",["侯","候","后","厚"],"诸侯用「侯」，没有中间那一竖。"],
+["他做事很仔","祥","，很少出错。","细",["详","祥","细","惜"],"仔细用「细」；「详」是详细，「祥」是吉祥。"],
+["他","祥","细地介绍了活动的安排。","详",["详","祥","洋","样"],"详细用言字旁「详」。"],
+["祝你新年吉","详","，万事如意。","祥",["详","祥","洋","样"],"吉祥用示字旁「祥」。"],
+["这座大桥已经","峻","工通车了。","竣",["竣","峻","俊","骏"],"竣工用「竣」，立字旁。"],
+["山势险","竣","，攀登时要格外小心。","峻",["竣","峻","俊","骏"],"险峻用山字旁「峻」。"],
+["他每天坚持锻","练","身体，体质越来越好。","炼",["练","炼","链","恋"],"锻炼用火字旁「炼」。"],
+["我们要珍","须","时间，认真学习。","惜",["需","须","惜","昔"],"珍惜用「惜」；「须」是必须。"],
+["他把房间收拾得干干净","静","。","净",["净","静","敬","镜"],"干净用「净」；「静」是安静。"],
+["教室里很安","净","，大家都在看书。","静",["净","静","敬","镜"],"安静用「静」。"],
+["他","带","着红领巾去上学。","戴",["戴","带","代","待"],"把红领巾系在脖子上用「戴」。"],
+["请把这","幅","对联贴在门上。","副",["幅","副","福","辐"],"成对的对联用「副」：一副对联。"],
+["他","在","三叮嘱我们要注意安全。","再",["在","再","载","栽"],"再三表示多次，用「再」。"],
+["这本书的内容很丰","副","，值得一读。","富",["幅","副","富","福"],"丰富用「富」。"],
+["他克服了重重困","谁","，终于到达山顶。","难",["难","谁","推","准"],"困难用「难」。"],
+["我们要爱护环","镜","，不乱扔垃圾。","境",["境","镜","竟","竞"],"环境用土字旁「境」。"],
+["他照了照","境","子，整理了一下衣领。","镜",["境","镜","竟","竞"],"镜子用金字旁「镜」。"],
+["比赛结束了，冠军终","与","诞生了。","于",["于","与","予","语"],"终于用「于」。"],
+["他参","于","了这次志愿者活动。","与",["于","与","予","语"],"参与用「与」。"]
+];
+/* ===== 成语链：[成语,释义] 链内首尾相接 ===== */
+var IDIOM_CHAINS=[
+[["一心一意","心思专一，没有杂念"],["意气风发","精神振奋，气概昂扬"],["发愤图强","下定决心，努力谋求强盛"],["强词夺理","本来没理，硬说成有理"],["理直气壮","理由充分，说话有气势"],["壮志凌云","志向高远，直冲云霄"],["云淡风轻","天气晴好；也指淡泊宁静"],["轻而易举","事情容易做，不费力"],["举一反三","从一件事类推理解其他事"],["三言两语","几句话，形容话很少"],["语重心长","话语恳切，情意深长"],["长话短说","把长话说得简短"],["说三道四","乱发议论，搬弄是非"],["四面八方","各个方向、各个地方"],["方方正正","形状方正；也指为人正派"],["正大光明","心怀坦白，言行正派"],["明明白白","清楚明确，没有含糊"],["白手起家","靠自己双手创立事业"],["家常便饭","平常的饭食；比喻常见小事"],["饭来张口","只等吃饭，形容懒惰"],["口是心非","嘴上说的和心里想的不一致"],["非同小可","事情重要，不能轻视"],["可歌可泣","值得歌颂，使人感动流泪"],["泣不成声","哭得发不出声音"],["声东击西","表面攻东面，实际攻西面"],["西装革履","穿西装皮鞋，衣着讲究"],["履险如夷","走在险路上像平地一样从容"],["夷然自若","神情平静，像平常一样"],["若无其事","好像什么事也没有"],["事半功倍","费力小，收效大"],["倍道而行","加快速度赶路"],["行云流水","像云和水一样自然流畅"],["水到渠成","条件成熟，事情自然成功"],["成千上万","数量非常多"],["万众一心","千万人一条心"],["心花怒放","心里高兴得像花开一样"],["放虎归山","放走敌人，留下祸患"],["山清水秀","山水景色优美"],["秀外慧中","外表秀美，内心聪慧"],["中流砥柱","能起支柱作用的人或集体"],["柱石之坚","像柱石一样坚固可靠"],["坚韧不拔","意志坚定，不可动摇"],["拔苗助长","违反规律，急于求成反而坏事"],["长驱直入","长距离快速深入"],["入木三分","见解深刻；书法笔力强劲"],["分秒必争","抓紧每一分每一秒"],["争先恐后","抢着向前，唯恐落后"],["后来居上","后来的超过先前的"],["上下同心","上下一条心"],["心照不宣","彼此心里明白，不必明说"]],
+[["亡羊补牢","出了问题及时补救，还不算晚"],["牢不可破","非常坚固，不可摧毁"],["破釜沉舟","下定决心，不留退路"],["舟车劳顿","旅途劳累"],["顿开茅塞","一下子明白过来"],["塞翁失马","坏事也可能变成好事"],["马到成功","一到就取得成功"],["功成名就","功业建立，名声成就"],["就事论事","只谈事情本身，不牵扯其他"],["事在人为","事情成败取决于人的努力"],["为人师表","在人品学问上作榜样"],["表里如一","表面和内心一致"],["一目十行","看书速度极快"],["行色匆匆","行走匆忙的样子"],["匆匆忙忙","急急忙忙的样子"],["忙里偷闲","忙碌中抽出一点空闲"],["闲云野鹤","自由自在、无拘无束的人"],["鹤立鸡群","才能或仪表突出"],["群策群力","大家共同想办法、出力量"],["力不从心","心里想做，力量不够"],["心安理得","自以为做得对，心里坦然"],["得心应手","心里怎么想，手就怎么做，熟练自如"],["手忙脚乱","做事慌张，没有条理"],["乱七八糟","没有条理，乱成一团"],["糟糠之妻","共患难的妻子"],["妻离子散","一家子离散"],["散兵游勇","没有组织、散漫的士兵"],["勇往直前","勇敢地一直向前"],["前赴后继","前面的人倒下，后面的人跟上"],["继往开来","继承前人，开创未来"],["来日方长","将来的日子还长"],["长年累月","经过很多年月"],["月明星稀","月亮明亮，星星稀少"],["稀世珍宝","世间少有的宝物"],["宝刀未老","年纪虽大，本领不减"],["老马识途","有经验的人熟悉情况"],["途穷日暮","路到尽头，天色已晚，比喻困境"],["暮气沉沉","精神萎靡，没有朝气"],["沉鱼落雁","形容女子容貌美丽"],["雁过留声","人过留名，留下好名声"],["声名远扬","名声传得很远"],["扬眉吐气","摆脱压抑，精神振奋"],["气壮山河","气概雄伟，山河为之增色"],["河清海晏","天下太平"]],
+[["画蛇添足","多此一举，反而坏事"],["足智多谋","智谋很多"],["谋事在人","谋划事情靠人"],["人山人海","人非常多"],["海阔天空","天地广阔；也指漫无边际"],["空前绝后","以前没有，以后也不会有"],["后生可畏","年轻人值得敬畏，将来会超过前人"],["畏首畏尾","前怕后怕，顾虑重重"],["尾大不掉","机构庞大，指挥不灵"],["掉以轻心","轻视问题，不当回事"],["心旷神怡","心情开朗，精神愉快"],["怡然自得","安适愉快，自得其乐"],["得过且过","敷衍应付，不求进取"],["过目不忘","看过就不会忘记，记忆力强"],["忘恩负义","忘记恩情，背弃道义"],["义无反顾","道义上只能勇往直前"],["顾全大局","顾及整体利益"],["局促不安","拘谨不自在，心里不安"],["安居乐业","安定地生活，愉快地工作"],["业精于勤","学业精深靠勤奋"],["勤俭持家","勤劳节俭地经营家庭"],["家喻户晓","家家户户都知道"],["晓以大义","讲明大道理"],["义正词严","理由正当，言辞严厉"],["严阵以待","摆好阵势，等待来敌"],["待人接物","与人交往的态度方式"],["物是人非","景物依旧，人已改变"],["非同凡响","不同于一般，很出色"],["响彻云霄","声音响亮，直达云霄"],["霄壤之别","差别极大"],["别开生面","另外开创新的局面"],["面面俱到","各方面都照顾到"],["到此为止","到这里停住，不再继续"],["止步不前","停下来不前进"],["前功尽弃","以前的功劳全部白费"],["弃暗投明","抛弃黑暗，投向光明"],["明察秋毫","目光敏锐，连细微处都看清"],["毫发无损","一点损伤也没有"],["损兵折将","损失兵力，折损将领"],["将计就计","利用对方计策反过来制服对方"],["计上心来","一下子想出计策"],["来龙去脉","事情的来历和经过"],["脉脉含情","含情脉脉，情意深长"],["情投意合","双方感情意愿相合"],["合情合理","合乎情理"],["理所当然","按道理应当这样"]]
+];
+
+/* ===== 文言侦探：[句子,关键词,正确释义,干扰项,线索,讲解] ===== */
+var WENYAN=[
+["学而时习之，不亦说乎","说","通「悦」，愉快",["说话","说明","小说"],"想想「悦」字多了一个竖心旁。","「说」通「悦」，意思是愉快。《论语》"],
+["温故而知新，可以为师矣","故","旧知识",["故意","故事","所以"],"「温」是温习，温习什么？","「故」指旧的知识、学过的内容。《论语》"],
+["三人行，必有我师焉","焉","在其中",["哪里","怎么","于是"],"「有我师焉」= 有老师在里面。","「焉」相当于「于之」，在其中。《论语》"],
+["逝者如斯夫，不舍昼夜","舍","舍弃、停止",["房屋","施舍","宿舍"],"河水日夜不停地流。","「不舍昼夜」指不分昼夜、永不停息。《论语》"],
+["知之者不如好之者","好","喜爱",["美好","好像","爱好者"],"读作 hào，和「乐」意思接近。","「好」读 hào，喜爱。《论语》"],
+["饭疏食饮水，曲肱而枕之","肱","手臂",["大腿","脖子","腰"],"弯曲什么来当枕头？","「肱」是手臂，弯着胳膊当枕头。《论语》"],
+["不义而富且贵，于我如浮云","义","道义、正当途径",["义气","意义","义务"],"用不正当手段得来的富贵。","「不义」指不合道义。《论语》"],
+["山不在高，有仙则名","名","出名、有名",["名字","名气大的人","命名"],"和「灵」对仗：有龙则灵。","「名」是出名、著名。刘禹锡《陋室铭》"],
+["水不在深，有龙则灵","灵","灵异、神奇",["灵活","灵魂","机灵"],"有龙的水就显得不一般。","「灵」指灵异、神奇。刘禹锡《陋室铭》"],
+["斯是陋室，惟吾德馨","馨","香气，比喻品德美好",["温馨","香料","出名"],"德「馨」像香气一样。","「馨」本义香气，这里比喻品德高尚。刘禹锡《陋室铭》"],
+["苔痕上阶绿，草色入帘青","上","长到、漫上",["上面","上交","上等"],"苔痕「上」了台阶。","「上」作动词，长到、漫上。刘禹锡《陋室铭》"],
+["谈笑有鸿儒，往来无白丁","白丁","没有学问的人",["穿白衣的人","平民百姓","白色的钉子"],"和「鸿儒」相对。","「白丁」指没有功名学问的人。刘禹锡《陋室铭》"],
+["无丝竹之乱耳，无案牍之劳形","形","身体",["形状","形成","形象"],"劳累了什么？","「劳形」是使身体劳累。刘禹锡《陋室铭》"],
+["出淤泥而不染","染","沾染、污染",["染色","传染","染布"],"莲花不被淤泥污染。","「染」是沾染、污染。周敦颐《爱莲说》"],
+["濯清涟而不妖","妖","艳丽而不庄重",["妖怪","妖娆美丽","奇怪"],"莲花清新不俗艳。","「妖」指艳丽而不庄重。周敦颐《爱莲说》"],
+["中通外直，不蔓不枝","蔓","生藤蔓",["蔓延","藤蔓","漫长"],"和「枝」都是动词用法。","「蔓」作动词，生出藤蔓。周敦颐《爱莲说》"],
+["香远益清，亭亭净植","益","更加",["益处","增加","有益"],"香气传得越远越清幽。","「益」是更加。周敦颐《爱莲说》"],
+["可远观而不可亵玩焉","亵","亲近而不庄重",["亵渎","玩弄","接近"],"只能远看，不能随便摸。","「亵玩」指亲近地玩弄。周敦颐《爱莲说》"],
+["先天下之忧而忧","先","在……之前",["首先","先生","先前"],"在天下人忧虑之前先忧虑。","「先」作状语，在……之前。范仲淹《岳阳楼记》"],
+["不以物喜，不以己悲","以","因为",["以为","用来","凭借"],"不因为外物而高兴。","「以」是「因为」。范仲淹《岳阳楼记》"],
+["醉翁之意不在酒","意","情趣、意趣",["意思","意愿","注意"],"在乎山水之间。","「意」指情趣。欧阳修《醉翁亭记》"],
+["野芳发而幽香","发","开放",["出发","发现","头发"],"野花开了。","「发」是开放。欧阳修《醉翁亭记》"],
+["佳木秀而繁阴","秀","茂盛",["优秀","秀丽","秀气"],"树木茂盛成荫。","「秀」是茂盛。欧阳修《醉翁亭记》"],
+["土地平旷，屋舍俨然","俨然","整齐的样子",["好像","严肃","忽然"],"房屋整整齐齐。","「俨然」是整齐的样子。陶渊明《桃花源记》"],
+["黄发垂髫，并怡然自乐","垂髫","小孩",["老人","妇女","少年"],"和「黄发」（老人）相对。","「垂髫」指小孩。陶渊明《桃花源记》"],
+["芳草鲜美，落英缤纷","落英","落花",["落叶","英雄","花瓣"],"桃花林里落花纷纷。","「落英」是落花。陶渊明《桃花源记》"],
+["两岸连山，略无阙处","阙","通「缺」，空缺",["宫阙","缺少","缺口"],"连绵的山没有中断。","「阙」通「缺」，空缺。郦道元《三峡》"],
+["重岩叠嶂，隐天蔽日","蔽","遮蔽",["躲避","关闭","蒙蔽"],"遮住了太阳。","「蔽」是遮蔽。郦道元《三峡》"],
+["清荣峻茂，良多趣味","良","实在、确实",["良好","善良","很"],"确实很有趣味。","「良」是实在、确实。郦道元《三峡》"],
+["晓雾将歇，猿鸟乱鸣","歇","消散",["休息","停止","歇息"],"晨雾将要散去。","「歇」是消散。陶弘景《答谢中书书》"],
+["夕日欲颓，沉鳞竞跃","颓","坠落",["颓废","衰败","倒塌"],"太阳快要落山。","「颓」是坠落。陶弘景《答谢中书书》"],
+["庭下如积水空明","空明","清澈透明",["空旷明亮","空空的","明亮的月光"],"月光像积水一样清澈。","「空明」形容水的清澈透明。苏轼《记承天寺夜游》"],
+["何夜无月，何处无竹柏","何","哪一、什么",["为什么","何必","如何"],"哪一夜没有月亮？","「何」是哪、什么。苏轼《记承天寺夜游》"],
+["但少闲人如吾两人者耳","耳","罢了",["耳朵","而已的人","听"],"只是缺少闲人罢了。","「耳」是语气词，罢了。苏轼《记承天寺夜游》"],
+["万里赴戎机，关山度若飞","戎机","军事、战事",["兵器","机会","军机处"],"木兰奔赴战场。","「戎机」指战事。《木兰诗》"],
+["朔气传金柝，寒光照铁衣","朔","北方",["初一","寒冷","北风"],"北方的寒气。","「朔」是北方。《木兰诗》"],
+["双兔傍地走，安能辨我是雄雌","走","跑",["行走","离开","走开"],"兔子贴着地面跑。","古汉语「走」是跑。《木兰诗》"],
+["生于忧患，死于安乐","患","忧患、患难",["生病","祸患","担心"],"在忧患中生存。","「忧患」指患难、困境。《孟子》"],
+["路漫漫其修远兮","修","长、远",["修理","修养","美好"],"道路又长又远。","「修」是长。屈原《离骚》"],
+["会当凌绝顶，一览众山小","凌","登上",["欺凌","凌驾","凌晨"],"登上泰山顶峰。","「凌」是登上。杜甫《望岳》"],
+["荡胸生层云，决眦入归鸟","眦","眼眶",["眼睛","眼泪","眉毛"],"睁大眼睛看归鸟。","「眦」是眼眶。杜甫《望岳》"],
+["造化钟神秀，阴阳割昏晓","钟","聚集",["时钟","钟声","钟爱"],"大自然把神奇秀丽聚集于此。","「钟」是聚集。杜甫《望岳》"],
+["不畏浮云遮望眼","畏","害怕",["畏惧的人","敬畏","危险"],"不怕浮云遮住视线。","「畏」是害怕。王安石《登飞来峰》"],
+["自缘身在最高层","缘","因为",["缘分","边缘","缘故"],"因为自己站得高。","「缘」是因为。王安石《登飞来峰》"]
+];
+
+/* ===== 页签 ===== */
+var feihuaTimer=null;
+function stopFeihuaTimer(){if(feihuaTimer){clearInterval(feihuaTimer);feihuaTimer=null;}}
+document.querySelectorAll(".tab").forEach(function(b){
+ b.addEventListener("click",function(){
+  document.querySelectorAll(".tab").forEach(function(x){x.classList.toggle("on",x===b);});
+  ["poem","typo","idiom","wenyan","feihua"].forEach(function(k){
+   $("panel-"+k).classList.toggle("on",k===b.dataset.tab);
+  });
+  if(b.dataset.tab!=="feihua")stopFeihuaTimer();
+ });
+});
+function renderOpts(bodyId,options,onPick){
+ var html='<div class="opts">';
+ options.forEach(function(op,i){html+='<button class="opt" data-i="'+i+'">'+esc(op)+'</button>';});
+ html+='</div>';
+ $(bodyId).insertAdjacentHTML("beforeend",html);
+ var btns=$(bodyId).querySelectorAll(".opt");
+ btns.forEach(function(btn){btn.addEventListener("click",function(){onPick(parseInt(btn.dataset.i,10),btn,btns);});});
+ return btns;
+}
+function markOpts(btns,correctIdx,pickedIdx){
+ btns.forEach(function(b,i){b.disabled=true;if(i===correctIdx)b.classList.add("right");else if(i===pickedIdx)b.classList.add("wrong");});
+}
+
+/* ===== 1 名句接龙竞速 ===== */
+var poem={list:[],idx:0,score:0,combo:0,right:0,wrong:0,answered:false};
+function poemHome(){
+ $("poemBest").textContent=progress.bestPoem?("最高分 "+progress.bestPoem):"";
+ $("poemProg").textContent="名句接龙竞速 · 共 "+POEMS.length+" 组";
+ $("poemScore").textContent="";
+ $("poemBody").innerHTML='<p class="stem">给上句，选下句。连对有连击加分，答错扣 50 分。每轮 10 题。</p><div class="opts"><button class="opt" id="poemStart">▶ 开始挑战</button></div>';
+ $("poemMsg").textContent="";$("poemNext").style.display="none";$("poemRestart").style.display="none";
+ $("poemStart").addEventListener("click",startPoem);
+}
+function startPoem(){
+ poem.list=shuffle(POEMS.slice()).slice(0,10);
+ poem.idx=0;poem.score=0;poem.combo=0;poem.right=0;poem.wrong=0;
+ $("poemRestart").style.display="none";showPoem();
+}
+function showPoem(){
+ poem.answered=false;
+ var item=poem.list[poem.idx];
+ $("poemProg").textContent="第 "+(poem.idx+1)+" / 10 题";
+ $("poemScore").textContent="得分 "+poem.score+(poem.combo>1?" · 🔥连击 x"+poem.combo:"");
+ $("poemBest").textContent=progress.bestPoem?("最高分 "+progress.bestPoem):"";
+ $("poemMsg").textContent="";$("poemNext").style.display="none";
+ var distract=shuffle(POEMS.filter(function(p){return p[1]!==item[1];})).slice(0,3).map(function(p){return p[1];});
+ var options=shuffle([item[1]].concat(distract));
+ var correctIdx=options.indexOf(item[1]);
+ $("poemBody").innerHTML='<span class="tag">上句</span><p class="stem">'+esc(item[0])+'，<span class="kw">＿＿＿＿</span></p>';
+ renderOpts("poemBody",options,function(i,btn,btns){
+  if(poem.answered)return;poem.answered=true;
+  markOpts(btns,correctIdx,i);
+  if(i===correctIdx){
+   poem.combo++;poem.right++;
+   var gain=100+(poem.combo-1)*20;poem.score+=gain;
+   $("poemMsg").innerHTML="✅ 接对了！+"+gain+" 分"+(poem.combo>1?"（连击 x"+poem.combo+"）":"")+"<br>「"+esc(item[0])+"，"+esc(item[1])+"」——"+esc(item[2]);
+  }else{
+   poem.combo=0;poem.wrong++;poem.score=Math.max(0,poem.score-50);
+   $("poemMsg").innerHTML="❌ 不对，-50 分。正确下句是「"+esc(item[1])+"」<br>「"+esc(item[0])+"，"+esc(item[1])+"」——"+esc(item[2]);
+   recordMistake(item[0]+"，＿＿＿＿",item[1],"名句接龙·"+item[2]);
+  }
+  $("poemScore").textContent="得分 "+poem.score+(poem.combo>1?" · 🔥连击 x"+poem.combo:"");
+  $("poemNext").textContent=poem.idx>=9?"看结果 🏁":"下一题 →";
+  $("poemNext").style.display="";
+ });
+}
+$("poemNext").addEventListener("click",function(){
+ if(poem.idx>=9){
+  if(!progress.bestPoem||poem.score>progress.bestPoem){progress.bestPoem=poem.score;save();}
+  $("poemProg").textContent="本轮完成";$("poemScore").textContent="最高分 "+progress.bestPoem;
+  $("poemBody").innerHTML='<div class="end">得分 '+poem.score+' 分<br>答对 '+poem.right+' / 10 题 · 正确率 '+(poem.right*10)+'%<br>'+(poem.right>=9?"🏆 诗坛高手！":poem.right>=7?"🎉 很不错！":poem.right>=5?"💪 继续加油！":"🌱 多读多记，下轮更好！")+'</div>';
+  $("poemMsg").textContent=poem.wrong>0?"答错的题已记进错题本。":"全对，没有错题！";
+  $("poemNext").style.display="none";$("poemRestart").style.display="";
+  recordEnd(poem.score,poem.right,poem.wrong);
+  return;
+ }
+ poem.idx++;showPoem();
+});
+$("poemRestart").addEventListener("click",startPoem);
+poemHome();
+
+/* ===== 2 错别字找茬 ===== */
+var typo={list:[],idx:0,score:0,right:0,wrong:0,stage:"find",picked:-1};
+function typoHome(){
+ $("typoProg").textContent="错别字找茬 · 共 "+TYPOS.length+" 句";
+ $("typoScore").textContent="";
+ $("typoBody").innerHTML='<p class="stem">每句有一个错别字，先点出错字，再选正确字。每轮 8 句。</p><div class="opts"><button class="opt" id="typoStart">▶ 开始找茬</button></div>';
+ $("typoMsg").textContent="";$("typoNext").style.display="none";$("typoRestart").style.display="none";
+ $("typoStart").addEventListener("click",startTypo);
+}
+function startTypo(){
+ typo.list=shuffle(TYPOS.slice()).slice(0,8);
+ typo.idx=0;typo.score=0;typo.right=0;typo.wrong=0;
+ $("typoRestart").style.display="none";showTypo();
+}
+function typoSentence(item){return item[0]+item[1]+item[2];}
+function showTypo(){
+ typo.stage="find";typo.picked=-1;
+ var item=typo.list[typo.idx],sentence=typoSentence(item),wrongIdx=item[0].length;
+ $("typoProg").textContent="第 "+(typo.idx+1)+" / 8 句";
+ $("typoScore").textContent="得分 "+typo.score+" · 答对 "+typo.right+" 句";
+ $("typoMsg").textContent="👆 点一点句子里的错别字。";$("typoNext").style.display="none";
+ var html='<p class="stem">找出这句话里的错别字：</p><div class="chars">';
+ for(var i=0;i<sentence.length;i++){
+  html+='<button class="ch" data-i="'+i+'">'+esc(sentence[i])+'</button>';
+ }
+ html+='</div><div id="typoCands"></div>';
+ $("typoBody").innerHTML=html;
+ var chars=$("typoBody").querySelectorAll(".ch");
+ chars.forEach(function(btn){
+  btn.addEventListener("click",function(){
+   if(typo.stage!=="find")return;
+   var i=parseInt(btn.dataset.i,10);
+   if(i!==wrongIdx){
+    btn.classList.add("bad");typo.wrong++;
+    $("typoMsg").textContent="❌ 「"+sentence[i]+"」没写错，再仔细看看。";
+    setTimeout(function(){btn.classList.remove("bad");},700);
+    return;
+   }
+   typo.stage="choose";typo.picked=i;
+   btn.classList.add("picked");
+   chars.forEach(function(c){c.disabled=true;});
+   $("typoMsg").textContent="🎯 找到错字「"+item[1]+"」了！应该改成哪个字？";
+   var cands=shuffle(item[4].slice());
+   var correctIdx=cands.indexOf(item[3]);
+   var ch='<div class="cands">';
+   cands.forEach(function(c,j){ch+='<button class="opt" data-j="'+j+'">'+esc(c)+'</button>';});
+   ch+='</div>';
+   $("typoCands").innerHTML=ch;
+   var btns=$("typoCands").querySelectorAll(".opt");
+   btns.forEach(function(b){
+    b.addEventListener("click",function(){
+     if(typo.stage!=="choose")return;
+     typo.stage="done";
+     var j=parseInt(b.dataset.j,10);
+     markOpts(btns,correctIdx,j);
+     chars[wrongIdx].textContent=item[3];
+     if(j===correctIdx){
+      typo.right++;typo.score+=100;
+      $("typoMsg").innerHTML="✅ 改对了！+100 分<br>"+esc(item[5]);
+     }else{
+      typo.wrong++;
+      $("typoMsg").innerHTML="❌ 不对，正确字是「"+esc(item[3])+"」。<br>"+esc(item[5]);
+      recordMistake("改正错别字："+sentence,item[0]+item[3]+item[2],"错别字找茬·"+item[5]);
+     }
+     $("typoScore").textContent="得分 "+typo.score+" · 答对 "+typo.right+" 句";
+     $("typoNext").textContent=typo.idx>=7?"看结果 🏁":"下一句 →";
+     $("typoNext").style.display="";
+    });
+   });
+  });
+ });
+}
+$("typoNext").addEventListener("click",function(){
+ if(typo.idx>=7){
+  if(!progress.bestTypo||typo.score>progress.bestTypo){progress.bestTypo=typo.score;save();}
+  $("typoProg").textContent="本轮完成";$("typoScore").textContent="最高分 "+progress.bestTypo;
+  $("typoBody").innerHTML='<div class="end">得分 '+typo.score+' 分<br>改对 '+typo.right+' / 8 句 · 正确率 '+Math.round(typo.right/8*100)+'%<br>'+(typo.right>=7?"🏆 火眼金睛！":typo.right>=5?"🎉 很不错！":"💪 易错字多留意！")+'</div>';
+  $("typoMsg").textContent="答错的句子已记进错题本。";
+  $("typoNext").style.display="none";$("typoRestart").style.display="";
+  recordEnd(typo.score,typo.right,8-typo.right);
+  return;
+ }
+ typo.idx++;showTypo();
+});
+$("typoRestart").addEventListener("click",startTypo);
+typoHome();
+
+/* ===== 3 成语接龙对战 ===== */
+var IDIOM_POOL=[];
+IDIOM_CHAINS.forEach(function(chain){chain.forEach(function(it){IDIOM_POOL.push(it);});});
+var PINYIN={"意":"yi","一":"yi","气":"qi","器":"qi","发":"fa","法":"fa","强":"qiang","墙":"qiang","理":"li","力":"li","立":"li","壮":"zhuang","状":"zhuang","云":"yun","运":"yun","轻":"qing","清":"qing","举":"ju","句":"ju","三":"san","散":"san","语":"yu","雨":"yu","长":"chang","常":"chang","说":"shuo","四":"si","似":"si","方":"fang","放":"fang","正":"zheng","争":"zheng","明":"ming","名":"ming","白":"bai","百":"bai","家":"jia","加":"jia","饭":"fan","反":"fan","口":"kou","非":"fei","飞":"fei","可":"ke","泣":"qi","声":"sheng","生":"sheng","西":"xi","希":"xi","履":"lv","夷":"yi","若":"ruo","事":"shi","是":"shi","倍":"bei","备":"bei","行":"xing","形":"xing","水":"shui","成":"cheng","城":"cheng","万":"wan","心":"xin","新":"xin","放":"fang","山":"shan","秀":"xiu","中":"zhong","柱":"zhu","住":"zhu","坚":"jian","见":"jian","拔":"ba","入":"ru","分":"fen","争":"zheng","后":"hou","上":"shang","宣":"xuan","牢":"lao","破":"po","舟":"zhou","顿":"dun","塞":"sai","马":"ma","功":"gong","就":"jiu","为":"wei","表":"biao","目":"mu","色":"se","匆":"cong","忙":"mang","闲":"xian","鹤":"he","群":"qun","得":"de","手":"shou","乱":"luan","糟":"zao","妻":"qi","散":"san","勇":"yong","前":"qian","继":"ji","来":"lai","月":"yue","稀":"xi","宝":"bao","老":"lao","途":"tu","暮":"mu","沉":"chen","雁":"yan","扬":"yang","河":"he","足":"zu","谋":"mou","人":"ren","海":"hai","空":"kong","畏":"wei","尾":"wei","掉":"diao","怡":"yi","过":"guo","忘":"wang","义":"yi","顾":"gu","局":"ju","安":"an","业":"ye","勤":"qin","晓":"xiao","严":"yan","待":"dai","物":"wu","响":"xiang","霄":"xiao","别":"bie","面":"mian","到":"dao","止":"zhi","弃":"qi","毫":"hao","损":"sun","将":"jiang","计":"ji","脉":"mai","情":"qing","合":"he","然":"ran"};
+function canChain(tail,idiom){
+ var first=idiom.charAt(0);
+ if(first===tail)return true;
+ return !!(PINYIN[tail]&&PINYIN[first]&&PINYIN[tail]===PINYIN[first]);
+}
+var idiomGame={chain:null,pos:0,round:0,score:0,history:[],over:false};
+function idiomHome(){
+ $("idiomProg").textContent="成语接龙对战 · 题库 "+IDIOM_POOL.length+" 个成语";
+ $("idiomScore").textContent="";
+ $("idiomBody").innerHTML='<p class="stem">和电脑轮流接龙：用上一个成语的尾字（同音也可以）开头。撑过 8 轮获胜，选错就输。</p><div class="opts"><button class="opt" id="idiomStart">▶ 开始对战</button></div>';
+ $("idiomMsg").textContent="";$("idiomRestart").style.display="none";
+ $("idiomStart").addEventListener("click",startIdiom);
+}
+function startIdiom(){
+ var candidates=IDIOM_CHAINS.filter(function(c){return c.length>=18;});
+ var chain=candidates[Math.floor(Math.random()*candidates.length)];
+ var maxStart=chain.length-18;
+ var start=Math.floor(Math.random()*(maxStart+1));
+ idiomGame.chain=chain;idiomGame.pos=start;idiomGame.round=0;idiomGame.score=0;idiomGame.over=false;
+ idiomGame.history=[{who:"电脑先出",text:chain[start][0],def:chain[start][1]}];
+ $("idiomRestart").style.display="none";
+ showIdiom("电脑先出招，轮到你接！");
+}
+function idiomChainHtml(){
+ var html='<div class="chain">';
+ idiomGame.history.forEach(function(h){
+  html+='<span class="idiom"><span class="who">'+esc(h.who)+'</span>'+esc(h.text)+'</span>';
+ });
+ html+='</div>';
+ return html;
+}
+function showIdiom(tip){
+ var chain=idiomGame.chain,pos=idiomGame.pos;
+ var current=chain[pos][0],tail=current.charAt(current.length-1);
+ var correct=chain[pos+1];
+ $("idiomProg").textContent="第 "+(idiomGame.round+1)+" / 8 轮";
+ $("idiomScore").textContent="得分 "+idiomGame.score;
+ $("idiomMsg").textContent=tip||"";
+ var used={};
+ idiomGame.history.forEach(function(h){used[h.text]=true;});
+ var distract=shuffle(IDIOM_POOL.filter(function(it){
+  return !used[it[0]]&&it[0]!==correct[0]&&!canChain(tail,it[0]);
+ })).slice(0,3);
+ var options=shuffle([correct].concat(distract));
+ var correctIdx=options.indexOf(correct);
+ $("idiomBody").innerHTML=idiomChainHtml()+'<p class="stem">接龙字是「<span class="kw">'+esc(tail)+'</span>」，选一个能接上的成语：</p>';
+ renderOpts("idiomBody",options.map(function(o){return o[0];}),function(i,btn,btns){
+  if(idiomGame.over)return;
+  var picked=options[i];
+  if(i!==correctIdx){
+   idiomGame.over=true;markOpts(btns,correctIdx,i);
+   $("idiomMsg").innerHTML="❌ 「"+esc(picked[0])+"」接不上「"+esc(tail)+"」。<br>「"+esc(picked[0])+"」的意思："+esc(picked[1])+"<br>能接上的是「"+esc(correct[0])+"」（"+esc(correct[1])+"）。本局落败，再接再厉！";
+   recordMistake("成语接龙："+current+" → ？",correct[0],"成语接龙·"+correct[1]);
+   recordEnd(idiomGame.score,idiomGame.round,1);
+   $("idiomRestart").style.display="";
+   return;
+  }
+  idiomGame.round++;idiomGame.score+=100;idiomGame.pos++;
+  idiomGame.history.push({who:"你",text:picked[0],def:picked[1]});
+  if(idiomGame.round>=8){
+   idiomGame.over=true;
+   $("idiomBody").innerHTML=idiomChainHtml()+'<div class="end">🏆 撑过 8 轮，你赢了！<br>得分 '+idiomGame.score+' 分</div>';
+   $("idiomMsg").textContent="「"+picked[0]+"」："+picked[1];
+   $("idiomProg").textContent="对战结束";$("idiomScore").textContent="得分 "+idiomGame.score;
+   if(!progress.bestIdiom||idiomGame.score>progress.bestIdiom){progress.bestIdiom=idiomGame.score;save();}
+   recordEnd(idiomGame.score,8,0);
+   $("idiomRestart").style.display="";
+   return;
+  }
+  var comp=chain[idiomGame.pos+1];
+  if(!comp){
+   idiomGame.over=true;
+   $("idiomBody").innerHTML=idiomChainHtml()+'<div class="end">🏆 电脑接不上，认输了！你赢了！<br>得分 '+idiomGame.score+' 分</div>';
+   recordEnd(idiomGame.score,idiomGame.round,0);
+   $("idiomRestart").style.display="";
+   return;
+  }
+  idiomGame.pos++;
+  idiomGame.history.push({who:"电脑",text:comp[0],def:comp[1]});
+  showIdiom("✅ 你接了「"+picked[0]+"」（"+picked[1]+"）。电脑接「"+comp[0]+"」（"+comp[1]+"），轮到你！");
+ });
+}
+$("idiomRestart").addEventListener("click",startIdiom);
+idiomHome();
+
+/* ===== 4 文言侦探 ===== */
+var wenyan={list:[],idx:0,score:0,right:0,wrong:0,answered:false,hintUsed:false};
+function wenyanHome(){
+ $("wenyanProg").textContent="文言侦探 · 共 "+WENYAN.length+" 题";
+ $("wenyanScore").textContent="";
+ $("wenyanBody").innerHTML='<p class="stem">读一句文言，选出关键词的意思。可以用线索提示，但会扣 20 分。每轮 10 题。</p><div class="opts"><button class="opt" id="wenyanStart">▶ 开始侦查</button></div>';
+ $("wenyanMsg").textContent="";$("wenyanNext").style.display="none";$("wenyanRestart").style.display="none";
+ $("wenyanStart").addEventListener("click",startWenyan);
+}
+function startWenyan(){
+ wenyan.list=shuffle(WENYAN.slice()).slice(0,10);
+ wenyan.idx=0;wenyan.score=0;wenyan.right=0;wenyan.wrong=0;
+ $("wenyanRestart").style.display="none";showWenyan();
+}
+function showWenyan(){
+ wenyan.answered=false;wenyan.hintUsed=false;
+ var item=wenyan.list[wenyan.idx];
+ $("wenyanProg").textContent="第 "+(wenyan.idx+1)+" / 10 题";
+ $("wenyanScore").textContent="得分 "+wenyan.score+" · 答对 "+wenyan.right+" 题";
+ $("wenyanMsg").textContent="";$("wenyanNext").style.display="none";
+ var sentence=esc(item[0]).replace(esc(item[1]),'<span class="kw">'+esc(item[1])+'</span>');
+ var options=shuffle([item[2]].concat(item[3]));
+ var correctIdx=options.indexOf(item[2]);
+ $("wenyanBody").innerHTML='<span class="tag">线索句</span><p class="stem">'+sentence+'</p><p class="stem" style="font-size:24px">「'+esc(item[1])+'」是什么意思？</p><div class="row" style="margin:0 0 12px"><button class="btn alt" id="wenyanHint">🔎 线索提示（-20 分）</button></div>';
+ $("wenyanHint").addEventListener("click",function(){
+  if(wenyan.answered||wenyan.hintUsed)return;
+  wenyan.hintUsed=true;wenyan.score=Math.max(0,wenyan.score-20);
+  $("wenyanMsg").textContent="🔎 线索："+item[4]+"（-20 分）";
+  $("wenyanScore").textContent="得分 "+wenyan.score+" · 答对 "+wenyan.right+" 题";
+  this.disabled=true;
+ });
+ renderOpts("wenyanBody",options,function(i,btn,btns){
+  if(wenyan.answered)return;wenyan.answered=true;
+  markOpts(btns,correctIdx,i);
+  if(i===correctIdx){
+   wenyan.right++;wenyan.score+=100;
+   $("wenyanMsg").innerHTML="✅ 破案了！+100 分<br>"+esc(item[5]);
+  }else{
+   wenyan.wrong++;
+   $("wenyanMsg").innerHTML="❌ 不对。「"+esc(item[1])+"」的意思是："+esc(item[2])+"<br>"+esc(item[5]);
+   recordMistake(item[0]+"（「"+item[1]+"」是什么意思？）",item[2],"文言侦探·"+item[5]);
+  }
+  $("wenyanScore").textContent="得分 "+wenyan.score+" · 答对 "+wenyan.right+" 题";
+  $("wenyanNext").textContent=wenyan.idx>=9?"看结果 🏁":"下一题 →";
+  $("wenyanNext").style.display="";
+ });
+}
+$("wenyanNext").addEventListener("click",function(){
+ if(wenyan.idx>=9){
+  if(!progress.bestWenyan||wenyan.score>progress.bestWenyan){progress.bestWenyan=wenyan.score;save();}
+  $("wenyanProg").textContent="本轮完成";$("wenyanScore").textContent="最高分 "+progress.bestWenyan;
+  $("wenyanBody").innerHTML='<div class="end">得分 '+wenyan.score+' 分<br>答对 '+wenyan.right+' / 10 题 · 正确率 '+(wenyan.right*10)+'%<br>'+(wenyan.right>=9?"🏆 文言小神探！":wenyan.right>=7?"🎉 很不错！":"💪 多读注释，慢慢就熟了！")+'</div>';
+  $("wenyanMsg").textContent=wenyan.wrong>0?"答错的题已记进错题本。":"全对，没有错题！";
+  $("wenyanNext").style.display="none";$("wenyanRestart").style.display="";
+  recordEnd(wenyan.score,wenyan.right,wenyan.wrong);
+  return;
+ }
+ wenyan.idx++;showWenyan();
+});
+$("wenyanRestart").addEventListener("click",startWenyan);
+wenyanHome();
+
+/* ===== 5 飞花令 ===== */
+var FEIHUA_CHARS=["花","月","风","春","山","水","雪","酒","云","夜"];
+var LINE_POOL=[];
+(function(){
+ var seen={};
+ POEMS.forEach(function(p){[p[0],p[1]].forEach(function(line){if(!seen[line]){seen[line]=true;LINE_POOL.push(line);}});});
+ EXTRA_LINES.forEach(function(line){if(!seen[line]){seen[line]=true;LINE_POOL.push(line);}});
+})();
+var feihua={char:"",used:{},blood:3,score:0,rounds:0,right:0,wrong:0,answered:false,deadline:0};
+function feihuaHome(){
+ $("feihuaProg").textContent="🌸 飞花令 · 诗句池 "+LINE_POOL.length+" 句";
+ $("feihuaScore").textContent="";$("feihuaHearts").textContent="";
+ $("feihuaBody").innerHTML='<p class="stem">给出一个令字，选出含令字的诗句，和电脑轮流接令，已用诗句不重复。每题 20 秒，选错或超时扣一滴血（共 3 滴），撑过 10 轮获胜。</p><div class="opts"><button class="opt" id="feihuaStart">▶ 开始飞花令</button></div>';
+ $("feihuaMsg").textContent="";$("feihuaNext").style.display="none";$("feihuaRestart").style.display="none";
+ $("feihuaBarWrap").style.display="none";
+ $("feihuaStart").addEventListener("click",startFeihua);
+}
+function feihuaHearts(){
+ $("feihuaHearts").textContent="❤️".repeat(Math.max(0,feihua.blood))+"🖤".repeat(Math.max(0,3-feihua.blood));
+}
+function startFeihua(){
+ feihua.char=FEIHUA_CHARS[Math.floor(Math.random()*FEIHUA_CHARS.length)];
+ feihua.used={};feihua.blood=3;feihua.score=0;feihua.rounds=0;feihua.right=0;feihua.wrong=0;
+ $("feihuaRestart").style.display="none";
+ showFeihua("令字是「"+feihua.char+"」，请接令！");
+}
+function feihuaCandidates(){
+ return LINE_POOL.filter(function(line){return line.indexOf(feihua.char)>=0&&!feihua.used[line];});
+}
+function showFeihua(tip){
+ var pool=feihuaCandidates();
+ if(pool.length<2){endFeihua(true,"诗句池接完了，电脑认输！");return;}
+ feihua.answered=false;
+ var correct=pool[Math.floor(Math.random()*pool.length)];
+ var distract=shuffle(LINE_POOL.filter(function(line){return line.indexOf(feihua.char)<0;})).slice(0,3);
+ var options=shuffle([correct].concat(distract));
+ var correctIdx=options.indexOf(correct);
+ $("feihuaProg").textContent="🌸 令字「"+feihua.char+"」· 第 "+(feihua.rounds+1)+" 轮";
+ $("feihuaScore").textContent="得分 "+feihua.score;
+ feihuaHearts();
+ $("feihuaMsg").textContent=tip||"";
+ $("feihuaNext").style.display="none";
+ $("feihuaBody").innerHTML='<p class="stem">选出含「<span class="kw">'+esc(feihua.char)+'</span>」字的诗句：</p>';
+ var btns=renderOpts("feihuaBody",options,function(i,btn,allBtns){
+  if(feihua.answered)return;
+  answerFeihua(i===correctIdx,correct,correctIdx,i,allBtns,false);
+ });
+ feihua.deadline=Date.now()+20000;
+ $("feihuaBarWrap").style.display="";
+ $("feihuaBar").style.width="100%";
+ stopFeihuaTimer();
+ feihuaTimer=setInterval(function(){
+  var left=feihua.deadline-Date.now();
+  $("feihuaBar").style.width=Math.max(0,left/20000*100)+"%";
+  if(left<=0){
+   stopFeihuaTimer();
+   if(!feihua.answered)answerFeihua(false,correct,correctIdx,-1,btns,true);
+  }
+ },200);
+}
+function answerFeihua(ok,correct,correctIdx,pickedIdx,btns,timeout){
+ feihua.answered=true;stopFeihuaTimer();
+ markOpts(btns,correctIdx,pickedIdx);
+ feihua.used[correct]=true;
+ if(ok){
+  feihua.right++;feihua.rounds++;feihua.score+=100;
+  if(feihua.rounds>=10){endFeihua(true,"✅ 接对了！撑过 10 轮！");return;}
+  var pool=feihuaCandidates();
+  if(pool.length===0){endFeihua(true,"✅ 接对了！电脑接不上，认输了！");return;}
+  var comp=pool[Math.floor(Math.random()*pool.length)];
+  feihua.used[comp]=true;
+  $("feihuaMsg").innerHTML="✅ 接对了！+100 分<br>🤖 电脑接：「"+esc(comp)+"」<br>轮到你，继续接「"+esc(feihua.char)+"」字令。";
+  $("feihuaScore").textContent="得分 "+feihua.score;
+  $("feihuaNext").style.display="";
+ }else{
+  feihua.wrong++;feihua.blood--;feihuaHearts();
+  $("feihuaMsg").innerHTML=(timeout?"⏰ 超时了！":"❌ 选错了！")+"含「"+esc(feihua.char)+"」字的是「"+esc(correct)+"」，扣一滴血。";
+  recordMistake("飞花令：选出含「"+feihua.char+"」字的诗句",correct,"飞花令");
+  if(feihua.blood<=0){endFeihua(false,"");return;}
+  var pool2=feihuaCandidates();
+  if(pool2.length===0){endFeihua(true,"电脑也接不上了，你赢了！");return;}
+  var comp2=pool2[Math.floor(Math.random()*pool2.length)];
+  feihua.used[comp2]=true;
+  $("feihuaMsg").innerHTML+=(timeout?"":"")+"<br>🤖 电脑接：「"+esc(comp2)+"」<br>轮到你，继续接「"+esc(feihua.char)+"」字令。";
+  $("feihuaNext").style.display="";
+ }
+}
+function endFeihua(win,tip){
+ stopFeihuaTimer();feihuaHearts();
+ $("feihuaBarWrap").style.display="none";
+ $("feihuaProg").textContent="🌸 飞花令结束";
+ $("feihuaScore").textContent="得分 "+feihua.score;
+ $("feihuaBody").innerHTML='<div class="end">'+(win?"🏆 你赢了！":"💔 三滴血用完了")+'<br>撑过 '+feihua.rounds+' 轮 · 得分 '+feihua.score+' 分</div>';
+ $("feihuaMsg").textContent=tip||"再来一局，换个令字试试！";
+ $("feihuaNext").style.display="none";$("feihuaRestart").style.display="";
+ if(!progress.bestFeihua||feihua.score>progress.bestFeihua){progress.bestFeihua=feihua.score;save();}
+ recordEnd(feihua.score,feihua.right,feihua.wrong);
+}
+$("feihuaNext").addEventListener("click",function(){showFeihua("");});
+$("feihuaRestart").addEventListener("click",startFeihua);
+feihuaHome();
+</script>
+<script src="/learn-account.js"></script>
+<script>LearnAccount.badge();LearnAccount.syncSaves(["chinese-progress"]);</script>
+<script src="/study-guard.js" defer></script>
+</body>
+</html>

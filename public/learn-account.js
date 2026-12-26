@@ -10,14 +10,16 @@
   var GAME_NAMES = {
     word: "🎯 单词行动", code: "💻 编程闯关", circuit: "⚡ 连电路",
     chem: "🧪 化学实验室", game: "🔤 英语词力竞技场", chess: "♟️ 国际象棋",
-    study: "🧠 学习方法", python: "🐍 Python", notebook: "📓 Python 互动笔记本", livebook: "📖 活页课本", elixir: "💧 Elixir 互动笔记本", history: "🏮 历史音频", quiz: "🌸 心理测试", slow: "🐢 慢速英语"
+    study: "🧠 学习方法", python: "🐍 Python", notebook: "📓 Python 互动笔记本", livebook: "📖 活页课本", elixir: "💧 Elixir 互动笔记本", history: "🏮 历史音频", quiz: "🌸 心理测试", slow: "🐢 慢速英语",
+    chinese: "🏮 诗文江湖", math: "🎯 数理竞技场"
   };
   var PROJECTS = {
     "/study/": "🧠 学习方法", "/learn/python/": "🐍 Python 单例项目",
     "/learn/livebook/": "📖 活页课本", "/learn/notebook/": "📓 Python 互动笔记本", "/learn/elixir/": "💧 Elixir 互动笔记本（体验版）",
     "/code-quest/": "💻 编程闯关", "/game/": "🔤 英语",
     "/word-shooter/": "🎯 单词行动", "/circuit/": "⚡ 是学霸就来连电路",
-    "/chem-lab/": "🧪 互动化学实验室", "/chess/": "♟️ 国际象棋", "/learn/history-audio/": "🏮 历史音频", "/learn/slow-english/": "🐢 慢速英语"
+    "/chem-lab/": "🧪 互动化学实验室", "/chess/": "♟️ 国际象棋", "/learn/history-audio/": "🏮 历史音频", "/learn/slow-english/": "🐢 慢速英语",
+    "/chinese-game/": "🏮 诗文江湖", "/math-game/": "🎯 数理竞技场", "/diagnose/": "🩺 查漏补缺", "/games/": "🎮 小游戏"
   };
   function lsGet(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
