@@ -7,57 +7,41 @@ import quotes from "../data/quotes.json";
 const allPosts = (await getCollection("posts"))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const latestPosts = allPosts.slice(0, 5);
+const footerHtml = "© 2026 earir · earir.com · 源码在 <a href=\"https://github.com/earir/earir.github.io\" target=\"_blank\" rel=\"noopener\">GitHub</a>，由 Cloudflare Pages 托管";
 // 跑马灯静态占位（构建时的时间），JS 运行后立刻换成访客本地实时时间+天气+随机名言
 const mqParts = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", month: "numeric", day: "numeric", weekday: "long", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
 const mqGet = (t: string) => mqParts.find((p) => p.type === t)?.value ?? "";
 const mqPlaceholder = `📅 ${mqGet("month")}月${mqGet("day")}日 ${mqGet("weekday")} ${mqGet("hour")}:${mqGet("minute")} · 💪 慢慢来，比较快 ✦`;
 ---
-<Layout title="治愈生活 · earir">
+<Layout title="梦想启航 · earir 家庭实验室" footerHtml={footerHtml}>
 <style is:global>
   .reveal{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
   .reveal.in{opacity:1;transform:none}
-  h1{font-size:clamp(36px,11vw,64px)!important;line-height:1.08}
-  @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.stat b{font-size:23px}}
-  .headflex{display:flex;align-items:center;gap:26px}
-  .headmain{flex:1 1 auto;min-width:0}
-  .mascot{flex:0 0 auto;width:150px;max-width:34vw;height:auto;border-radius:18px;background:#f7f1e5;box-shadow:0 8px 24px rgba(0,0,0,.14)}
-  @media(max-width:640px){.headflex{gap:14px}.mascot{width:104px;border-radius:14px}.note{margin-left:0}}
+  h1{font-size:clamp(40px,7vw,60px)!important;line-height:1.1;font-family:"Songti SC","STSong","Noto Serif SC",serif;letter-spacing:2px} .quick{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px} .quick a{text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14.5px;font-weight:600;box-shadow:0 4px 14px rgba(28,36,32,.05);transition:all .2s} .quick a:hover{background:var(--accent);color:#fff;transform:translateY(-2px)} @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)} .headcard{padding:28px 22px} .post{flex-direction:column;gap:4px}}
   .marquee{overflow:hidden;white-space:nowrap;margin:26px 0 4px;border-radius:999px;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);padding:9px 0}
   .marquee span{display:inline-block;padding-left:100%;animation:mq 28s linear infinite;font-size:14.5px;color:#1f2937}
   @keyframes mq{to{transform:translateX(-100%)}}
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
-  .stat{background:rgba(255,255,255,.58);backdrop-filter:blur(8px);border-radius:14px;padding:16px 8px;text-align:center}
+  .stat{background:var(--card);border:1px solid rgba(255,255,255,.8);box-shadow:0 6px 20px rgba(28,36,32,.05);backdrop-filter:blur(8px);border-radius:14px;padding:16px 8px;text-align:center}
   .stat b{font-size:28px;color:var(--accent)} .stat div{font-size:13px;color:#374151}
   a.stat{display:block;text-decoration:none;color:inherit;cursor:pointer;transition:transform .25s,box-shadow .25s}
   a.stat:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(0,0,0,.14)}
   .note{font-family:"Bradley Hand","PingFang SC",cursive;color:#b45309;transform:rotate(-2deg);display:inline-block;margin-left:10px;font-size:15px}
-  .post{transition:transform .25s,background .25s;border-radius:12px;padding-left:12px;padding-right:12px}
-  .post:hover{transform:translateX(6px);background:rgba(255,255,255,.55)}
+  .post{transition:all .25s;border-radius:16px;padding:16px 18px;margin-bottom:10px;background:var(--card);border:1px solid rgba(255,255,255,.8);box-shadow:0 6px 20px rgba(28,36,32,.04)}
+  .post:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(28,36,32,.09)}
   .topic{transition:transform .25s} .topic:hover{transform:translateY(-4px) scale(1.015)}
-  .contact{margin-top:44px;background:rgba(255,255,255,.58);backdrop-filter:blur(8px);border-radius:16px;padding:20px 22px}
-  .contact summary{cursor:pointer;font-size:19px;font-weight:700;list-style:none}
-  .contact summary::-webkit-details-marker{display:none}
-  .contact summary::after{content:" ▾";color:var(--accent)}
-  .contact[open ] summary::after{content:" ▴"}
-  .contact p{color:#374151;font-size:15px;line-height:1.7}
-  .contact form{display:grid;gap:12px;margin-top:14px}
-  .contact label{font-size:14px;color:#374151;display:grid;gap:6px}
-  .contact input,.contact textarea{font:inherit;font-size:16px;padding:11px 13px;border:1px solid rgba(0,0,0,.14);border-radius:10px;background:rgba(255,255,255,.85);width:100%;box-sizing:border-box}
-  .contact button{font:inherit;font-size:16px;font-weight:700;padding:12px;border:none;border-radius:999px;background:var(--accent);color:#fff;cursor:pointer}
-  .contact button:disabled{opacity:.55;cursor:default}
-  #contact-status{font-size:14.5px;min-height:1.4em}
 </style>
-<header><div class="headcard headflex">
-    <div class="headmain">
+<header><div class="headcard">
     <div class="logo">e</div>
     <h1>梦想启航</h1>
-    <p class="tagline">治愈生活 <span class="note">← 把日子过慢一点，精致一些 ✦</span><br> · 美食 / 家居 / 瑜伽 / 轻音乐 / 开源工具</p>
+    <p class="tagline">家庭实验室 <span class="note">← 梦想从这里启航 ✦</span><br> · 飞牛 NAS / HomeLab / 本地 AI / 自托管开源工具实测</p>
     <nav>
       <a href="#topics">主题</a>
       <a href="#posts">文章</a>
+      <a href="#about">关于</a>
+      <a href="https://github.com/earir" target="_blank" rel="noopener">GitHub</a>
     </nav>
-    </div>
-    <img class="mascot" src="https://media.earir.com/mascot.webp" alt="站长形象：金丝眼镜、白发、米白卫衣抱保温杯" width="560" height="1005" loading="eager" decoding="async">
+    <div class="quick"><a href="/diagnose/">查漏补缺</a><a href="/game/">英语游戏</a><a href="/learn/">学习</a><a href="/diary/">日记</a></div>
   </div></header>
 
 
@@ -66,7 +50,7 @@ const mqPlaceholder = `📅 ${mqGet("month")}月${mqGet("day")}日 ${mqGet("week
 
   <div class="marquee" role="note" aria-label="今日时间、所在地天气与一句励志名言"><span id="mq-text">{mqPlaceholder}</span></div>
   <div class="stats reveal">
-    <a class="stat" href="#topics"><b data-n="8">0</b><div>主题分类</div></a>
+    <a class="stat" href="#topics"><b data-n="7">0</b><div>主题分类</div></a>
     <a class="stat" href="/posts/"><b data-n={allPosts.length}>0</b><div>已发布文章</div></a>
     <a class="stat" href="/backgrounds/"><b data-n="20">0</b><div>温馨背景图</div></a>
     <a class="stat" href="/music/"><b data-n="7">0</b><div>背景音乐</div></a>
@@ -74,11 +58,11 @@ const mqPlaceholder = `📅 ${mqGet("month")}月${mqGet("day")}日 ${mqGet("week
   <section id="topics" class="reveal">
     <h2>主题</h2>
     <div class="topics">
-      <a class="topic" href="/life/" style="text-decoration:none;color:inherit"><div class="icon">🌞</div><div><h3>向阳而生</h3><p>日常、美食与减脂餐，慢下来记录，向阳生长。</p></div></a><a class="topic" href="/yoga/" style="text-decoration:none;color:inherit"><div class="icon">🧘</div><div><h3>瑜伽练习</h3><p>跟练视频，舒展身体，放松呼吸。</p></div></a><a class="topic" href="/learn/" style="text-decoration:none;color:inherit"><div class="icon">📚</div><div><h3>每日学习</h3><p>Python 单例项目、英语，以后还有语文、数学。</p></div></a><a class="topic" href="/video/" style="text-decoration:none;color:inherit"><div class="icon">🎬</div><div><h3>温馨视频</h3><p>每天一个治愈短片，暖一暖。</p></div></a>
+      <a class="topic" href="/life/" style="text-decoration:none;color:inherit"><div class="icon">🌿</div><div><h3>生活</h3><p>日常、美食、旅行与小确幸，慢下来记录。</p></div></a><a class="topic" href="/yoga/" style="text-decoration:none;color:inherit"><div class="icon">🧘</div><div><h3>瑜伽练习</h3><p>跟练视频，舒展身体，放松呼吸。</p></div></a><a class="topic" href="/video/" style="text-decoration:none;color:inherit"><div class="icon">🎬</div><div><h3>视频</h3><p>自己做的短视频，慢慢更新。</p></div></a>
+      <a class="topic" href="/nas/" style="text-decoration:none;color:inherit"><div class="icon">🗄️</div><div><h3>飞牛 NAS</h3><p>照片、影音、文件放回自己家里，部署与踩坑记录。</p></div></a>
+      <a class="topic" href="/ai/" style="text-decoration:none;color:inherit"><div class="icon">🤖</div><div><h3>本地 AI</h3><p>Mac 与 NAS 各跑本地模型，Hermes 智能体实战。</p></div></a>
       <a class="topic" href="/tools/" style="text-decoration:none;color:inherit"><div class="icon">🧰</div><div><h3>开源工具</h3><p>亲测好用的 GitHub 开源应用，每天更新一篇讲解。</p></div></a>
-      <a class="topic" href="/games/" style="text-decoration:none;color:inherit"><div class="icon">🎮</div><div><h3>小游戏</h3><p>赛车、打枪……点之前先想清楚哦。</p></div></a>
-      <a class="topic" href="/quiz/" style="text-decoration:none;color:inherit"><div class="icon">🌸</div><div><h3>心理测试</h3><p>想测测你的性格吗？看看你喜欢什么。</p></div></a>
-      <a class="topic" href="/diary/" style="text-decoration:none;color:inherit"><div class="icon">📔</div><div><h3>每日日记</h3><p>一天写一篇，默认只有自己能看。</p></div></a>
+      <a class="topic" href="/notes/" style="text-decoration:none;color:inherit"><div class="icon">📝</div><div><h3>折腾笔记</h3><p>家庭服务器玩法、自动化、远程访问与备份。</p></div></a>
     </div>
   </section>
 
@@ -93,39 +77,11 @@ const mqPlaceholder = `📅 ${mqGet("month")}月${mqGet("day")}日 ${mqGet("week
     ))}
   </section>
 
-  <details class="contact" id="contact">
-    <summary>联系方式</summary>
-    <p>有话想说？在下面留言，会直接转到我的邮箱。也可以发邮件到 <a href="mailto:sun@earir.com">sun@earir.com</a>。</p>
-    <form id="contact-form">
-      <input type="text" name="website" autocomplete="off" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px" />
-      <label>你的名字<input type="text" name="name" required maxlength="100" placeholder="怎么称呼你" /></label>
-      <label>回复邮箱<input type="email" name="email" required maxlength="200" placeholder="我回复到这个邮箱" /></label>
-      <label>留言<textarea name="message" rows="5" required maxlength="5000" placeholder="想说什么都可以"></textarea></label>
-      <p id="contact-status" role="status" aria-live="polite"></p>
-      <button type="submit">发送留言</button>
-    </form>
-  </details>
-<script is:inline>
-(function(){
-  var form=document.getElementById('contact-form'); if(!form) return;
-  var status=document.getElementById('contact-status');
-  var startedAt=Date.now();
-  form.addEventListener('submit',function(ev){
-    ev.preventDefault();
-    var btn=form.querySelector('button'); btn.disabled=true;
-    status.textContent='正在发送…';
-    var data={name:form.name.value,email:form.email.value,message:form.message.value,website:form.website.value,startedAt:startedAt};
-    fetch('/api/contact',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)})
-      .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
-      .then(function(res){
-        if(res.ok&&res.j.success){status.textContent='留言已收到，谢谢你 ☀️';form.reset();startedAt=Date.now();}
-        else{status.textContent=(res.j&&res.j.error)||'没发出去，稍后再试';}
-      })
-      .catch(function(){status.textContent='没发出去，稍后再试，或发邮件到 sun@earir.com';})
-      .finally(function(){btn.disabled=false;});
-  });
-})();
-</script>
+  <section id="about" class="about reveal">
+    <h2>关于</h2>
+    <p>我是 earir，喜欢把数据和服务放在自己家里：一台飞牛 NAS、一台 Mac mini，加上本地跑的大模型，组成一个不依赖云端的家庭实验室。</p>
+    <p>这里记录真实的部署过程和踩坑经验，只写自己装过、用过的东西。</p>
+  </section>
 <script is:inline>
 
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');
