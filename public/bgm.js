@@ -1,6 +1,10 @@
 // 全站背景音乐：localStorage 保存曲目+进度+播放状态，切换页面后恢复同一首同一位置续播
 (function(){
   if(window.__bgmLoaded) return; window.__bgmLoaded=true;
+  var tracks=[
+    {t:'Meditation Impromptu 02 · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Meditation%20Impromptu%2002.mp3'},
+    {t:'Gymnopedie No 3 · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gymnopedie%20No%203.mp3'},
+      {t:'Clear Waters · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Clear%20Waters.mp3'},
       {t:'Gymnopedie No 2 · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gymnopedie%20No%202.mp3'},
     {t:'Silent Night · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Silent%20Night.mp3'},
     {t:'Winter Chimes · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Winter%20Chimes.mp3'},
@@ -13,10 +17,6 @@
     {t:'Laid Back Guitars · Kevin MacLeod',u:'https://upload.wikimedia.org/wikipedia/commons/b/bd/Laid_Back_Guitars_(ISRC_USUAN1100181).mp3'},
     {t:'Meditation Impromptu 01 · Kevin MacLeod',u:'https://upload.wikimedia.org/wikipedia/commons/4/44/Meditation_Impromptu_01_(ISRC_USUAN1100163).mp3'},
     {t:'Gymnopedie No 1 · Kevin MacLeod',u:'https://upload.wikimedia.org/wikipedia/commons/2/2a/Gymnopedie_No._1_(ISRC_USUAN1100787).mp3'},
-    {t:'Windswept · Kevin MacLeod',u:'https://upload.wikimedia.org/wikipedia/commons/d/d2/Windswept_(ISRC_USUAN1100757).mp3'},
-    {t:'Meditation Impromptu 02 · Kevin MacLeod',u:'https://upload.wikimedia.org/wikipedia/commons/0/09/Meditation_Impromptu_02_(ISRC_USUAN1100162).mp3'},
-    {t:'Gymnopedie No 3 · Kevin MacLeod',u:'https://upload.wikimedia.org/wikipedia/commons/1/18/Gymnopedie_No._3_(ISRC_USUAN1100785).mp3'},
-    {t:'Prelude in C · Kevin MacLeod',u:'https://upload.wikimedia.org/wikipedia/commons/a/ac/Prelude_in_C_(BWV_846)_(ISRC_USUAN1100689).mp3'}
   ];
   var style=document.createElement('style');
   style.textContent='#disc{position:fixed;right:22px;bottom:22px;width:56px;height:56px;border-radius:50%;border:none;cursor:pointer;z-index:1000;background:radial-gradient(circle,#111 28%,#333 29%,#111 62%,#444 63%,#111 100%);color:#fff;font-size:20px;box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}'

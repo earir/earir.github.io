@@ -364,6 +364,115 @@ print(wangcai.speak())
 `,
     expect: "我是旺财，今年2岁，汪！",
   },
+  {
+    title: "第18课：继承与多态",
+    intro: `<p><b>上一课造了猫，这课再造狗和鸟，会发现它们大半都一样：都有名字、年龄，都会叫，只是叫声不同。</b>如果每个类都把名字年龄抄一遍，改一处要改三处，太笨。Python 的办法叫<b>继承</b>：先写一个共同的「父类」Animal，把大家都有的东西放进去；Cat、Dog 写成 <code>class Cat(Animal):</code>，括号里写父类，就自动「继承」了父类的本事，只需补自己不一样的部分。就像孩子继承家里的房子，自己再添家具。</p><p><b>子类的 __init__ 怎么写：</b>造猫时先要把名字年龄装好，这活父类已经会了，子类里用 <code>super().__init__(name, age)</code> 请父类先干完，super 就是「我的父类」。然后子类再加自己的数据，比如猫多一个 color。忘了写 super()，名字年龄就没装上，后面一用就报错，这是新手最常见的坑。</p><p><b>重写与多态：</b>父类有个 speak 方法，猫觉得不够具体，就在 Cat 里再写一个同名的 speak，这叫<b>重写</b>，调用时用子类的版本。于是神奇的事发生了：把猫、狗、鸟放进一个列表，循环里统一喊 <code>animal.speak()</code>，每只却发出自己的叫声——同一句指令，不同对象有不同反应，这就叫<b>多态</b>。好处是以后再加一只兔子，循环代码一个字不用改。</p><p><b>逐行看示例：</b>Animal 存名字年龄、speak 返回一句通用的话；Cat 和 Dog 继承它，各自重写 speak；再造咪咪、旺财和一只没重写的普通小动物，依次打印 speak()，看谁用自己的、谁用父类的；最后把三只放进列表循环调用，体会多态。还用 isinstance 检查咪咪「是不是 Animal」，继承来的身份也算数。</p><p><b>常见错误：</b>class Cat(Animal) 括号里写的是父类名，不是字符串，别加引号；子类 __init__ 忘了 super().__init__；重写方法时把名字拼错，那就不是重写而是新方法，调用的还是父类版本；想调用父类版本时用 super().speak()，不要写 Animal.speak() 硬凑。记住：继承是「拿来共用的」，重写是「改成自己的」，多态是「同一指令各有反应」。</p>`,
+    code: `class Animal:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+    def speak(self):
+        return f"我是{self.name}，今年{self.age}岁。"
+
+class Cat(Animal):
+    def speak(self):
+        return f"我是{self.name}，今年{self.age}岁，喵！"
+
+class Dog(Animal):
+    def speak(self):
+        return f"我是{self.name}，今年{self.age}岁，汪！"
+
+mimi = Cat("咪咪", 3)
+wangcai = Dog("旺财", 2)
+xiaoguai = Animal("小乖", 1)
+
+for animal in [mimi, wangcai, xiaoguai]:
+    print(animal.speak())
+
+print("咪咪是 Animal 吗？", isinstance(mimi, Animal))`,
+    exercise: "练习：照示例先定义 Animal 类（__init__ 存 name 和 age，speak 返回「我是X，今年Y岁。」），再定义 Bird 类继承 Animal，重写 speak 返回「我是X，今年Y岁，叽叽！」。然后造一只叫小蓝、1 岁的鸟，打印它的 speak() 结果。期望输出：我是小蓝，今年1岁，叽叽！",
+    exerciseCode: `class Animal:
+    def __init__(self, name, age):
+        # 把 name 和 age 存到 self 上
+        pass
+
+    def speak(self):
+        # 返回通用的介绍
+        pass
+
+class Bird(Animal):
+    def speak(self):
+        # 返回带「叽叽！」的介绍
+        pass
+
+xiaolan = Bird("小蓝", 1)
+print(xiaolan.speak())
+`,
+    expect: "我是小蓝，今年1岁，叽叽！",
+  },
+  {
+    title: "第19课：列表推导式与生成器",
+    intro: `<p><b>前面造列表常要写三行：先建空列表、循环、append。</b>Python 有个偷懒写法叫<b>列表推导式</b>，一行搞定：<code>[x * x for x in range(5)]</code>。读法是从右往左：先看 <code>for x in range(5)</code>，x 依次取 0、1、2、3、4；再看最前面的 <code>x * x</code>，每个 x 算一次平方放进新列表，结果是 [0, 1, 4, 9, 16]。就像流水线：原料从右边进来，加工后从左边出去。</p><p><b>还能加筛选：</b>在后面跟一个 <code>if</code>，只有满足条件的才留下。比如 <code>[x for x in range(10) if x % 2 == 0]</code> 只留偶数，得到 [0, 2, 4, 6, 8]。也可以边筛边加工：<code>[x * 10 for x in scores if x >= 60]</code>。注意顺序：for 在中间、if 在最后，不要写反。</p><p><b>生成器是「现做现吃」版：</b>把方括号换成圆括号，<code>(x * x for x in range(1000000))</code>，就得到一个<b>生成器</b>。它不像列表那样一次把一百万个结果全算好存起来，而是你用 next() 要一个、它才算一个，用完就扔，特别省内存。平时用 for 循环遍历它就行，和遍历列表一模一样；想一次看全部，用 list() 把它转成列表。数据量小用列表推导式，数据量大、或者只是挨个处理，用生成器。</p><p><b>逐行看示例：</b>先用推导式算 0 到 4 的平方；再从成绩列表里筛出及格分；然后造一个生成器，用 next() 一个一个取前两个值，感受「现做现吃」；最后用 sum() 直接对生成器求和——sum、max、min 这些函数都能直接吃生成器，不用先转列表。</p><p><b>常见错误：</b>推导式里忘了写最前面的表达式；if 写到 for 前面；生成器取过的值不能回头再取，遍历完就空了，想再用要重新造一个；还有别为了炫技把推导式写得太长，超过一行、嵌套两层以上，老老实实写普通循环更清楚。记住：推导式是「一行造列表」，生成器是「现做现吃省内存」。</p>`,
+    code: `# 列表推导式：一行算平方
+squares = [x * x for x in range(5)]
+print(squares)
+
+# 带筛选：只留及格分
+scores = [45, 78, 92, 59, 60, 88]
+passed = [s for s in scores if s >= 60]
+print(passed)
+
+# 生成器：现做现吃
+gen = (x * x for x in range(5))
+print(next(gen))
+print(next(gen))
+
+# sum 直接吃生成器
+print(sum(x for x in range(101)))`,
+    exercise: "练习：用列表推导式从 nums = [3, 8, 15, 22, 7, 30] 里筛出大于 10 的数，每个乘以 2，存进 result 并打印。期望输出：[30, 44, 60]",
+    exerciseCode: `nums = [3, 8, 15, 22, 7, 30]
+# 用列表推导式：筛出大于 10 的数，再乘以 2
+result = []
+print(result)
+`,
+    expect: "[30, 44, 60]",
+  },
+  {
+    title: "第20课：装饰器入门",
+    intro: `<p><b>装饰器，就是给函数「套个壳、加个包装」。</b>前面学函数时，一个函数干一件事。现在假设好几个函数都要多做同一件小事，比如说完话都加上三个感叹号，难道每个函数都改一遍吗？不用。把这件小事单独写成一个<b>装饰器</b>，往函数头上一套，原函数一个字不改，出来时就自动带上新本事。就像给手机套个壳：手机还是那部手机，只是多了一层保护。</p><p><b>先记住一个关键想法：函数也能当「东西」传来传去。</b>第10课说过参数是给函数留的空位，空位里能放数字、文字，也能放另一个函数。装饰器就是一个特殊的函数：它接收一个函数当参数，在肚子里再定义一个新函数 <code>wrapper</code>（英文是「包装」），新函数先调用原来的函数、拿到结果，再加工一下交回去；最后装饰器把 wrapper 返回。以后你喊的，其实是套了壳的新函数。</p><p><b>怎么套？在函数定义正上方写一行 <code>@装饰器名</code>。</b>比如 <code>@add_exclamation</code> 写在 <code>def greet(name):</code> 上面，等于告诉 Python：「greet 造好后，先送进 add_exclamation 套个壳，再把套好的版本还叫 greet。」它其实是 <code>greet = add_exclamation(greet)</code> 的简写，只是 @ 写法一眼能看出谁套了谁。调用时还是老样子写 <code>greet("mg")</code>。</p><p><b>逐行看示例：</b>add_exclamation 接收函数 func；里面的 wrapper 也接收 name，因为原函数需要 name，壳子必须把参数原样递进去；<code>result = func(name)</code> 先让原函数干活，拿到「你好，mg」；再返回 result 加三个感叹号；外层最后 <code>return wrapper</code> 把套好的函数交出去。greet 和 welcome 套了同一个壳，两句招呼都自动多了感叹号——共用的小事只写一次。</p><p><b>常见错误：</b>最后忘了 <code>return wrapper</code>，函数会变成 None，一调用就报错；wrapper 的参数和原函数对不上，参数递不进去；@ 那行没紧贴在 def 正上方；装饰器没先定义就使用，会报 NameError。记住：装饰器是「不改原函数、给它套个壳」，@ 是套壳的记号。</p>`,
+    code: `def add_exclamation(func):
+    def wrapper(name):
+        result = func(name)
+        return result + "！！！"
+    return wrapper
+
+@add_exclamation
+def greet(name):
+    return f"你好，{name}"
+
+@add_exclamation
+def welcome(name):
+    return f"欢迎回来，{name}"
+
+print(greet("mg"))
+print(welcome("小明"))`,
+    exercise: "练习：照示例写一个装饰器 add_star：它接收函数 func，里面定义 wrapper，返回「★」+ func() 的结果 +「★」，最后 return wrapper。再用 @add_star 套住 hello 函数（返回「你好」），打印 hello()。期望输出：★你好★",
+    exerciseCode: `def add_star(func):
+    def wrapper():
+        # 返回 "★" + func() + "★"
+        pass
+    # 返回 wrapper
+    pass
+
+@add_star
+def hello():
+    return "你好"
+
+print(hello())
+`,
+    expect: "★你好★",
+  },
 ];
 ---
 <Layout title="🐍 Python 单例项目 · 交互式 Python" description="边学边练：浏览器里直接运行 Python 代码">

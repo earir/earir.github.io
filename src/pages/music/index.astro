@@ -3,6 +3,9 @@ import Layout from "../../layouts/Layout.astro";
 
 // 每日推荐 1 首轻音乐，最新在最前，最多保留 15 首；与 Layout 背景音乐播放列表同步
 const tracks = [
+  { title: "Meditation Impromptu 02", author: "Kevin MacLeod", date: "2026-12-29", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Meditation%20Impromptu%2002.mp3", download: "https://media.earir.com/music/Meditation-Impromptu-02.mp3", desc: "今日推荐。Kevin MacLeod 的钢琴独奏《Meditation Impromptu 02》（冥想即兴曲第 2 首），全长约 4 分 09 秒，降 D 大调。作者自己的介绍说，这首曲子是应很多把他的音乐用作冥想、催眠背景的人而作的，分成三段方便下载，整曲非常安静，只有轻柔流动的旋律，没有任何突然的声响。播放列表里之前有第 1 首，今天把第 2 首补上。适合睡前、冥想放松和安静阅读时听。来源 incompetech.com，CC-BY 授权，署名作者即可免费使用。" },
+  { title: "Gymnopedie No 3", author: "Kevin MacLeod", date: "2026-12-28", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gymnopedie%20No%203.mp3", download: "https://media.earir.com/music/Gymnopedie-No-3.mp3", desc: "今日推荐。法国作曲家 Erik Satie《吉姆诺佩迪》三首小品的最后一首，Kevin MacLeod 的钢琴演奏版，全长约 2 分 25 秒。No.1 之前在播放列表里，No.2 前天刚推荐过，今天把 No.3 补齐，三首凑成一整套。这一首比前两首更轻、更往上飘，像跨年前最后一个周一的清晨：事情还没开始，心先安静下来。适合睡前、安静阅读和放空时听。来源 incompetech.com，CC-BY 授权，署名作者即可免费使用。" },
+  { title: "Clear Waters", author: "Kevin MacLeod", date: "2026-12-27", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Clear%20Waters.mp3", download: "https://media.earir.com/music/Clear-Waters.mp3", desc: "今日推荐。Kevin MacLeod 的钢琴独奏小品《Clear Waters》（清澈的水），全长约 2 分 08 秒，96 拍/分钟，官方标签是平静、放松，作者自己的介绍只有一句「简单轻盈的独奏」。没有故事可讲，就是清清亮亮的一串琴声，像冬日清晨结了薄冰的湖面，底下水还在慢慢流。适合周日上午、安静阅读和睡前听。来源 incompetech.com，CC-BY 4.0 授权，署名作者即可免费使用。" },
   { title: "Gymnopedie No 2", author: "Kevin MacLeod", date: "2026-12-26", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gymnopedie%20No%202.mp3", download: "https://media.earir.com/music/Gymnopedie-No-2.mp3", desc: "今日推荐。法国作曲家 Erik Satie 的《吉姆诺佩迪》第 2 首，Kevin MacLeod 的钢琴演奏版，全长约 2 分 39 秒，77 拍/分钟。这一组三首小品写于 1888 年，旋律慢得像呼吸，没有高潮、没有炫技，就是安安静静地往前走。No.1 和 No.3 之前都推荐过，今天补上中间这一首：年末的周六夜里听，像雪夜里留一盏小灯，不喧闹，也不悲伤过头。适合睡前、安静阅读和放空时听。来源 incompetech.com，CC-BY 授权，署名作者即可免费使用。" },
   { title: "Silent Night", author: "Kevin MacLeod", date: "2026-12-25", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Silent%20Night.mp3", download: "https://media.earir.com/music/Silent-Night.mp3", desc: "今日推荐。圣诞节，听一首《Silent Night》（平安夜）：1818 年奥地利小镇的教堂里第一次唱响的圣诞颂歌，两百多年过去，旋律一响还是那个安静的夜晚。Kevin MacLeod 的这个器乐版全长约 2 分 11 秒，节奏慢、音色干净，没有人声，就是把熟悉的旋律轻轻弹给你听。适合圣诞夜关灯前、陪家人坐一会儿、睡前放松时听。来源 incompetech.com，CC-BY 授权，署名作者即可免费使用。" },
   { title: "Winter Chimes", author: "Kevin MacLeod", date: "2026-12-24", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Winter%20Chimes.mp3", download: "https://media.earir.com/music/Winter-Chimes.mp3", desc: "今日推荐。平安夜听一首《Winter Chimes》（冬日风铃）：Kevin MacLeod 的钢琴独奏，全长约 2 分 38 秒，官方标签是平静、明亮。作者自己的介绍说，右手有一个不断重复的持续音，像风铃一样贯穿全曲，最后一次重复时加入对位声部。不是圣诞颂歌，就是冬夜里清清亮亮的一串琴声，适合睡前、关灯前和安静陪家人时听。来源 incompetech.com，CC-BY 4.0 授权，署名作者即可免费使用。" },
@@ -15,10 +18,6 @@ const tracks = [
   { title: "Laid Back Guitars", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Laid%20Back%20Guitars.mp3" },
   { title: "Meditation Impromptu 01", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Meditation%20Impromptu%2001.mp3" },
   { title: "Gymnopedie No 1", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gymnopedie%20No%201.mp3" },
-  { title: "Windswept", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Windswept.mp3" },
-  { title: "Meditation Impromptu 02", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Meditation%20Impromptu%2002.mp3" },
-  { title: "Gymnopedie No 3", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gymnopedie%20No%203.mp3" },
-  { title: "Prelude in C", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Prelude%20in%20C%20-%20BWV%20846.mp3" },
 ];
 ---
 <Layout title="🎵 背景音乐 · 梦想启航">
@@ -35,7 +34,7 @@ const tracks = [
 <a class="back" href="/">← 返回首页</a>
   <div class="pagecard">
     <h1>🎵 背景音乐</h1>
-    <p>每日推荐 1 首轻音乐，共 14 首，点按钮试听。右下角的碟片是随机播放：点一下播放/暂停，双击切到下一首。</p>
+    <p>每日推荐 1 首轻音乐，共 15 首，点按钮试听。右下角的碟片是随机播放：点一下播放/暂停，双击切到下一首。</p>
     {tracks.map((track) => (
       <div class="track">
         <button class="playbtn" aria-label={`播放 ${track.title}`}>▶</button>
