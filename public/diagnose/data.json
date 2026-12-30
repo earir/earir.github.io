@@ -1,1 +1,1 @@
-{"note":"moved to data-math.json / data-chinese.json / data-english.json"}
+{"note":"data split per subject-stage: data-<subject>-<primary|junior|senior>.json, see manifest.json"}

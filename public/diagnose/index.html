@@ -9,44 +9,53 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;backgr
 h1{font-size:26px;margin:8px 0}button{cursor:pointer;border:0;border-radius:12px;padding:12px 18px;font-size:16px;background:#f59e0b;color:#fff;font-weight:600}
 button.ghost{background:#fff;color:#92400e;border:1px solid #fcd34d}
 .sel{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
-.sel button{background:#fff;color:#92400e;border:2px solid #fde68a}
+.sel button{background:#fff;color:#92400e;border:2px solid #fde68a;padding:10px 14px}
 .sel button.on{background:#f59e0b;color:#fff;border-color:#f59e0b}
-.opt{display:block;width:100%;text-align:left;margin:10px 0;background:#fff;color:#374151;border:2px solid #fde68a;font-weight:400}
+.opt{display:block;width:100%;text-align:left;margin:10px 0;background:#fff;color:#374151;border:2px solid #fde68a;font-weight:400;line-height:1.5}
 .opt.right{background:#dcfce7;border-color:#22c55e}.opt.wrong{background:#fee2e2;border-color:#ef4444}
 input[type=text]{font-size:18px;padding:12px;border:2px solid #fcd34d;border-radius:12px;width:60%}
 .bar{height:10px;background:#fde68a;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:#f59e0b;transition:width .3s}
 .chain{line-height:2}.tag{display:inline-block;background:#fef3c7;border-radius:8px;padding:2px 10px;margin:2px}
+.fig{margin:12px 0;text-align:center;color:#374151}.fig svg{max-width:100%;height:auto}
+.first{background:#fff7ed;border:2px solid #f59e0b;border-radius:14px;padding:14px 16px;margin:12px 0}
 .foot{font-size:13px;color:#9ca3af;margin-top:24px;line-height:1.7}
 a{color:#b45309}
 </style></head><body><div class="wrap">
 <a href="/learn/">← 返回每日学习</a>
 <div class="card" id="app"><h1>🩺 查漏补缺</h1><p>先找到真正没学会的那一步。加载中…</p></div>
-<p class="foot">数据来源：<a href="https://github.com/xiaoyang111222/cn-math-taxonomy">cn-math-taxonomy</a>（中小学·高中知识图谱），按 CC BY-NC 4.0 许可非商业使用并署名。题目与先修关系仅供学习参考。</p>
+<p class="foot">数据来源：<a href="https://github.com/xiaoyang111222/cn-math-taxonomy">cn-math-taxonomy</a>（中小学·高中知识图谱 v2026.12.11），按 <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans">CC BY-NC 4.0</a> 许可非商业使用并署名。本站界面为自写实现，仅使用其开放数据；题目与先修关系仅供学习参考。</p>
 </div>
 <script>
-var cache={},D=null,state={s:'math',stage:'primary',g:6};
-var SUBJ={math:'🔢 数学',chinese:'📖 语文',english:'🔤 英语'};
-var STAGES={primary:{name:'小学',grades:[1,2,3,4,5,6]},junior:{name:'初中',grades:[7,8,9]},senior:{name:'高中',grades:[10,11,12,13,14,15,16]}};
+var cache={},D=null,M=null,state={s:'math',stage:'primary',g:6};
+var SUBJ={math:'🔢 数学',chinese:'📖 语文',english:'🔤 英语',science:'🔬 科学',physics:'⚛️ 物理',chemistry:'🧪 化学',biology:'🌱 生物',history:'🏛️ 历史',geography:'🌍 地理',morality:'🧭 道德与法治'};
+var STAGES={primary:'小学',junior:'初中',senior:'高中'};
 function glabel(g){if(g<=6)return g+' 年级';if(g<=9)return ['七年级','八年级','九年级'][g-7];return '高中册次 '+(g-9)}
 function el(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
-function load(s,cb){
- if(cache[s]){D=cache[s];cb();return}
- el('app').innerHTML='<h1>🩺 查漏补缺</h1><p>加载'+SUBJ[s]+'题库中…</p>';
- fetch('data-'+s+'.json').then(function(r){return r.json()}).then(function(d){
+function stagesAvail(){return Object.keys(STAGES).filter(function(k){return M[state.s].stages[k]})}
+function load(cb){
+ var key=state.s+'-'+state.stage;
+ if(cache[key]){D=cache[key];cb();return}
+ el('app').innerHTML='<h1>🩺 查漏补缺</h1><p>加载'+SUBJ[state.s]+STAGES[state.stage]+'题库中…</p>';
+ fetch('data-'+key+'.json').then(function(r){return r.json()}).then(function(d){
   d.tmap={};d.topics.forEach(function(t){d.tmap[t.id]=t});
   d.pre={};d.deps.forEach(function(e){(d.pre[e[0]]=d.pre[e[0]]||[]).push(e[1])});
   d.byTopic={};d.questions.forEach(function(q){(d.byTopic[q.t]=d.byTopic[q.t]||[]).push(q)});
-  cache[s]=d;D=d;cb();
+  cache[key]=d;D=d;cb();
  }).catch(function(){el('app').innerHTML='<h1>🩺 查漏补缺</h1><p>题库加载失败，刷新试试。</p>'});
 }
-function gradesAvail(){return STAGES[state.stage].grades.filter(function(g){return D.topics.some(function(t){return t.g===g&&D.byTopic[t.id]})})}
 function home(){
- load(state.s,function(){
-  var gs=gradesAvail();if(gs.indexOf(state.g)<0)state.g=gs[0];
+ if(!M){fetch('manifest.json').then(function(r){return r.json()}).then(function(m){M=m;home()})
+  .catch(function(){el('app').innerHTML='<h1>🩺 查漏补缺</h1><p>加载失败，刷新试试。</p>'});return}
+ var sa=stagesAvail();if(sa.indexOf(state.stage)<0)state.stage=sa[0];
+ load(function(){
+  var gs=M[state.s].stages[state.stage].grades;
+  if(gs.indexOf(state.g)<0)state.g=gs[gs.length-1];
   el('app').innerHTML='<h1>🩺 查漏补缺</h1><p>先找到真正没学会的那一步。选学科和年级，抽 10 道题；答错先换道更容易的，还错就沿知识图谱往回追，排出要先补的清单。</p>'
+  +'<p style="color:#92400e">已接入 10 个学科 · '+M._total.topics+' 个知识点 · '+M._total.questions+' 道题（'+SUBJ[state.s]+' '+M[state.s].topics+' 个知识点）</p>'
   +'<h3>学科</h3><div class="sel" id="ss">'+Object.keys(SUBJ).map(function(k){return '<button data-s="'+k+'" class="'+(k===state.s?'on':'')+'">'+SUBJ[k]+'</button>'}).join('')+'</div>'
-  +'<h3>学段</h3><div class="sel" id="ts">'+Object.keys(STAGES).map(function(k){return '<button data-t="'+k+'" class="'+(k===state.stage?'on':'')+'">'+STAGES[k].name+'</button>'}).join('')+'</div>'
+  +'<h3>学段</h3><div class="sel" id="ts">'+sa.map(function(k){return '<button data-t="'+k+'" class="'+(k===state.stage?'on':'')+'">'+STAGES[k]+'</button>'}).join('')+'</div>'
   +'<h3>年级</h3><div class="sel" id="gs">'+gs.map(function(g){return '<button data-g="'+g+'" class="'+(g===state.g?'on':'')+'">'+glabel(g)+'</button>'}).join('')+'</div>'
   +'<button id="start">开始诊断（10 题）</button>';
   el('ss').onclick=function(e){if(e.target.dataset.s){state.s=e.target.dataset.s;home()}};
@@ -73,15 +82,17 @@ function start(){
 function show(){
  var item=state.quiz[state.i],q=item.q;
  var html='<div class="bar"><i style="width:'+(state.i/state.quiz.length*100)+'%"></i></div>'
- +'<p>第 '+(state.i+1)+' / '+state.quiz.length+' 题 · '+SUBJ[state.s]+' '+glabel(state.g)+' · 知识点：'+item.topic.name+(item.retry?'（换道更容易的再试）':'')+'</p>'
- +'<h2 style="font-size:20px;line-height:1.6">'+q.p+'</h2><div id="ans">';
- if(q.type==='choice'&&q.c){html+=q.c.map(function(c){return '<button class="opt" data-k="'+c.key+'">'+c.key+'. '+c.text+'</button>'}).join('')}
+ +'<p>第 '+(state.i+1)+' / '+state.quiz.length+' 题 · '+SUBJ[state.s]+' '+glabel(state.g)+' · 知识点：'+esc(item.topic.name)+(item.retry?'（换道更容易的再试）':'')+'</p>'
+ +'<h2 style="font-size:20px;line-height:1.6">'+esc(q.p)+'</h2>'
+ +(q.fig?'<div class="fig">'+q.fig+'</div>':'')+'<div id="ans">';
+ if(q.type==='choice'&&q.c){html+=q.c.map(function(c){return '<button class="opt" data-k="'+esc(c.key)+'">'+esc(c.key)+'. '+esc(c.text)+'</button>'}).join('')}
  else{html+='<input type="text" id="inp" placeholder="写下答案"> <button id="sub">提交</button>'}
  html+='</div><div id="fb"></div>';
  el('app').innerHTML=html;
  function judge(val){
-   var ok=String(val).trim().toLowerCase()===String(q.a).trim().toLowerCase();
-   var fb='<p style="font-size:17px">'+(ok?'✅ 答对了！':'❌ 正确答案：<b>'+q.a+'</b>')+'</p>'+(q.e?'<p>'+q.e+'</p>':'');
+   var norm=function(x){return String(x).trim().toLowerCase().replace(/\s+/g,'')};
+   var ok=norm(val)===norm(q.a)||(q.accept||[]).some(function(x){return norm(val)===norm(x)});
+   var fb='<p style="font-size:17px">'+(ok?'✅ 答对了！':'❌ 正确答案：<b>'+esc(q.a)+'</b>')+'</p>'+(q.e?'<p>'+esc(q.e)+'</p>':'');
    if(!ok&&!item.retry){
      var q2=pickQ(item.topic,item.used);
      if(q2){item.retry=true;item.q=q2;item.used.push(q2);
@@ -109,6 +120,17 @@ function trace(id,depth,seen){
  if(depth>4||seen[id])return;seen[id]=1;
  (D.pre[id]||[]).forEach(function(p){if(D.tmap[p]){state.weak[p]=(state.weak[p]||0)+1;trace(p,depth+1,seen)}});
 }
+function chainOf(id){
+ // 沿先修关系往回追一条主链：每步取年级最低的先修，最多 4 步
+ var chain=[D.tmap[id]],cur=id,seen={};seen[id]=1;
+ for(var i=0;i<4;i++){
+   var pres=(D.pre[cur]||[]).filter(function(p){return D.tmap[p]&&!seen[p]})
+     .sort(function(a,b){return D.tmap[a].g-D.tmap[b].g});
+   if(!pres.length)break;
+   cur=pres[0];seen[cur]=1;chain.push(D.tmap[cur]);
+ }
+ return chain;
+}
 function result(){
  var right=state.quiz.filter(function(x){return x.ok}).length;
  var wrong=state.quiz.filter(function(x){return !x.ok});
@@ -117,9 +139,17 @@ function result(){
  var html='<h1>🩺 查漏补缺 · 诊断结果</h1><p style="font-size:18px">'+SUBJ[state.s]+' '+glabel(state.g)+'：答对 <b>'+right+' / '+state.quiz.length+'</b></p>';
  if(!wrong.length){html+='<p>🎉 全对，这一册的知识点很扎实，可以挑战高一年级了。</p>'}
  else{
-  html+='<h3>没学会的那一步</h3><p class="chain">'+wrong.map(function(x){return '<span class="tag">'+x.topic.name+'（'+glabel(x.topic.g)+'）</span>'}).join('')+'</p>';
-  if(weak.length)html+='<h3>要先补的清单（补学顺序）</h3><p>按年级从低到高排，先补前面的，再回头练原来的题：</p><ol class="chain">'
-   +weak.map(function(w){return '<li><b>'+w.t.name+'</b>（'+glabel(w.t.g)+' · '+w.t.ch+'）'+(w.t.desc?'<br><span style="color:#6b7280">'+w.t.desc+'</span>':'')+'</li>'}).join('')+'</ol>';
+  html+='<h3>没学会的那一步（往回追的链条）</h3>'+wrong.map(function(x){
+    var ch=chainOf(x.topic.id);
+    return '<p class="chain">'+ch.map(function(t,i){
+      return (i?'<span style="color:#b45309"> ← 先补 </span>':'')+'<span class="tag">'+esc(t.name)+'（'+glabel(t.g)+'）</span>'}).join('')+'</p>';
+  }).join('');
+  if(weak.length){
+   html+='<div class="first"><p style="margin:0;font-size:17px">⭐ 最该先补：<b>'+esc(weak[0].t.name)+'</b>（'+glabel(weak[0].t.g)+'）</p>'
+    +(weak[0].t.desc?'<p style="margin:6px 0 0;color:#6b7280">'+esc(weak[0].t.desc)+'</p>':'')+'</div>';
+   html+='<h3>补漏顺序（按年级从低到高）</h3><p>先补前面的，再回头练原来的题：</p><ol class="chain">'
+    +weak.map(function(w){return '<li><b>'+esc(w.t.name)+'</b>（'+glabel(w.t.g)+' · '+esc(w.t.ch)+'）'+(w.t.desc?'<br><span style="color:#6b7280">'+esc(w.t.desc)+'</span>':'')+'</li>'}).join('')+'</ol>';
+  }
  }
  html+='<button onclick="home()">再测一次</button> <a href="/learn/"><button class="ghost">回每日学习</button></a>';
  el('app').innerHTML=html;
