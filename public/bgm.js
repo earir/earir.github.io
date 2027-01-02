@@ -2,6 +2,10 @@
 (function(){
   if(window.__bgmLoaded) return; window.__bgmLoaded=true;
   var tracks=[
+    {t:'Healing · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Healing.mp3'},
+    {t:'Morning · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Morning.mp3'},
+    {t:'Reawakening · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Reawakening.mp3'},
+    {t:'Meditation Impromptu 03 · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Meditation%20Impromptu%2003.mp3'},
     {t:'Meditation Impromptu 02 · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Meditation%20Impromptu%2002.mp3'},
     {t:'Gymnopedie No 3 · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gymnopedie%20No%203.mp3'},
       {t:'Clear Waters · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Clear%20Waters.mp3'},
@@ -13,10 +17,6 @@
     {t:'Peaceful Desolation · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Peaceful%20Desolation.mp3'},
     {t:'Reminiscing · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Reminiscing.mp3'},
     {t:'Water Lily · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Water%20Lily.mp3'},
-    {t:'Fresh Air · Kevin MacLeod',u:'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Fresh%20Air.mp3'},
-    {t:'Laid Back Guitars · Kevin MacLeod',u:'https://upload.wikimedia.org/wikipedia/commons/b/bd/Laid_Back_Guitars_(ISRC_USUAN1100181).mp3'},
-    {t:'Meditation Impromptu 01 · Kevin MacLeod',u:'https://upload.wikimedia.org/wikipedia/commons/4/44/Meditation_Impromptu_01_(ISRC_USUAN1100163).mp3'},
-    {t:'Gymnopedie No 1 · Kevin MacLeod',u:'https://upload.wikimedia.org/wikipedia/commons/2/2a/Gymnopedie_No._1_(ISRC_USUAN1100787).mp3'},
   ];
   var style=document.createElement('style');
   style.textContent='#disc{position:fixed;right:22px;bottom:22px;width:56px;height:56px;border-radius:50%;border:none;cursor:pointer;z-index:1000;background:radial-gradient(circle,#111 28%,#333 29%,#111 62%,#444 63%,#111 100%);color:#fff;font-size:20px;box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}'

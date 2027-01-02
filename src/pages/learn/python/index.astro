@@ -473,6 +473,103 @@ print(hello())
 `,
     expect: "★你好★",
   },
+  {
+    title: "第21课：正则表达式入门",
+    intro: `<p><b>正则表达式，就是用一串「暗号」描述文字的长相。</b>比如你想从一句话里把所有数字挑出来，或者检查一个手机号是不是 11 位，用普通字符串方法要写一堆判断；正则只用一条规则就能说清「我要找什么样子的文字」。它像一张渔网：网眼的形状定好了，撒下去，符合形状的鱼自己被捞上来。</p><p><b>先认识几个最常用的暗号：</b><code>\d</code> 表示任意一个数字（0 到 9）；<code>+</code> 表示「前面的东西出现一次或多次」；所以 <code>\d+</code> 就是「一串连续的数字」。小括号 <code>()</code> 表示把圈住的部分单独记下来，方便等会儿取出来用。还有 <code>\w</code> 表示字母、数字或下划线，<code>.</code> 表示任意一个字符（换行除外）。</p><p><b>怎么用？先 <code>import re</code>。</b>re 是 Python 自带的正则工具箱（第15课学过 import）。<code>re.findall(规则, 文字)</code> 会把所有符合规则的片段找出来，装成一个列表返回；<code>re.search(规则, 文字)</code> 只找第一个，找到后用 <code>.group()</code> 取出内容，找不到返回 None，所以取之前最好先判断一下。</p><p><b>逐行看示例：</b>第一行导入 re；text 是一句带数字的话；<code>re.findall(r"\d+", text)</code> 里的 r 表示「原始字符串」，让反斜杠老老实实当暗号用，不被 Python 提前解释——写正则时习惯加 r。它在 text 里捞出四串数字，返回列表 ['2026', '12', '30', '1']，注意捞出来的是文字不是整数，想计算要再用 int() 转换。下面用 <code>r"1\d{10}"</code> 检查手机号：1 开头，后面跟 10 个数字，<code>{10}</code> 表示「正好重复 10 次」。</p><p><b>常见错误：</b>忘了写 r，反斜杠被当成转义符，规则就变了样；<code>\d+</code> 的 + 写漏，只捞到单个数字；search 没找到就直接 .group()，会报错；把捞出的数字直接拿去加减，忘了 int() 转换。记住：正则先描述「长相」，findall 全捞、search 找第一个。</p>`,
+    code: `import re
+
+text = "今天是2026年12月30日，跨年倒计时1天"
+numbers = re.findall(r"\d+", text)
+print(numbers)
+
+phone = "我的手机号是13812345678"
+m = re.search(r"1\d{10}", phone)
+if m:
+    print("找到手机号：", m.group())`,
+    exercise: "练习：用 re.findall 和规则 r\"\\d+\" 从文字 \"苹果3个，香蕉12根，橙子5个\" 里捞出所有数字，存进变量 nums，再打印 nums。期望输出：['3', '12', '5']",
+    exerciseCode: `import re
+
+text = "苹果3个，香蕉12根，橙子5个"
+# 用 re.findall 捞出所有数字
+nums = 
+print(nums)
+`,
+    expect: "['3', '12', '5']",
+  },
+  {
+    title: "第22课：JSON 数据读写",
+    intro: `<p><b>JSON 是什么？它是电脑之间传数据的「普通话」。</b>你刷的网页、用的 App，背后都在用 JSON 交换数据：天气 App 拿到温度、网站拿到文章列表，装的都是 JSON。它长得和 Python 的字典几乎一模一样——花括号包着「名字: 值」，比如 <code>{"city": "北京", "temp": 3}</code>。区别只有两个小地方：JSON 里的文字必须用双引号，Python 的 True/False/None 在 JSON 里写成 true/false/null。</p><p><b>为什么要学它？</b>因为程序之间不能直接把 Python 字典递过去，只能先变成一段文字发出去，对方再把文字变回来。JSON 就是这段文字的统一格式。这一课学两个动作：把字典变成 JSON 文字，和把 JSON 文字变回字典。</p><p><b>先 <code>import json</code></b>（第15课学过 import，json 是 Python 自带的工具箱）。<code>json.dumps(字典, ensure_ascii=False)</code> 把字典变成 JSON 文字：dumps 里的 s 是 string（字符串）的意思。参数 <code>ensure_ascii=False</code> 一定要加，不然中文会变成一串反斜杠加 u 开头的编码，人看不懂。反过来，<code>json.loads(文字)</code> 把 JSON 文字变回字典，loads 的 s 也是 string。记法：dumps 是「倒出去成文字」，loads 是「装回来成字典」。</p><p><b>逐行看示例：</b>先建一个字典 data，装着城市、温度和一个列表；dumps 把它变成文字 text，打印出来看长相；再用 loads 把 text 变回字典 back，打印 <code>back["city"]</code> 取出「北京」，打印 <code>back["days"][1]</code> 取出列表里的第二个——字典套列表，取的时候一层一层来。最后算温度加 1，证明变回来的 temp 是真数字、能计算，不是文字。</p><p><b>常见错误：</b>忘了 ensure_ascii=False，中文变乱码一样；JSON 文字里用了单引号，loads 直接报错（JSON 只认双引号）；把 dumps 和 loads 记反。还有一个实用提醒：以后读写配置文件、调用网络接口（下一课学 requests），拿到的数据十有八九是 JSON，今天这两招就是钥匙。</p>`,
+    code: `import json
+
+data = {"city": "北京", "temp": 3, "days": ["周三", "周四", "周五"]}
+text = json.dumps(data, ensure_ascii=False)
+print(text)
+
+back = json.loads(text)
+print(back["city"])
+print(back["days"][1])
+print(back["temp"] + 1)`,
+    exercise: "练习：把字典 {\"name\": \"mg\", \"score\": 95} 用 json.dumps(..., ensure_ascii=False) 变成文字存进 text，再打印 text。期望输出包含 mg 和 95。",
+    exerciseCode: `import json
+
+data = {"name": "mg", "score": 95}
+# 用 json.dumps 把 data 变成文字
+text = 
+print(text)
+`,
+    expect: "mg",
+  },
+  {
+    title: "第23课：用 requests 抓取网页与 API 入门",
+    intro: `<p><b>requests 是让 Python 上网拿数据的工具。</b>前面写的程序，数据都来自自己电脑；想拿天气、汇率、文章列表，就得向网上的服务器「要数据」。浏览器打开网页时，背后就是在发请求、收回复；requests 把结果交给你的程序，而不是显示成页面。它像一位快递员：你给地址，他跑一趟，把包裹（数据）带回来。</p><p><b>先安装，它不是 Python 自带的。</b>在自己电脑的终端里运行 <code>pip install requests</code>（pip 相当于 Python 的应用商店），装好后就能 <code>import requests</code>。本页练习环境里不一定有它，示例请在自己电脑上运行；下面的练习特意不联网，本页就能做。</p><p><b>最常用的动作叫 GET，意思是「去拿」。</b>逐行看示例：先试着导入 requests，没装就打印安装提示，不会直接崩掉；<code>url</code> 是要访问的地址，这里用免费测试接口，不用注册和密钥；<code>requests.get(url, timeout=10)</code> 就是派快递员出发，<code>timeout=10</code> 是「最多等 10 秒」，免得程序一直卡住；带回的包裹存进 <code>resp</code>。先看 <code>resp.status_code</code>，这是服务器的回执编号：200 成功，404 地址不存在，500 对方出错。确认成功后，<code>resp.json()</code> 把 JSON 文字变成字典（正是上一课 loads 做的事），再用 <code>data["title"]</code> 取值；想看原始文字用 <code>resp.text</code>。</p><p><b>给接口传条件用 params，别自己拼地址。</b>比如查某个城市，写 <code>requests.get(url, params={"city": "北京"}, timeout=10)</code>，requests 会自动拼好地址并处理中文编码，比自己用加号拼可靠。</p><p><b>常见错误：</b>没安装就 import 会报 ModuleNotFoundError，先 pip install；地址漏写 <code>https://</code>；不写 timeout，网络不好时程序长时间没反应；没看 status_code 就 .json()，对方返回错误页面时会报错；请求别太频繁，一秒刷几十次容易被对方限制。</p>`,
+    code: `try:
+    import requests
+except ImportError:
+    print("还没有安装 requests，请先在终端运行：pip install requests")
+else:
+    url = "https://jsonplaceholder.typicode.com/todos/1"
+    resp = requests.get(url, timeout=10)
+    print("状态码：", resp.status_code)
+    data = resp.json()
+    print("标题：", data["title"])
+    print("完成了吗：", data["completed"])`,
+    exercise: "练习：下面 text 模拟接口返回的一段 JSON 文字。用 json.loads 把它变成字典 data，再打印一行「北京 3度 晴」（城市、温度、天气描述从 data 里取，用 f-string 拼）。",
+    exerciseCode: `import json
+
+text = '{"city": "北京", "temp": 3, "desc": "晴"}'
+# 用 json.loads 把 text 变成字典，再用 f-string 打印
+data = 
+print()
+`,
+    expect: "北京 3度 晴",
+  },
+  {
+    title: "第24课：SQLite 数据库入门——把数据存进一个文件",
+    intro: `<p><b>SQLite 是什么？它是一个把整个数据库装进单个文件的工具。</b>前面学了文件读写和 JSON，但数据一多，用文件存就乱了：查一条要读完整份、改一条怕写坏。数据库就是专门管数据的仓库：数据按表存放，一行一条记录，一列一个字段，像一张规整的表格。SQLite 不用安装服务器，Python 自带，数据就存在一个 .db 文件里，手机 App、浏览器、很多小工具都在用它。</p><p><b>四个动作先记住：建表、插入、查询、提交。</b>先 <code>import sqlite3</code>，<code>sqlite3.connect("study.db")</code> 打开（没有就新建）数据库文件，拿到连接 conn；再用 <code>conn.cursor()</code> 拿到游标 cur，它像一只手，负责执行命令。命令用 SQL 语言写：<code>CREATE TABLE IF NOT EXISTS scores (name TEXT, score INTEGER)</code> 建一张叫 scores 的表，两列分别是文字和整数，IF NOT EXISTS 表示有了就不重复建。</p><p><b>逐行看示例：</b>插入用 <code>cur.execute("INSERT INTO scores VALUES (?, ?)", ("mg", 95))</code>，问号是占位符，真实值放在后面的元组里——这样写既防出错又安全，千万别自己用加号拼字符串。插入后必须 <code>conn.commit()</code> 提交，不然数据不会真正存进文件。查询用 <code>cur.execute("SELECT name, score FROM scores ORDER BY score DESC")</code>，意思是取出名字和分数、按分数从高到低排；<code>cur.fetchall()</code> 把结果全部拿回来，是一个列表，每行是一个元组。最后 <code>conn.close()</code> 关好门。</p><p><b>常见错误：</b>忘了 commit，关掉程序数据就没了；占位符个数和元组长度对不上会报错；表名、列名拼写前后不一致。本页练习环境里用内存数据库 <code>:memory:</code>，不写文件、刷新就清零，正好练手；自己电脑上换成文件名就能长期保存。下一课学多线程，今天先把数据安顿好。</p>`,
+    code: `import sqlite3
+
+conn = sqlite3.connect(":memory:")
+cur = conn.cursor()
+cur.execute("CREATE TABLE scores (name TEXT, score INTEGER)")
+cur.execute("INSERT INTO scores VALUES (?, ?)", ("mg", 95))
+cur.execute("INSERT INTO scores VALUES (?, ?)", ("小明", 88))
+conn.commit()
+
+cur.execute("SELECT name, score FROM scores ORDER BY score DESC")
+for name, score in cur.fetchall():
+    print(name, score)
+
+conn.close()`,
+    exercise: "练习：照示例建一张 scores 表，插入 (\"小红\", 92)，提交后查询全部并打印。期望输出包含 小红 92。",
+    exerciseCode: `import sqlite3
+
+conn = sqlite3.connect(":memory:")
+cur = conn.cursor()
+cur.execute("CREATE TABLE scores (name TEXT, score INTEGER)")
+# 在下面插入小红 92 分，提交，再查询打印
+`,
+    expect: "小红 92",
+  },
 ];
 ---
 <Layout title="🐍 Python 单例项目 · 交互式 Python" description="边学边练：浏览器里直接运行 Python 代码">
